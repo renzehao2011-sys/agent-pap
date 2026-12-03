@@ -309,8 +309,15 @@ class Worker:
         return {"applied": True, "action": "replaced", "diff": diff, "stat": stat,
                 "hash": hashlib.sha256(p.read_bytes()).hexdigest()[:12]}
 
-    def verify(self, test_path: str, threshold: float = 0.97) -> tuple[str, str]:
-        """CLI 适配器：stdout + exit_code。返回 ("PASS(1.000)"|"FAIL(E1)", 证据片段)。"""
+    def verify(self, test_path: str) -> tuple[str, str]:
+        """CLI 适配器：stdout + exit_code。返回 ("PASS(1.000)"|"FAIL(E1)", 证据片段)。
+
+        原签名有个 threshold=0.97 参数 —— **它从未被使用过**，所有调用方都不传。
+        pytest 的 returncode 只有 0/1，不存在「部分通过」，所以没有可比的通过率可言。
+
+        "PASS(1.000)" 里的 1.000 不是算出来的比例，是**全过的字面表示**。
+        保留这个格式是因为 runner 用 startswith("PASS") 判定，且历史输出要可比。
+        """
         try:
             r = subprocess.run(["python3", "-m", "pytest", test_path, "-q", "--no-header"],
                                cwd=self.root, capture_output=True, text=True, timeout=120)

@@ -76,7 +76,14 @@ class AndroidAdapter:
                 "stdout_hash": hashlib.sha256(r.stdout.encode()).hexdigest()[:8]}
 
     # verify：屏幕比对 + exit_code
-    def verify(self, expect_sha: str = "", threshold: float = 0.97) -> str:
+    def verify(self, expect_sha: str = "") -> str:
+        """屏幕哈希比对。
+
+        原签名有个 threshold=0.97 参数，从未使用——这里做的是**精确哈希比对**，
+        要么一样要么不一样，没有「97% 相似」这种中间态。
+
+        "PASS(1.000)" 的 1.000 是全等的字面表示，不是相似度分数。
+        """
         obs = self.observe()
         if not expect_sha:
             return "FAIL(E_NO_BASELINE)"
