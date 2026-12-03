@@ -1,29 +1,124 @@
 # 变更记录
 
-## v0.2.1 — 文档对齐
+本项目从 `AgentCacheBoost` 独立出来，历史保留如下。
 
-- 重写 `README.zh-CN.md`：从"Operit 专用"改为"Operit + DSH 两套环境"，补目录结构、两边安装与用法、DSH 实测数据、阈值表
-- 重写 `dsh/README.zh-CN.md`：对齐 v0.2.0 实际交付（插件名、脚本参数、仪表读数口径、卸载步骤）
-- 新增 `dsh/README.md`（英文版），中英对照
-- 英文 `README.md`：加 DSH 章节与安装段，目录结构同步，思考指标那条补 DSH 说明
+---
 
-## v0.2.0 — DSH 适配版
+## [Unreleased]
 
-新增 `dsh/` 目录，把仓库从 Operit 专用扩到 **DSH（DeepSeek Harness）**，原 Operit 内容保持不变。
+### 待办
+- v1.3：把「三处静默缺陷」抽象成通用检查项
+- v2.0：`dsh-help-me-to-ask`（干活前引导提问）
+- v2.1：`dsh-agent-teams`（并行子 agent）
 
-### 新增
+详见 `docs/FUTURE_PROJECTS.md`。
 
-- `dsh/skills/dsh_context_handoff/`：交接判定 Skill，数据源换成 DSH 会话日志
-  - `scripts/context_gauge.mjs`：读 `$DSH_HOME/sessions/**/session.v4.jsonl.zstd`（多帧 zstd，Node 内置 zlib，零依赖），从每步 `usage` 取实测窗口与命中率
-- `dsh/skills/dsh_ui_anchors/`：手机 UI 锚点规范，工具换成 dsh-go 的 `mcp__phone__*`
-  - `scripts/ui_prune.py`：沿用原裁剪器
-- `dsh/dsh-go-plugin/local-cache-gauge/`：dsh-go 原生插件，输入框上方状态条 + 回合脚注 + 体检面板
+---
 
-### 修正
+## [v1.2.4] - 2026-12-04
 
-- `ui_prune.py` 标记字母冲突：原实现取属性首字母，`checkable` 与 `clickable` 都输出 `C`（实测 `C,C`）。改为映射表：C 可点 / L 长按 / S 可滚 / K 可勾选 / E 选中。
-- 交接阈值按 DSH 重新标定：原「`think` 占正文 ≥18%」在 DSH 里几乎永久触发（实测单会话思考 21K 字符对正文 607 字符 = 97%，属正常）。改为「思考累计字符 + 前后半程膨胀倍数」。
+### 三处静默缺陷全修，基线 60/60
 
-### 不变
+三处缺陷的共同点：**信息在链路上丢了，而日志看起来一切正常。**
 
-- 原 `skills/conversation_handoff`、`skills/android_ui_automation`、`scripts/context_gauge.py` 全部保留，供 Operit 用户继续使用。
+1. **`bad_source_retry` 原因不回填** — 模型盲猜 5 次，178 次重试全在同一个坑
+2. **写错函数名被当「新增」** — 静默追加进文件，返回 `applied: True`
+3. **`ctx_delta["delta"] = list(expand)` 只传键不传值** — 模型看不到任何 >40 行文件的正文
+
+### Fixed
+- `list(expand)` → `[expand[k] for k in expand]`
+- `ctx` 过滤所有 `__` 开头的内部键（原来只排除 `__same__`）
+- 新增 `tests/test_context_hygiene.py` 锁死这两类
+
+### Added
+- `tools/mutation_check.py` — **变异测试**：把代码故意改坏，看断言会不会红
+- `docs/RECORDING.md` — 记录规范（四类判据 + 三硬规矩）
+- `docs/FUTURE_PROJECTS.md` — 后续两个项目的复用点与适配约束
+
+### Result
+- 基线 **60/60 = 100%**（n=60，872 秒），全部 `verify: PASS(1.000)`
+- 变异测试 259/262 = 99%（全量）、68/68 = 100%（门禁采样）
+- 191 测试全绿，`run.sh` 从八道变九道
+
+---
+
+## [v1.2.3] - 2026-12-04
+
+### Fixed
+- `executor.replace_function` 函数名写错时被当成「新增」静默追加，改为报 `wrong_func_name` 并回填原因
+
+---
+
+## [v1.2.2] - 2026-12-04
+
+### Fixed
+- `bad_source_retry` 原因不回填，模型在同一错误上重试 5 次
+- 链路：`obs_ctx["__error__"]` → `ctx_delta["error"]` → `build_user` 渲染 `error=`
+
+### Result
+- 基线 29/60 = 48% → 54/60 = 90%（14 条改善，0 条退步）
+
+---
+
+## [v1.2.0] - 2026-12-03
+
+### Added
+- 20 条金标五步记录（compile/route/assemble/execute/record）
+- `golden/repeat.py` 双指标：`p1 = passes/total`、`P3 = 成功组数/总组数`
+
+### Changed
+- 接真模型：`pipeline --model` 委派 `runner.drive`
+
+---
+
+## [v1.1.0] - 2026-12-03
+
+### Added
+- `observe` 同一目标硬上限 2 轮
+- `unsupported` 细分：`no_code_block` / `no_target` / `bad_source`
+- `set_docstring` 与 `HINT` 简写
+
+### Result
+- g16：0/3 → 5/5；g05/g11：0/3 → 2/3
+
+---
+
+## [v1.0.0] - 2026-12-03
+
+### Added
+- 越层依赖 7 → 0（router 不再 import pipeline，compiler/session 脱离 L3）
+- 四条报告进协议，system 字节变化 0 B
+- `envelope.check_report()` 与 `literal_template`
+
+### Result
+- 179 测试全绿
+
+---
+
+## [v0.0.2] - 2026-11-22
+
+### Added
+- **第一次 dsh-go 适配**：`dsh/` 目录
+  - `dsh/skills/dsh_context_handoff` — 上下文交接技能
+  - `dsh/skills/dsh_ui_anchors` — 界面锚点技能
+  - `dsh/dsh-go-plugin/local-cache-gauge` — 本地缓存计量插件
+
+这一版开始，项目从「只有定位」变成「有可安装的适配件」。
+
+---
+
+## [v0.0.1] - 2026-11-22
+
+### Added
+- 项目最初四个文件：`LICENSE`、`README.md`、`CHANGELOG.md`、`.gitignore`
+
+这一版还没有任何代码，只有项目的定位与声明。
+
+---
+
+## v0.9（历史，在 AgentCacheBoost 内）
+
+- 协议实验仓：24 模块、162 测试全绿
+- `docs/DEPENDENCY.md` 自动生成依赖图（扫出 7 处越层依赖）
+- `acceptance.py` A 类验收（四条报告 + 三条检查 + 反证）
+- `errors/` 六个教训 e01–e06（已迁移至 [error-dataset](https://github.com/renzehao2011-sys/error-dataset)）

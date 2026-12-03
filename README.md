@@ -1,229 +1,203 @@
-# Cache-Hit-Rate Playbook · Operit & DSH
+# agent-pap
 
-**English** · [简体中文](README.zh-CN.md)
+**Personal Agent Protocol** — 一个把「AI 改代码」变成可度量、可复现、可审计的全流程协议实验台。
 
-> A measurement-driven guide plus ready-to-use skills for prompt-cache hygiene, conversation
-> hand-off and UI-tree pruning — for **Operit** (original) and **DSH / dsh-go** (DeepSeek Harness, since v0.2.0).
->
-> It answers one question honestly: **"my cache hit rate looks low — is that actually a problem?"**
-> (Short answer: usually not; and here is how to tell, what really costs you, and what to do.)
-
-**Contents:** [What this is](#what-this-is) · [DSH edition](#dsh--dsh-go-edition) · [Key findings](#key-findings-all-measured) · [Layout](#repository-layout) · [Install](#installation) · [Usage](#usage) · [Optional automation](#optional-scheduled-patrol-with-the-workflow-package) · [Limitations](#limitations--caveats) · [FAQ](#faq) · [Disclaimer](#disclaimer) · [License](#license)
+[English](./README.en.md) · [变更记录](./CHANGELOG.md)
 
 ---
 
-## What this is
+## 这是什么
 
-A small, dependency-free toolkit derived from a real investigation on Operit (Android AI agent):
+让 AI 帮你改代码，最大的问题不是它写不出来，而是**你没法判断它到底行不行**：
 
-| Item | What it does |
+- 跑一次过了，是真会还是运气？
+- 测试全绿，是代码对还是**测试没在测东西**？
+- 模型说「这个做不到」，是能力边界还是**你自己代码里的 bug**？
+
+这个项目把这三件事做成了**机制**：
+
+| 问题 | 机制 |
 |---|---|
-| `skills/conversation_handoff/` | Decides **when a conversation should be summarized and migrated**, with a 7-section lossless hand-off template, self-filtering rules and a verification checklist |
-| `skills/android_ui_automation/` | Rules for safe UI automation: **never use `detail=full`**, prune UI trees before reasoning, plus prompt-prefix hygiene principles |
-| `scripts/context_gauge.py` | Reads the Operit `room_db` **backup** and reports per-conversation window size, message count, `think` ratio, tool-call ratio and cache hit rate |
-| `scripts/ui_prune.py` | Compresses a raw UI dump into an actionable anchor list (**measured: 40,501 B → 3,596 B, 91.1 %**) |
-
-> **Note:** the `SKILL.md` files are written in Chinese, matching the platform's user base. Everything is plain text — a Skill is a *text asset*, not a program.
-
-It also settles a myth: a widely-shared snippet claiming it "enables DeepSeek context caching" is **not needed** — DeepSeek's context caching is on by default, requires no code changes, is best-effort ("100 % hit rate is not guaranteed"), and entries expire after hours to days. That snippet additionally has a broken URL, a broken list index, and cites a "1024-token cache threshold" that does not exist in DeepSeek's API.
+| 跑一次过了算不算数 | 金标 × 重复采样，报 `p1` 与 `P3` 双指标 |
+| 测试绿了算不算数 | **变异测试**：把代码故意改坏，看断言会不会红 |
+| 「做不到」算不算结论 | 强制给出失败点的代码坐标，禁止用「能力不足」解释 |
 
 ---
 
-## DSH / dsh-go edition
+## 一句话架构
 
-Since **v0.2.0** the same methodology also ships for **DeepSeek Harness**, side by side with the Operit edition:
+```
+任务 → 编译器(IR) → 路由 → 装配 system+user → 执行体(observe/mutate/verify) → 五步记录
+                    ↑
+              字节冻结的 system 段（缓存命中率的地基）
+```
 
-| | Operit | DSH / dsh-go |
+**分层**（上层可调下层，反向禁止，有测试守着）：
+
+| 层 | 内容 |
+|---|---|
+| L0 | `build_system` / `envelope` — 纯函数，system 段字节冻结 |
+| L1 | `compiler` / `router` / `session` |
+| L2 | `runner` / `executor` / `code_anchors` / `llm` |
+| L3 | `store` / `claims` / `ledger` / `progress` / `audit` / `handoff` |
+| L4 | 工具质检 |
+| L5 | `pipeline` / `regress` / `gate_selfcheck` / `step_run` |
+
+---
+
+## 三条硬约束（这是项目的地基）
+
+### 1. system 段字节冻结
+
+`build_system()` 的输出**一个字节都不许变**。变了缓存命中率归零，成本翻倍。
+
+- 快照守门：`python3 tests/snapshot_tool.py --check`
+- 报告类字段一律进 user 段，不进 system
+
+### 2. 执行体只认三种动作
+
+`observe` / `act` / `verify`。`act` 默认 `dry_run`，`risk=L2` 永不 apply。
+输出 `<tool_call>` 视为格式错误，重试一次仍犯 → `FAIL(E_ACTION_CHANNEL)`。
+
+### 3. 结论必须带口径
+
+README 里任何通过率、命中率，**同一行**必须带 `n=` 或「次」或「单次」。
+由 `tools/lint_numbers.py` 强制，不够就不许提交。
+
+---
+
+## 实测数据
+
+### 金标通过率
+
+| 时间点 | 结果 | 口径 |
 |---|---|---|
-| Data source | `room_db` backup | `$DSH_HOME/sessions/**/session.v4.jsonl.zstd` |
-| Reader | `context_gauge.py` (Python) | `context_gauge.mjs` (Node stdlib, zero deps) |
-| Window | `currentWindowSize` unreadable | `inputTokens + cacheReadTokens`, measured per step |
-| Thinking metric | share of message text | total chars + second-half / first-half growth |
-| UI control | Operit tools + `detail=full` | `mcp__phone__*`, `uiautomator dump` only when needed |
+| 首跑 | 29/60 = 48% | n=60，20 条 × 3 次 |
+| 修重试原因回填 | 54/60 = 90% | 同上 |
+| 修完三处静默缺陷 | **60/60 = 100%** | n=60，872 秒，单模型 |
 
-DSH also gets a native plugin, `dsh/dsh-go-plugin/local-cache-gauge`, showing the hit rate and context window above the composer, a per-turn note, and a gauge panel.
+**注意口径**：3 次/条的样本只能说明「这批没掉」，不是「稳定 100%」。
+全部 60 条均为 `verify: PASS(1.000)`，非 `NOT_RUN`。
 
-```bash
-node dsh/skills/dsh_context_handoff/scripts/context_gauge.mjs
-```
+### 变异测试
 
-Details: [dsh/README.md](dsh/README.md) · [CHANGELOG.md](CHANGELOG.md)
-
-
-## Key findings (all measured)
-
-1. **A brand-new conversation's first request always has a 0 % hit rate.** That is arithmetic, not a fault. Judge a hit rate by the *trend inside one conversation*, never by a single request.
-2. **A low overall rate usually comes from many short sessions**, not from one misbehaving feature. Measured on one account: long conversations sat at **94–99 %**, while short/one-off sessions sat at **75–89 %**.
-3. **Prefix matching starts at the beginning**, therefore:
-   - any change in the static prefix invalidates **everything after it**;
-   - timestamps, UUIDs and random session IDs must **never** enter the system prompt or any static asset;
-   - `user_id` must **never be random** — it is used for KVCache isolation, and random values shred the cache;
-   - a random UUID in a **request header** is harmless; in the **prompt text** it breaks the prefix 100 % of the time.
-4. **Sampling parameters cannot fix caching.** DeepSeek defaults to `thinking.type=enabled`, where `temperature` / `top_p` have no effect, and the API exposes **no `seed`**.
-5. **Auto-summarization is a recurring cost — but only worth ~4–5 %.** Measured: the first request after a summary hit **51.97 %** vs **94.05 %** for regular requests (4.1× more uncached tokens). It is real but rarely the main cause; if you keep it, prefer the token-threshold trigger over the message-count trigger.
-6. **Full UI trees are a hidden token sink.** `detail=full` is ~40 KB ≈ 10k tokens for a single screen; heavy apps reach 50k–120k tokens. Prune before reasoning — that is a 91.1 % reduction.
-7. **`think` blocks grow with conversation length** (observed ratios rising 0 % → 26 % → 60 %+, with single messages exceeding 100k characters). Worse: **multiple `think` blocks inside one message break client-side folding**, so raw reasoning leaks into the message body. Root cause is in the client renderer — no data-layer flag exists. → **Hand off long conversations instead of pushing through.** On DSH, thinking-as-a-share-of-text is a misleading number (a healthy session measured 50K chars of thinking against a few hundred of visible text); use total thinking chars and the second-half / first-half growth instead.
-
----
-
-## Repository layout
-
-```
-README.md                 # this file (English)
-README.zh-CN.md           # Chinese translation
-LICENSE                   # MIT
-.gitignore
-CHANGELOG.md
-
-# Operit edition (original)
-skills/
-├── conversation_handoff/
-│   ├── SKILL.md                     # hand-off policy: thresholds, template, filters
-│   └── scripts/context_gauge.py     # analyzer (Python 3 stdlib only)
-└── android_ui_automation/
-    ├── SKILL.md                     # UI automation rules + prefix hygiene
-    └── scripts/ui_prune.py          # UI dump → anchor list
-
-# DSH / dsh-go edition (v0.2.0)
-dsh/
-├── README.md / README.zh-CN.md
-├── skills/
-│   ├── dsh_context_handoff/
-│   │   ├── SKILL.md
-│   │   └── scripts/context_gauge.mjs # reads DSH session logs (Node stdlib)
-│   └── dsh_ui_anchors/
-│       ├── SKILL.md
-│       └── scripts/ui_prune.py
-└── dsh-go-plugin/
-    └── local-cache-gauge/           # native dsh-go plugin
-```
-
-Dependency graph:
-
-```
-room_db backup (*.zip) ──▶ context_gauge.py ◀── conversation_handoff/SKILL.md
-                                                └─produces─▶ <topic>-<date>.md
-
-UI dump XML ──▶ ui_prune.py ◀── android_ui_automation/SKILL.md
-```
-
----
-
-## Installation
-
-1. Copy **both** directories under `skills/` into Operit's Skill directory:
-   `/sdcard/Download/Operit/skills/`
-2. Verify the layout is `skills/<skill-name>/SKILL.md` (a Skill **must** be a folder containing `SKILL.md` — lowercase `skill.md` is also accepted). Then make sure the Skill's "AI visibility" toggle is enabled in the app settings.
-3. Activate it when needed by having the agent call `use_package("<skill-name>")`.
-
-> ⚠️ **Skills never run by themselves.** Only the `name` + `description` line (~40 tokens) sits permanently in the system prompt; the body is loaded only when the model explicitly calls `use_package`. "Automatic reminders" really means "the model happened to remember at the right moment."
-
-**Requirements**
-
-- Operit (Android) with agent / Skill support
-- Python 3 — standard library only, no `pip install`
-- `room_db` backups enabled in Operit (the analyzer's only data source)
-
-Not the default backup location?
-
-```bash
-export OPERIT_BACKUP_DIR=<your backup dir>
-
-# or point at a specific archive
-python3 context_gauge.py --zip /path/to/room_db_backup_YYYY-MM-DD.zip
-```
-
-### DSH / dsh-go
-
-```bash
-# 1) skills
-cp -r dsh/skills/dsh_context_handoff dsh/skills/dsh_ui_anchors "${DSH_HOME:-$HOME/.dsh}/skills/"
-
-# 2) native plugin (the on-device engine uses the "web" profile)
-P="${DSH_HOME:-$HOME/.dsh}/dsh-go/plugins/local-cache-gauge"
-mkdir -p "$P" && cp -r dsh/dsh-go-plugin/local-cache-gauge/* "$P"/
-node "${DSH_HOME:-$HOME/.dsh}/skills/dsh-go-plugin/kit/bin/check.mjs" "$P" --load
-dsh plugin --profile web add "$P"
-```
-
-Restart the engine once afterwards (App → Engine): plugin code is read at load time. Requirements: Node ≥ 22.15 (built-in zstd), Python 3 for the UI pruner.
-
----
-
-## Usage
-
-```bash
-# Whole-account check: list every conversation with a hand-off verdict
-python3 skills/conversation_handoff/scripts/context_gauge.py
-
-# Diagnose a single conversation
-python3 skills/conversation_handoff/scripts/context_gauge.py --chat <title keyword>
-
-# More rows / explicit archive
-python3 skills/conversation_handoff/scripts/context_gauge.py --top 30
-python3 skills/conversation_handoff/scripts/context_gauge.py --zip <archive>
-```
-
-Sample output:
-
-```
-verdict            window tok  msgs  think%  tools%   hit   title
-suggest handoff        90,660    71   15.3%   26.8%  93.4%  <title>
-strongly recommend     63,473   204   24.4%   25.5%  94.7%  <title>
-15 conversations total, 10 flagged for hand-off.
-```
-
-**Default hand-off thresholds** (edit them directly in `SKILL.md`):
-
-| Signal | Threshold |
+| 范围 | 结果 |
 |---|---|
-| Active window `currentWindowSize` | ≥45K suggest · ≥75K strongly recommend |
-| Message count | ≥100 remind · ≥200 strongly recommend |
-| `think` share of message body | ≥18 % remind · ≥30 % strongly recommend |
-| Tool-call messages | ≥30 % and the task is closed |
-| Cache hit rate of that conversation | <85 % means an unstable prefix |
+| 全量（262 个变异） | **259/262 = 99%** |
+| 门禁采样（68 个） | **68/68 = 100%** |
+
+存活变异全部是「未覆盖变异」（金标只测任务相关分支），属设计如此。
+
+### 缓存
+
+| 槽 | system 字节 | 命中率 | 结构天花板 |
+|---|---|---|---|
+| v_lean（默认） | 686B | — | — |
+| v_project | 1943B | 0.674 | 0.667 |
+| v_rich | 3761B | 0.834 | 0.830 |
+
+`v_lean` 保持默认：6 轮成本 0.001003 vs 0.001232 元，质量 3/3 vs 0/3。
 
 ---
 
-## Optional: scheduled patrol with the `workflow` package
+## 快速开始
 
-You can build a timed patrol that checks conversations and writes a marker file, but know its limits first:
+```bash
+# 全部门禁（九道，约 90 秒）
+bash run.sh
 
-- **`currentWindowSize` is exposed by no tool at all** (neither the live database interface nor the backup), so a workflow can only judge **message count** (`extended_chat:list_chats` → `messageCount`). Window-size thresholds must be checked manually in the UI.
-- Workflows have **no LLM node** (only trigger / execute / condition / logic / extract), so they can only do fixed numeric comparisons — no semantic judgement.
-- If you don't want notifications, have the workflow write a marker file that the agent reads at session start.
+# 单独跑测试
+python3 -m pytest tests -q
 
----
+# 金标（确定性，无模型调用）
+python3 golden/run.py
 
-## Limitations & caveats
+# 变异测试
+python3 tools/mutation_check.py --sample 3
 
-- **Skills do not auto-execute**, do not run scripts by themselves, and do not write documents by themselves — every step requires the model to act.
-- The analyzer reads **backups**, so it lags behind the current conversation (it prints the snapshot time). The live database lives in the app's private storage and is not readable without root.
-- Token counts are **estimates** (Chinese ≈ 0.67 token/char, English ≈ 1 token / 3.8 chars).
-- Operit's platform-side auto-memory has **no invalidation mechanism** and will accumulate stale facts; clean it manually.
-
----
-
-## FAQ
-
-**My hit rate shows ~75 %. Is something broken?**
-Most likely not. Check whether that number is dominated by short/new conversations. Per-conversation trends are the meaningful signal.
-
-**Do I need Operit for this?**
-Yes — `context_gauge.py` parses Operit's `room_db` schema (`messages.cachedInputTokens`, `token_usage_records`). The *methodology* transfers to other agents; the script does not.
-
-**Does this change any of my model settings?**
-No. The analyzer is read-only and the Skills are text assets with no execution capability.
-
-**Will the Skill remind me automatically?**
-No. It surfaces as one line in the available-packages list, and only an explicit `use_package` call activates it. Treat it as a checklist the model can consult, not a scheduler.
+# 接真模型
+export PAP_API_KEY=sk-xxx
+export PAP_BASE_URL=https://api.deepseek.com/v1
+export PAP_OFFLINE=0
+python3 pipeline.py --model=deepseek-flash --demo
+```
 
 ---
 
-## Disclaimer
+## 九道门禁（`run.sh`）
 
-Unofficial community notes, **not affiliated with or endorsed by Operit**. Setting names, tool names and paths may differ between app versions. Everything here is provided as-is, without warranty.
+```
+自检            tests/snapshot_tool.py --check     system 字节没变
+全链路          pipeline.py --demo                 五步跑通
+裁判体检        gate_selfcheck.py                  裁判自己判得对
+假阳性          experiments/audit_fp.py            0/14 误报、0/5 漏报
+金标体检        tools/check_base_state.py          起始不能直接通过
+数字口径        tools/lint_numbers.py              结论必须带 n
+变异测试        tools/mutation_check.py            断言能抓住错误
+全量测试        pytest tests -q                    191 条
+```
+
+---
+
+## 目录
+
+```
+agent-pap/
+├── build_system.py        L0：system 段装配（字节冻结）
+├── envelope.py            L0：META/DELTA/NOTE 三区信封
+├── compiler.py            L1：自然语言 → IR
+├── router.py              L1：路由决策
+├── runner.py              L2：执行体主循环
+├── executor.py            L2：动作执行（含 replace_function）
+├── code_anchors.py        L2：代码锚点（>40 行文件走两段式）
+├── llm.py                 L2：模型调用（重试/超时/离线开关）
+├── store.py               L3：原子计数
+├── claims.py              L3：证据账本（hash 失效即 STALE）
+├── pipeline.py            L5：全链路编排
+├── golden/                20 条金标 + 执行器 + 重复度量
+├── tests/                 191 条测试
+├── tools/                 门禁脚本（lint / 变异 / 依赖图）
+├── docs/                  架构、记录规范、后续计划
+├── dsh/                   dsh-go 适配（v0.0.2 引入）
+└── errors/                v0.9 时期的错误档案（已迁移至 error-dataset）
+```
+
+---
+
+## 版本
+
+| 版本 | 内容 |
+|---|---|
+| **v0.0.1** | 项目最初四文件（LICENSE / README / CHANGELOG / .gitignore） |
+| **v0.0.2** | 第一次 dsh-go 适配（`dsh/` 目录） |
+| v0.9 | 协议实验仓：24 模块、162 测试、依赖图、A 类验收 |
+| v1.0 | 20 条金标、五步记录、重复度量、越层依赖 7→0 |
+| v1.1 | 观察上限 2、unsupported 细分、docstring 单独替换 |
+| v1.2 | 三处静默缺陷、基线 48%→100%、变异测试 |
+
+详见 [CHANGELOG.md](./CHANGELOG.md)。
+
+---
+
+## 设计取舍（都是踩过坑才定下的）
+
+| 决定 | 为什么 |
+|---|---|
+| system 段字节冻结 | 缓存按 128 token 块命中，改一个字节整块失效 |
+| 锚点两段式 | >40 行文件先给结构，模型要细节再给全文，省 71% 上下文 |
+| 工具列表不裁剪 | 实测 12→1 个工具，PASS 从 30/30 掉到 26/30 |
+| 变异 kill rate 不要求 100% | 金标是针对性验证，要求 100% 会逼出凑数断言 |
+| 「能力不足」是禁用词 | 四次「做不到」，四次都是链条丢了信息 |
+
+---
+
+## 相关仓库
+
+- [error-dataset](https://github.com/renzehao2011-sys/error-dataset) — 错误档案（15 ERR + 3 AI-PAT + 3 ADR）
+- [AgentCacheBoost](https://github.com/renzehao2011-sys/AgentCacheBoost) — 早期母仓库（本项目从这里独立出来）
+
+---
 
 ## License
 
-[MIT](LICENSE)
+MIT，见 [LICENSE](./LICENSE)。

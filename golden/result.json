@@ -1,0 +1,222 @@
+[
+  {
+    "id": "g01_threshold",
+    "level": "L1",
+    "source": "ladder-L1",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_be7b5c9e risk=L1 ttl=900",
+    "assemble": "system=1943B user=399B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g02_t1_pct",
+    "level": "L1",
+    "source": "ladder-T1",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_d2fe4bf7 risk=L1 ttl=900",
+    "assemble": "system=1943B user=501B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g03_floor_guard",
+    "level": "L1",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_b7bb9fbf risk=L1 ttl=900",
+    "assemble": "system=1943B user=315B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g04_int_return",
+    "level": "L1",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_e53da589 risk=L1 ttl=900",
+    "assemble": "system=1943B user=331B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g05_t3_cap",
+    "level": "L2",
+    "source": "ladder-T3(改编起步态)",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_f7c9e1c3 risk=L1 ttl=900",
+    "assemble": "system=1943B user=348B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g06_coupon_count",
+    "level": "L1",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_213a5f6b risk=L1 ttl=900",
+    "assemble": "system=1943B user=331B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g07_threshold_40",
+    "level": "L2",
+    "source": "ladder-L2",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_432fe723 risk=L1 ttl=900",
+    "assemble": "system=1943B user=399B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g08_cap_40",
+    "level": "L2",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_7c5d4a68 risk=L1 ttl=900",
+    "assemble": "system=1943B user=319B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g09_preview_fix",
+    "level": "L2",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_a94d4f7e risk=L1 ttl=900",
+    "assemble": "system=1943B user=329B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g10_discount_floor",
+    "level": "L2",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_0ffc0a5d risk=L1 ttl=900",
+    "assemble": "system=1943B user=367B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g11_strict_order",
+    "level": "L2",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_ce77228a risk=L1 ttl=900",
+    "assemble": "system=1943B user=339B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g12_round_half_up",
+    "level": "L3",
+    "source": "ladder-L3",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_5cc06c48 risk=L1 ttl=900",
+    "assemble": "system=1943B user=354B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g13_validate_more",
+    "level": "L3",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_c5afc87c risk=L1 ttl=900",
+    "assemble": "system=1943B user=323B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g14_discount_of_fix",
+    "level": "L3",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_f0959778 risk=L1 ttl=900",
+    "assemble": "system=1943B user=322B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g15_add_type",
+    "level": "L3",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_3c13ae82 risk=L1 ttl=900",
+    "assemble": "system=1943B user=341B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g16_docstring",
+    "level": "L3",
+    "source": "new",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_7fa1a4e7 risk=L1 ttl=900",
+    "assemble": "system=1943B user=334B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g17_demo_floor",
+    "level": "L1",
+    "source": "demo_ws",
+    "compile": "intent=mutate paths=['src/coupon.py', 'tests/test_coupon.py']",
+    "route": "mandate=mnt_720525cd risk=L1 ttl=900",
+    "assemble": "system=1943B user=433B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g18_t5_sort",
+    "level": "L3",
+    "source": "ladder-T5(改编起步态)",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_6ecb7020 risk=L1 ttl=900",
+    "assemble": "system=1943B user=351B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g19_t4_limit3",
+    "level": "L2",
+    "source": "ladder-T4(改编起步态)",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_cb4e06e6 risk=L1 ttl=900",
+    "assemble": "system=1943B user=339B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  },
+  {
+    "id": "g20_t6_tuple",
+    "level": "L3",
+    "source": "ladder-T6(改编起步态)",
+    "compile": "intent=mutate paths=['src/coupon.py']",
+    "route": "mandate=mnt_86bcb40e risk=L1 ttl=900",
+    "assemble": "system=1943B user=344B",
+    "execute": "turns=6 [mutate,mutate,mutate,mutate,mutate,mutate] fmt=0 abort=E_MAX_TURNS",
+    "record": "verify=FAIL(E1)",
+    "pass": false
+  }
+]

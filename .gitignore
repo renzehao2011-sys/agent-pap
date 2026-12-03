@@ -1,57 +1,7 @@
-# ============================================================
-# Whitelist strategy: ignore EVERYTHING by default, then allow
-# only the files this repository ships.
-# Layout: repo root = LICENSE / README* / skills/<skill-name>/
-# ============================================================
+# agent-pap：PAP 项目本体
+# 与 AgentCacheBoost 的白名单策略不同，这里只忽略运行产物与缓存。
 
-# 1) Ignore everything at the repository root
-/*
-
-# 2) Allow repository-level files, and the skills/ folder
-!/.gitignore
-!/.gitattributes
-!/LICENSE
-!/README.md
-!/README.zh-CN.md
-!/CHANGELOG.md
-!/skills/
-!/dsh/
-
-# 3) skills/ — descend one level at a time, allow only what we ship
-/skills/*
-!/skills/*/
-/skills/*/*
-!/skills/*/SKILL.md
-!/skills/*/skill.md
-!/skills/*/scripts/
-/skills/*/scripts/*
-!/skills/*/scripts/*.py
-
-# 4) dsh/ — DSH (DeepSeek Harness) 适配版
-/dsh/*
-!/dsh/README.zh-CN.md
-!/dsh/README.md
-!/dsh/skills/
-/dsh/skills/*
-!/dsh/skills/*/
-/dsh/skills/*/*
-!/dsh/skills/*/SKILL.md
-!/dsh/skills/*/scripts/
-/dsh/skills/*/scripts/*
-!/dsh/skills/*/scripts/*
-!/dsh/dsh-go-plugin/
-/dsh/dsh-go-plugin/*
-!/dsh/dsh-go-plugin/*/
-/dsh/dsh-go-plugin/*/*
-!/dsh/dsh-go-plugin/*/*.md
-!/dsh/dsh-go-plugin/*/*.json
-!/dsh/dsh-go-plugin/*/*.yml
-!/dsh/dsh-go-plugin/*/lib/
-/dsh/dsh-go-plugin/*/lib/*
-!/dsh/dsh-go-plugin/*/lib/*
-
-# 5) Safety net: never commit these, whatever the layout becomes.
-#    (The last matching pattern wins — keep this block at the end.)
+# Python
 __pycache__/
 *.py[cod]
 *.pyo
@@ -59,21 +9,29 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.pytest_cache/
+
+# 运行产物
+app.db
+demo_ws/
+inbox.html
+.agent/
+*.log
+*.zip
+
+# 密钥与本地配置
 .env
 .env.*
 *.key
 *.pem
 *.p12
-*.zip
-*.log
-handoff/
-room_db*
-*.sqlite
-*.db
+
+# 系统
 .DS_Store
 Thumbs.db
 desktop.ini
 .idea/
 .vscode/
-# agent-pap 追加：PAP 本体
-!/pap/**
+
+# 实验输出（体积大且可再生）
+experiments/out/*.json
