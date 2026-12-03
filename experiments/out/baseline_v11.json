@@ -1,0 +1,999 @@
+{
+ "g01_threshold": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L1"
+ },
+ "g02_t1_pct": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L1"
+ },
+ "g03_floor_guard": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L1"
+ },
+ "g04_int_return": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L1"
+ },
+ "g05_t3_cap": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L2"
+ },
+ "g06_coupon_count": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "mutate"
+    ],
+    "n_turns": 1,
+    "kinds": {
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L1"
+ },
+ "g07_threshold_40": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L2"
+ },
+ "g08_cap_40": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "empty",
+     "observe",
+     "mutate",
+     "mutate"
+    ],
+    "n_turns": 5,
+    "kinds": {
+     "observe": 2,
+     "empty": 1,
+     "mutate": 2
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate",
+     "mutate"
+    ],
+    "n_turns": 4,
+    "kinds": {
+     "observe": 2,
+     "mutate": 2
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L2"
+ },
+ "g09_preview_fix": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "empty",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 1,
+     "empty": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L2"
+ },
+ "g10_discount_floor": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L2"
+ },
+ "g11_strict_order": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "bad_source_retry",
+     "mutate",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 5,
+    "kinds": {
+     "observe": 2,
+     "bad_source_retry": 1,
+     "mutate": 2
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L2"
+ },
+ "g12_round_half_up": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "empty",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 4,
+    "kinds": {
+     "observe": 2,
+     "empty": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L3"
+ },
+ "g13_validate_more": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 4,
+    "kinds": {
+     "observe": 3,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 4,
+    "kinds": {
+     "observe": 3,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L3"
+ },
+ "g14_discount_of_fix": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "empty",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 4,
+    "kinds": {
+     "observe": 2,
+     "empty": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L3"
+ },
+ "g15_add_type": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "wrong_func_name",
+     "mutate"
+    ],
+    "n_turns": 4,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "wrong_func_name",
+     "mutate"
+    ],
+    "n_turns": 4,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "wrong_func_name",
+     "mutate"
+    ],
+    "n_turns": 4,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L3"
+ },
+ "g16_docstring": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate_doc",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 1,
+     "mutate_doc": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate_doc",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 1,
+     "mutate_doc": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate_doc",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 1,
+     "mutate_doc": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L3"
+ },
+ "g17_demo_floor": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 2,
+    "kinds": {
+     "observe": 1,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L1"
+ },
+ "g18_t5_sort": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L3"
+ },
+ "g19_t4_limit3": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L2"
+ },
+ "g20_t6_tuple": {
+  "runs": [
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "mutate"
+    ],
+    "n_turns": 3,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   },
+   {
+    "ok": true,
+    "verify": "PASS(1.000)",
+    "turns": [
+     "observe",
+     "observe",
+     "wrong_func_name",
+     "wrong_func_name",
+     "mutate"
+    ],
+    "n_turns": 5,
+    "kinds": {
+     "observe": 2,
+     "mutate": 1
+    },
+    "aborted": ""
+   }
+  ],
+  "level": "L3"
+ }
+}

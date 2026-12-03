@@ -1,37 +1,11 @@
-# agent-pap：PAP 项目本体
-# 与 AgentCacheBoost 的白名单策略不同，这里只忽略运行产物与缓存。
-
-# Python
 __pycache__/
-*.py[cod]
-*.pyo
-*.so
-*.egg-info/
-.venv/
-venv/
+*.pyc
 .pytest_cache/
-
-# 运行产物
 app.db
-demo_ws/
 inbox.html
+demo_ws/
+step_ws/
+attr_ws/
+ab_codes/
 .agent/
 *.log
-*.zip
-
-# 密钥与本地配置
-.env
-.env.*
-*.key
-*.pem
-*.p12
-
-# 系统
-.DS_Store
-Thumbs.db
-desktop.ini
-.idea/
-.vscode/
-
-# 实验输出（体积大且可再生）
-experiments/out/*.json
