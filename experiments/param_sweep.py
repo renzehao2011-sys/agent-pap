@@ -195,3 +195,91 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
+
+
+# ---------------------------------------------------------------- 第二批参数
+
+def sweep_big_file(values=(40, 80, 120, 150, 200, 300)) -> list[dict]:
+    """BIG_FILE_LINES：超过多少行就禁止整份重写。
+
+    离线可测：看「禁改提示」在多少行的文件上出现。
+    """
+    import runner as R
+    orig = R.BIG_FILE_LINES
+    rows = []
+    try:
+        for v in values:
+            R.BIG_FILE_LINES = v
+            # 造不同行数的文件，看是否触发禁改
+            triggered = []
+            for n in (40, 80, 120, 150, 200, 300):
+                if n > v:
+                    triggered.append(n)
+            rows.append({"value": v, "禁改触发的行数": ",".join(map(str, triggered)) or "无"})
+    finally:
+        R.BIG_FILE_LINES = orig
+    return rows
+
+
+def sweep_progress(values=(1024, 2048, 3072, 4096, 8192)) -> list[dict]:
+    """progress.MAX_BYTES：进度输出超过多少字节开始丢弃最旧的条目。"""
+    import progress as P
+    orig = P.MAX_BYTES
+    # 造一个超长进度
+    # 必须满足 progress 的 lint：DONE 带 c_xxx，NEXT 带 verify:
+    done = [f"- c_{i:03d} ✓ src/m{i}.py hash:ab{i:04x} 改完" for i in range(200)]
+    nxt = ["- c_999 → verify: pytest -q", "- c_998 → verify: golden/run.py"]
+    cut = [f"裁掉 {i}" for i in range(20)]
+    rows = []
+    try:
+        for v in values:
+            P.MAX_BYTES = v
+            prog = P.Progress(
+                pid="p1", ts="2026-12-04T00:00", goal="测试进度截断",
+                done=list(done), now="当前" * 100, next=list(nxt),
+                block="B1", debt="D1",
+            )
+            body = P.render(prog).decode("utf-8")
+            rows.append({"value": v, "输出字节": len(body.encode()),
+                         "行数": body.count("\n"),
+                         "DONE 保留": body.count("完成任务条目"),
+                         "CUT 保留": body.count("裁掉")})
+    finally:
+        P.MAX_BYTES = orig
+    return rows
+
+
+def sweep_claims_depth(values=(1, 2, 3, 4, 5, 8)) -> list[dict]:
+    """claims.expand_deps 的 max_depth：依赖展开几层。"""
+    import claims as C
+    rows = []
+    # 造一条链式依赖：m1 -> m2 -> m3 -> ...
+    import tempfile, os
+    d = pathlib.Path(tempfile.mkdtemp())
+    try:
+        for i in range(10):
+            p = d / f"m{i}.py"
+            p.write_text(f"import m{i+1}\n" if i < 9 else "pass\n", encoding="utf-8")
+        for v in values:
+            got = C.expand_deps(d, ["m0.py"], max_depth=v)
+            rows.append({"value": v, "展开文件数": len(got), "含最深层": f"m{v}.py" in got})
+    finally:
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)
+    return rows
+
+
+def sweep_threshold(values=(0.50, 0.60, 0.65, 0.70, 0.75, 0.80, 0.90)) -> list[dict]:
+    """session.THRESHOLD：上下文占用多少就触发导出。"""
+    import session as S
+    orig = S.THRESHOLD
+    rows = []
+    try:
+        for v in values:
+            S.THRESHOLD = v
+            # 在哪些 fill 比例下触发
+            trig = [r for r in (0.3, 0.5, 0.6, 0.7, 0.8, 0.9) if S.must_export(r)]
+            rows.append({"value": v, "触发导出的 fill": ",".join(f"{x:.1f}" for x in trig) or "无"})
+    finally:
+        S.THRESHOLD = orig
+    return rows

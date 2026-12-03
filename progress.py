@@ -22,6 +22,10 @@ import pathlib
 import re
 from dataclasses import dataclass, field
 
+# 两个上限互相竞争，先撞哪个哪个生效。
+# 实测（v1.5 param_sweep）：固定 MAX_LINES=60 时，MAX_BYTES 要到 3072 才被行数反超，
+# 交叉点约 64 行 / 3042 字节。当前配置下 **MAX_LINES 总是先撞**，MAX_BYTES 没生效过。
+# 保留 MAX_BYTES 是因为它防的是另一件事：单行太长（整段代码）时行数上限管不着。
 MAX_BYTES = 3072
 MAX_LINES = 60
 
