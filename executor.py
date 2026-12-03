@@ -23,8 +23,16 @@ ALLOW = PROTO["l0"]["allowlist"]
 DENY = PROTO["l0"]["denylist"]
 
 
-ANCHOR_MIN_LINES = 40   # 小文件的锚点和全文差不多长，生成反而是噪声
-MAX_DETAIL_BYTES = 8000 # 展开也不是无限给：超大文件照样会挤爆上下文
+# 小文件的锚点和全文差不多长，生成反而是噪声。
+# 实测（v1.5 param_sweep）：20–100 行阈值完全等价（首次观察 6098B），
+# 150 时 +80%，250 时 +194%。40 落在很宽的安全区，不需要调。
+ANCHOR_MIN_LINES = 40
+
+# 展开上限。原来是 8000——实测只够覆盖 build_system.py（8133B），
+# runner.py（24875B）只能给 32%，模型会基于残缺内容改。
+# 按保守档「默认不裁、保留退路」，提高到能覆盖当前最大文件 + 余量。
+# 超出时不再给残片，改为给完整锚点 + 说明（见 observe 的 detail 分支）。
+MAX_DETAIL_BYTES = 32000
 
 
 @dataclass
