@@ -1,50 +1,59 @@
 # 变更记录
 
+本项目从 `AgentCacheBoost` 独立出来，历史保留如下。
+
+---
+
+## [Unreleased]
+
+### 待办
+- v1.3：把「三处静默缺陷」抽象成通用检查项
+- v2.0：`dsh-help-me-to-ask`（干活前引导提问）
+- v2.1：`dsh-agent-teams`（并行子 agent）
+
+详见 `docs/FUTURE_PROJECTS.md`。
+
+---
+
 ## [v1.2.4] - 2026-12-04
 
 ### 三处静默缺陷全修，基线 60/60
 
-前三版各自修了一处「信息在链路上丢失」，这版是第三处，也是最深的：
+三处缺陷的共同点：**信息在链路上丢了，而日志看起来一切正常。**
 
-1. **bad_source_retry 原因不回填**（v1.2.2）— 模型盲猜 5 次
-2. **写错函数名被当「新增」**（v1.2.3）— 静默追加进文件
-3. **`ctx_delta["delta"] = list(expand)` 只传键不传值**（本版）—
-   模型看不到任何 >40 行文件的正文，只能凭印象猜分支名
+1. **`bad_source_retry` 原因不回填** — 模型盲猜 5 次，178 次重试全在同一个坑
+2. **写错函数名被当「新增」** — 静默追加进文件，返回 `applied: True`
+3. **`ctx_delta["delta"] = list(expand)` 只传键不传值** — 模型看不到任何 >40 行文件的正文
 
 ### Fixed
-- `list(expand)` → `[expand[k] for k in expand]`（runner.py）
-- `ctx` 过滤所有 `__` 开头的内部键（原来只排除 `__same__`，
-  `__error__` / `__refuse__` 会漏进模型上下文）
-- 新增 `tests/test_context_hygiene.py`（2 项）锁死这两类问题
-
-### Result
-- 基线 **60/60 = 100%**（n=60，20 条 × 3 次，872s），全部 `verify: PASS(1.000)`
-- g12：0/3（9–16 轮）→ 3/3（3–4 轮）
-- 全 20 条平均 2.85 轮
-- 191 测试全绿
+- `list(expand)` → `[expand[k] for k in expand]`
+- `ctx` 过滤所有 `__` 开头的内部键（原来只排除 `__same__`）
+- 新增 `tests/test_context_hygiene.py` 锁死这两类
 
 ### Added
-- `docs/FUTURE_PROJECTS.md`：`dsh-help-me-to-ask`（引导提问）、
-  `dsh-agent-teams`（并行子 agent）的复用点、已知缺陷与适配约束
+- `tools/mutation_check.py` — **变异测试**：把代码故意改坏，看断言会不会红
+- `docs/RECORDING.md` — 记录规范（四类判据 + 三硬规矩）
+- `docs/FUTURE_PROJECTS.md` — 后续两个项目的复用点与适配约束
 
-### 口径
-n=60，单模型 `deepseek-flash`；3 次/条只能说明这批没掉，不是稳定 100%。
+### Result
+- 基线 **60/60 = 100%**（n=60，872 秒），全部 `verify: PASS(1.000)`
+- 变异测试 259/262 = 99%（全量）、68/68 = 100%（门禁采样）
+- 191 测试全绿，`run.sh` 从八道变九道
 
 ---
 
 ## [v1.2.3] - 2026-12-04
 
 ### Fixed
-- `executor.replace_function` 函数名写错时被当成「新增函数」静默追加进文件，
-  改为显式报 `wrong_func_name`，并把原因回填给模型
+- `executor.replace_function` 函数名写错时被当成「新增」静默追加，改为报 `wrong_func_name` 并回填原因
 
 ---
 
 ## [v1.2.2] - 2026-12-04
 
 ### Fixed
-- `bad_source_retry` 的原因不回填，模型在同一个错误上重试 5 次。
-  链路：`obs_ctx["__error__"]` → `ctx_delta["error"]` → `build_user` 渲染 `error=`
+- `bad_source_retry` 原因不回填，模型在同一错误上重试 5 次
+- 链路：`obs_ctx["__error__"]` → `ctx_delta["error"]` → `build_user` 渲染 `error=`
 
 ### Result
 - 基线 29/60 = 48% → 54/60 = 90%（14 条改善，0 条退步）
@@ -54,11 +63,11 @@ n=60，单模型 `deepseek-flash`；3 次/条只能说明这批没掉，不是�
 ## [v1.2.0] - 2026-12-03
 
 ### Added
-- A/B 层边界：`L0` 为纯函数（`build_system`），不得 import 上层
-- `tests/test_layer_boundary.py`、`tests/test_accept_boundary.py` 强制契约
+- 20 条金标五步记录（compile/route/assemble/execute/record）
+- `golden/repeat.py` 双指标：`p1 = passes/total`、`P3 = 成功组数/总组数`
 
 ### Changed
-- `build_system()` 的 system 段字节冻结，`tests/snapshot_tool.py --check` 守门
+- 接真模型：`pipeline --model` 委派 `runner.drive`
 
 ---
 
@@ -66,9 +75,8 @@ n=60，单模型 `deepseek-flash`；3 次/条只能说明这批没掉，不是�
 
 ### Added
 - `observe` 同一目标硬上限 2 轮
-- `unsupported` 细分（`no_code_block` / `no_target` / `bad_source`）
+- `unsupported` 细分：`no_code_block` / `no_target` / `bad_source`
 - `set_docstring` 与 `HINT` 简写
-- `runner.guard_budget()`：含「参数/签名」的任务给 8 轮，其余 6 轮
 
 ### Result
 - g16：0/3 → 5/5；g05/g11：0/3 → 2/3
@@ -78,10 +86,39 @@ n=60，单模型 `deepseek-flash`；3 次/条只能说明这批没掉，不是�
 ## [v1.0.0] - 2026-12-03
 
 ### Added
-- 20 条金标（`golden/`），五步记录（compile/route/assemble/execute/record）
-- 重复度量 `golden/repeat.py`（21 次 = 7 组 × 3）
-- 真模型驱动 `runner.drive()`，`pipeline --model` 委派
-- `envelope.check_report()` 与 `literal_template` 信封模板
+- 越层依赖 7 → 0（router 不再 import pipeline，compiler/session 脱离 L3）
+- 四条报告进协议，system 字节变化 0 B
+- `envelope.check_report()` 与 `literal_template`
 
 ### Result
-- 首轮 13/20 = 65%，五步记录 100%
+- 179 测试全绿
+
+---
+
+## [v0.0.2] - 2026-11-22
+
+### Added
+- **第一次 dsh-go 适配**：`dsh/` 目录
+  - `dsh/skills/dsh_context_handoff` — 上下文交接技能
+  - `dsh/skills/dsh_ui_anchors` — 界面锚点技能
+  - `dsh/dsh-go-plugin/local-cache-gauge` — 本地缓存计量插件
+
+这一版开始，项目从「只有定位」变成「有可安装的适配件」。
+
+---
+
+## [v0.0.1] - 2026-11-22
+
+### Added
+- 项目最初四个文件：`LICENSE`、`README.md`、`CHANGELOG.md`、`.gitignore`
+
+这一版还没有任何代码，只有项目的定位与声明。
+
+---
+
+## v0.9（历史，在 AgentCacheBoost 内）
+
+- 协议实验仓：24 模块、162 测试全绿
+- `docs/DEPENDENCY.md` 自动生成依赖图（扫出 7 处越层依赖）
+- `acceptance.py` A 类验收（四条报告 + 三条检查 + 反证）
+- `errors/` 六个教训 e01–e06（已迁移至 [error-dataset](https://github.com/renzehao2011-sys/error-dataset)）
