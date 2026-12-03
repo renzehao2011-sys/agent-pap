@@ -1,5 +1,5 @@
 #!/bin/sh
-# 十道：自检 → 全链路 → 裁判体检 → 金标体检 → 数字口径 → 链路审计 → 变异测试 → 全量测试
+# 十一项：自检 → 全链路 → 裁判体检 → 金标体检 → 数字口径 → 档位自检 → 链路审计 → 变异测试 → 全量测试
 set -e
 python3 tests/snapshot_tool.py --check
 python3 pipeline.py --demo
@@ -10,6 +10,8 @@ python3 experiments/audit_fp.py > /dev/null
 python3 tools/check_base_state.py
 # 数字口径：README 里的通过率/命中率必须带采样次数。防的是 e02/e03 那类错误第四次发生。
 python3 tools/lint_numbers.py
+# 档位自检：保守档下 7 个危险动作必须全禁，红线任何档位不放行。
+python3 tools/profile_check.py
 # 链路审计：找「值传丢了但过程正常」的写法（ERR-007/008/009/015 的形状）。
 python3 tools/chain_audit.py
 # 变异测试：把金标 base 故意改坏，看断言会不会变红。
