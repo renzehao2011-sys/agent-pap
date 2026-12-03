@@ -75,3 +75,5 @@ Thumbs.db
 desktop.ini
 .idea/
 .vscode/
+# agent-pap 追加：PAP 本体
+!/pap/**
