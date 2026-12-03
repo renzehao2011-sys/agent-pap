@@ -1,4 +1,16 @@
-"""select_tools.py —— 按任务选工具子集，别把整个工具库塞进上下文。
+"""select_tools.py —— 按任务排序工具，别把整个工具库塞进上下文。
+
+【状态：当前不在生产路径，有实验与测试支撑】
+
+`runner.py` 里工具是直接写进 system 段的，**不经过本模块**。全仓调用方只有
+`experiments/tool_prune.py` 与 `tests/test_select_tools.py`。
+
+保留它是因为：它记录了「工具该不该按任务裁剪」这个问题的实测答案
+（裁得越狠越差），而且红线测试守着「选择结果不许进 system」。
+
+**不要以为它在跑。** 见 docs/DELETION_AUDIT.md。
+
+原描述：按任务选工具子集，别把整个工具库塞进上下文。
 
 真实仓库有几十个工具，单条任务通常只需 2–3 个。全量注入的代价不是字节，是**注意力**：
 模型要在 30 个无关工具里确认「我该用哪个」，每多一个都在稀释对任务本身的推理。
@@ -7,9 +19,17 @@
 它不得出现在任何 build_system() 产物里 —— 一旦进了 system，就等于按任务改写 system，
 前缀缓存全废，v_lean 的字节锁定也被打破。
 
-设计上的两个保守选择：
+设计上的三个保守选择：
 1. 一个都没命中就回退全量，不猜。选错工具的代价比多给几个高。
 2. 只按 triggers 精确匹配，不做模糊相似度。可解释、可测、不依赖模型。
+3. **默认不裁剪**（limit=None）：排序是安全的，裁剪没有依据。
+
+第 3 条的由来：原默认 limit=3，但这个数从没测过。而项目里唯一相关的实测
+（experiments/tool_prune.py，12 个工具裁到 1 个）结论是**裁得越狠结果越差**
+（PASS 30/30 → 26/30）。虽然那测的是「砍能力」不是「排序取前 N」，
+但既然没有反证，保守档的默认就应该是不裁。
+
+需要裁剪时显式传 limit，并自己承担风险。
 """
 from __future__ import annotations
 
@@ -22,8 +42,11 @@ def score(task: str, spec: dict) -> int:
     return sum(1 for t in triggers if t and t in task)
 
 
-def select_tools(task: str, tools: dict, limit: int = 3) -> list[str]:
-    """按任务文本选工具，返回按得分降序的名字列表，最多 limit 个。
+def select_tools(task: str, tools: dict, limit: int | None = None) -> list[str]:
+    """按任务文本选工具，返回按得分降序的名字列表。
+
+    limit=None（默认）→ 不裁剪，命中的全给（只是排了序）。
+    limit=N → 只取前 N 个。**没有实测依据，用时自己承担风险。**
 
     命中 0 个 → 返回空列表，调用方应回退全量（见 select_or_all）。
     """
@@ -32,16 +55,17 @@ def select_tools(task: str, tools: dict, limit: int = 3) -> list[str]:
     if not hit:
         return []
     hit.sort(key=lambda x: (-x[0], x[1]))       # 同分按名字，保证确定性
-    return [n for _, n in hit[:limit]]
+    names = [n for _, n in hit]
+    return names[:limit] if limit else names
 
 
-def select_or_all(task: str, tools: dict, limit: int = 3) -> list[str]:
+def select_or_all(task: str, tools: dict, limit: int | None = None) -> list[str]:
     """选了就用选的；一个都没命中就回退全量。"""
     picked = select_tools(task, tools, limit)
     return picked or sorted(tools)
 
 
-def render(task: str, tools: dict, limit: int = 3) -> str:
+def render(task: str, tools: dict, limit: int | None = None) -> str:
     """渲染成 user 侧的一段。只给名字和一句话描述，不给 args schema。
 
     args 是给真正要调用工具的运行时的，文本生成阶段用不上，带上只是噪声。
