@@ -35,6 +35,7 @@ class Observation:
     size: int
     anchors: str = ""     # 结构锚点，仅大 .py 文件有；原来回填全文锚定旧接口，回锚点只给结构
     text: str = ""        # 展开后的全文，只有 detail=True 时填；与 anchors 互斥
+    note: str = ""        # 给模型的说明：为什么没给全文、下一步该怎么做
 
     def as_line(self) -> str:
         return f"obs {self.target} sha:{self.sha} {self.size}B" if self.exists else f"obs {self.target} MISSING"
@@ -97,7 +98,19 @@ class Worker:
             except UnicodeDecodeError:
                 return Observation(target, True, hashlib.sha256(b).hexdigest()[:12], len(b))
             if len(b) > MAX_DETAIL_BYTES:
-                body = body[:MAX_DETAIL_BYTES] + "\n# …（已截断）"
+                # 保守档：不裁。
+                # 原来给半截源码 + 一句「已截断」，模型会基于残缺内容改——
+                # 这和 ERR-007（delta 只传路径）是同一种失败：看起来给了，其实不够。
+                # 正确做法是不给残片，改给完整锚点，让它按函数索取。
+                note = (f"文件 {len(b)} 字节超过 MAX_DETAIL_BYTES={MAX_DETAIL_BYTES}，"
+                        f"不提供半截源码。已给结构锚点，请按函数索取（need: observe <path>#<func>）。")
+                try:
+                    src_all = b.decode("utf-8")
+                    anc = code_anchors.anchors(src_all) if p.suffix == ".py" else ""
+                except (UnicodeDecodeError, SyntaxError):
+                    anc = ""
+                return Observation(target, True, hashlib.sha256(b).hexdigest()[:12],
+                                   len(b), anc, "", note)
             return Observation(target, True, hashlib.sha256(b).hexdigest()[:12], len(b), "", body)
         anchors = text = ""
         if p.suffix == ".py":

@@ -72,12 +72,19 @@ def test_detail_gives_text_not_anchors(tmp_path):
     assert "return x + 0" not in shallow.anchors
 
 
-def test_detail_truncates_huge_file(tmp_path):
+def test_huge_file_refuses_partial_text(tmp_path):
+    """超大文件不给半截源码，改给锚点 + 说明。
+
+    旧行为是截断后附「已截断」，模型会基于残缺内容改——
+    这和 ERR-007（delta 只传路径）是同一种失败：看起来给了，其实不够。
+    """
     huge = "\n".join(f"def f{i}(x):\n    return x + {i}\n" for i in range(2000))
     (tmp_path / "huge.py").write_text(huge, encoding="utf-8")
     o = _worker(tmp_path).observe("huge.py", detail=True)
-    assert "已截断" in o.text
-    assert len(o.text.encode()) < executor.MAX_DETAIL_BYTES + 200
+    assert not o.text, "不该给残片"
+    assert o.anchors, "该给锚点"
+    assert "不提供半截源码" in o.note
+    assert str(executor.MAX_DETAIL_BYTES) in o.note
 
 
 def test_detail_on_missing(tmp_path):
