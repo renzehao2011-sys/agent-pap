@@ -132,7 +132,9 @@ class Worker:
             return {"applied": False, "diff": diff, "stat": stat, "reason": "dry_run"}
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(new_text, encoding="utf-8")
-        return {"applied": True, "diff": diff, "stat": stat,
+        # action 让调用方能区分「替换」和「新增」。ERR-009 的教训：
+        # 只有 applied=True 时，写错名字和真的改成功长得一模一样。
+        return {"applied": True, "action": "replaced", "diff": diff, "stat": stat,
                 "hash": hashlib.sha256(p.read_bytes()).hexdigest()[:12]}
 
     def set_docstring(self, target: str, name: str, new_doc: str,
@@ -191,7 +193,7 @@ class Worker:
             fromfile=f"a/{target}", tofile=f"b/{target}"))
         if not dry_run:
             path.write_text(text, encoding="utf-8")
-        return {"applied": True, "stat": _stat(old, text),
+        return {"applied": True, "action": "replaced", "stat": _stat(old, text),
                 "hash": hashlib.sha256(text.encode()).hexdigest()[:12],
                 "diff": diff, "docstring_only": True}
 
@@ -240,7 +242,8 @@ class Worker:
             if dry_run:
                 return {"applied": False, "diff": diff, "stat": stat, "reason": "dry_run"}
             p.write_text(text, encoding="utf-8")
-            return {"applied": True, "diff": diff, "stat": stat, "added": name}
+            return {"applied": True, "action": "added", "diff": diff, "stat": stat,
+                    "added": name}
         # 替换后的新函数要能解析出来 —— 模型常在这三处翻车：
         #   改名/删函数（g05 → ImportError: cannot import name 'stack'）
         #   改签名（g16 任务只是补 docstring，它把参数改了）
@@ -282,7 +285,7 @@ class Worker:
         if dry_run:
             return {"applied": False, "diff": diff, "stat": stat, "reason": "dry_run"}
         p.write_text(text, encoding="utf-8")
-        return {"applied": True, "diff": diff, "stat": stat,
+        return {"applied": True, "action": "replaced", "diff": diff, "stat": stat,
                 "hash": hashlib.sha256(p.read_bytes()).hexdigest()[:12]}
 
     def verify(self, test_path: str, threshold: float = 0.97) -> tuple[str, str]:

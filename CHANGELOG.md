@@ -7,9 +7,39 @@
 ## [Unreleased]
 
 ### 待办
-- v1.3：把「三处静默缺陷」抽象成通用检查项
 - v2.0：`dsh-help-me-to-ask`（干活前引导提问）
 - v2.1：`dsh-agent-teams`（并行子 agent）
+
+---
+
+## [v1.3.0] - 2026-12-04
+
+### 链路审计：找「优化过程中丢了什么」
+
+三处静默缺陷形状相同——**A 传给 B，B 没收到，日志一切正常**。做成扫描：
+
+| 规则 | 形状 | 真实案例 |
+|---|---|---|
+| `CHAIN-KEYS` | `槽位 = list(dict)` | ERR-007 只拿到路径名 |
+| `CHAIN-INTERNAL` | 逐个列举内部键排除 | ERR-008 内部键漏进上下文 |
+| `CHAIN-BOOL` | 成功返回不含「改了什么」 | ERR-009 分不清替换与新增 |
+| `CHAIN-TAUTO` | 恒真断言 | ERR-015 |
+
+### Fixed
+- `executor.py` 三个成功返回点补 `action: replaced / added` —— 扫描出来的真问题
+
+### 规则第一版是失败的
+
+第一版报 32 处，29 处是 `sorted()` / `list(prefix)` 的误报。
+**规则太宽的扫描器没人会看。** 收窄后只剩 3 处，3 处全真。
+
+### 新增
+- `tools/chain_audit.py`（110 文件扫描，0 可疑）
+- `tests/test_chain_audit.py`（8 条）— 用真实错误写法验证能命中，用正确写法验证不误报
+- `run.sh` 从九道变十道
+
+### 结果
+- 199 测试全绿
 
 详见 `docs/FUTURE_PROJECTS.md`。
 
