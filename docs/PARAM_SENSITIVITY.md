@@ -297,14 +297,31 @@
 | `ANCHOR_MIN_LINES` | 低 | 20–100 完全等价 | 已够 |
 | `MAX_DETAIL_BYTES` | **高** | 直接决定给不给全文 | 已扫（并修了 bug） |
 | `BIG_FILE_LINES` | **零** | 线性 `lines > v` | 不必 |
-| `MAX_BAD_RETRY` | 中 | 超了中止，需要真模型 | 待做 |
-| `guard_budget` | 中 | 影响轮次，需要真模型 | 待做 |
+| `MAX_BAD_RETRY` | 中 | 超了中止，需要真模型 | **测不出来**（T8b）：同配置 6 次 PASS 3/6，方差压过信号 |
+| `guard_budget` | 中 | 影响轮次，需要真模型 | **测不出来**（T8b），同上 |
 | `MAX_LINES/MAX_BYTES` | 中 | 有交叉点 | 已分离 |
 | `claims.max_depth` | 零 | 线性 | 不必 |
 | `THRESHOLD` | 低 | 阈值型，不敏感 | 已够 |
 | `select_tools.limit` | 高 | 直接决定给几个工具 | 已改为 None |
-| `verify.threshold=0.97` | **高** | 判定 PASS/FAIL | **待做** |
-| `kill rate 0.5` | **高** | 判定断言有效性 | **待做** |
+| `verify.threshold=0.97` | **高** | 判定 PASS/FAIL | ✅ **死参数，已删**（T8）：两个 run 都 1.000，阈值没机会生效 |
+| `kill rate 0.5` | **高** | 判定断言有效性 | ✅ 已标定（T8）：0%/6%/12% vs 100% 双峰，0.5 落在中间但**是任意值** |
+
+### 表外参数（2026-12-06 扫代码补出，之前从没进过表）
+
+上一版表只收录了「文档里提过的」，扫 `pap/` 全部模块常量与函数默认值后，
+发现 5 个有选择空间的数值从来没被讨论过：
+
+| 参数 | 现值 | 位置 | 为什么该测 |
+|---|---|---|---|
+| `claims.ttl_steps` | **8** | `claims.append(ttl_steps=8)` | **最该测的一个**：UNBACKED 活 8 步后变 STALE，直接触发 `audit` C4 → NARROW。8 是估的。T9 的 `answer` 证据完全卡在这条上 |
+| `reasoning_growth.WATCH` | **1.8** | 模块常量 | 判「推理膨胀」的第一道线，没标定过 |
+| `reasoning_growth.INFLATE` | **2.5** | 模块常量 | 同上，第二道线 |
+| `step_run.BUDGET` | **5000** | 模块常量 | 单步 token 预算 |
+| `ledger.test_roi(window)` | **10** | 默认参数 | ROI 窗口；`test_roi < 0.5` 会判 ANXIETY 禁测 3 步，窗口大小直接改结论 |
+
+**不需要测的**（形状固定，不是「调到多少合适」的问题）：
+`envelope.KEYW=13`（列宽对齐）、`envelope.meta_prefix(n=6)`（META 六字段）、
+`store.bump(n=1)`（自增）、`notify.three_line_summary(limit=3)`（就叫三行）。
 
 ### 「零敏感」的判定标准
 

@@ -33,6 +33,10 @@
 - T13：审查归档 `pap/reviews.py`（只写）+ `pap/reviews_query.py`（读），
   `gen_deps` 断言判定侧不得读历史审查
 
+### 工具（未做）
+
+- T11 可视化调参界面：读 `experiments/out/*.json`，滑块只预演不写回。见 `docs/FUTURE_PROJECTS.md`
+
 ### 记录
 
 - ERR-017/018/019 与 AI-PAT-007 入库（error-dataset）
