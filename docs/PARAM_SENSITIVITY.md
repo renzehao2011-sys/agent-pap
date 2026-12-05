@@ -311,13 +311,15 @@
 上一版表只收录了「文档里提过的」，扫 `pap/` 全部模块常量与函数默认值后，
 发现 5 个有选择空间的数值从来没被讨论过：
 
-| 参数 | 现值 | 位置 | 为什么该测 |
-|---|---|---|---|
-| `claims.ttl_steps` | **8** | `claims.append(ttl_steps=8)` | **最该测的一个**：UNBACKED 活 8 步后变 STALE，直接触发 `audit` C4 → NARROW。8 是估的。T9 的 `answer` 证据完全卡在这条上 |
-| `reasoning_growth.WATCH` | **1.8** | 模块常量 | 判「推理膨胀」的第一道线，没标定过 |
-| `reasoning_growth.INFLATE` | **2.5** | 模块常量 | 同上，第二道线 |
-| `step_run.BUDGET` | **5000** | 模块常量 | 单步 token 预算 |
-| `ledger.test_roi(window)` | **10** | 默认参数 | ROI 窗口；`test_roi < 0.5` 会判 ANXIETY 禁测 3 步，窗口大小直接改结论 |
+**已立编号 D13–D16，测法与判据见 `docs/TODO.md` 第二节 H 段。**
+
+| 参数 | 现值 | 位置 | 编号 | 为什么该测 |
+|---|---|---|---|---|
+| `claims.ttl_steps` | **8** | `claims.append(ttl_steps=8)` | **D13** | **最该测的一个**：UNBACKED 活 8 步后变 STALE，直接触发 `audit` C4 → NARROW。8 是估的。T9 的 `answer` 证据完全卡在这条上 |
+| `reasoning_growth.WATCH` | **1.8** | 模块常量 | **D14** | 判「推理膨胀」的第一道线，没标定过 |
+| `reasoning_growth.INFLATE` | **2.5** | 模块常量 | **D14** | 同上，第二道线 |
+| `step_run.BUDGET` | **5000** | 模块常量 | **D15** | 单步 token 预算 |
+| `ledger.test_roi(window)` | **10** | 默认参数 | **D16** | ROI 窗口；`test_roi < 0.5` 会判 ANXIETY 禁测 3 步，窗口大小直接改结论 |
 
 **不需要测的**（形状固定，不是「调到多少合适」的问题）：
 `envelope.KEYW=13`（列宽对齐）、`envelope.meta_prefix(n=6)`（META 六字段）、
