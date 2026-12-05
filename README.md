@@ -400,7 +400,7 @@ bash run.sh
 
 # 单独跑
 python3 -m pytest tests -q              # 218 条测试
-python3 golden/run.py                   # 20 条金标（确定性，无模型调用）
+python3 golden/run.py                   # 21 条金标（确定性，无模型调用）
 python3 tools/mutation_check.py --sample 3   # 变异测试
 
 # 接真模型
@@ -473,6 +473,27 @@ agent-pap/
 
 ---
 
+## 参数默认值怎么定的
+
+每个默认值都能指到一次实测，不是估的。全表在 [`docs/PARAM_SENSITIVITY.md`](./docs/PARAM_SENSITIVITY.md)。
+
+| 参数 | 默认 | 结论来源 |
+|---|---|---|
+| `ANCHOR_MIN_LINES` | 40 | **不敏感**：20–100 完全等价（6098B），150 时 +80%，250 时 +194% |
+| `MAX_DETAIL_BYTES` | 32000 | 原 8000 会截断 runner.py（24875B 只装了 32%），提到 32000 |
+| `BIG_FILE_LINES` | 150 | 超过就禁整份重写 |
+| `MAX_BAD_RETRY` | 5 | **测不出来**，维持默认（同配置 6 次 PASS 3/6，方差压过信号） |
+| `guard_budget(base)` | 6 | 同上 |
+| `THRESHOLD` | 0.70 | 路由置信阈值 |
+| 自审查阈值 | —— | `0.97` 是死参数已删；`0.5` 双峰分布下标定 |
+
+**「测不出来」也是结论**：它说明那个参数不是当前瓶颈，不用再纠结。
+
+system 段还能按段拆开看——`build_system(sections=, overrides=)`，
+各段占比与组合矩阵见 `PARAM_SENSITIVITY.md` 的 D9 段（信封段占 53.2%）。
+
+---
+
 ## 版本
 
 | 版本 | 内容 |
@@ -483,6 +504,9 @@ agent-pap/
 | v1.0 | 20 条金标、五步记录、重复度量、越层依赖 7→0 |
 | v1.1 | 观察上限 2、unsupported 细分 |
 | v1.2 | 三处静默缺陷、基线 48%→100%、变异测试 |
+| v1.3 | 链路审计：找「值传丢了但过程正常」 |
+| v1.4 | 分档机制：保守档 / 标准档 + 三条红线 |
+| v1.5 | 参数敏感性扫描：4 个参数，2 个零敏感，2 个测不出来 |
 
 详见 [CHANGELOG.md](./CHANGELOG.md)。
 
@@ -490,7 +514,7 @@ agent-pap/
 
 ## 相关仓库
 
-- [error-dataset](https://github.com/renzehao2011-sys/error-dataset) — 错误档案（15 ERR + 3 AI-PAT + 3 ADR）
+- [error-dataset](https://github.com/renzehao2011-sys/error-dataset) — 错误档案（19 ERR + 5 AI-PAT + 3 ADR）
 - [AgentCacheBoost](https://github.com/renzehao2011-sys/AgentCacheBoost) — 早期母仓库（本项目从这里独立）
 
 ## License

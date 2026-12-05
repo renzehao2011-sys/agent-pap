@@ -365,6 +365,9 @@ agent-pap/
 | v1.0 | 20 golden cases, five-step record, repeat measurement, layer violations 7→0 |
 | v1.1 | Observe cap of 2, `unsupported` split into subtypes |
 | v1.2 | Three silent defects, baseline 48%→100%, mutation testing |
+| v1.3 | Chain audit: catching "value lost but the log looks fine" |
+| v1.4 | Graded profiles: conservative / standard + three red lines |
+| v1.5 | Parameter sensitivity scan: 4 params, 2 insensitive, 2 unmeasurable |
 
 See [CHANGELOG.md](./CHANGELOG.md).
 
@@ -372,7 +375,7 @@ See [CHANGELOG.md](./CHANGELOG.md).
 
 ## Related repositories
 
-- [error-dataset](https://github.com/renzehao2011-sys/error-dataset) — error archive (15 ERR + 3 AI-PAT + 3 ADR)
+- [error-dataset](https://github.com/renzehao2011-sys/error-dataset) — error archive (19 ERR + 5 AI-PAT + 3 ADR)
 - [AgentCacheBoost](https://github.com/renzehao2011-sys/AgentCacheBoost) — earlier parent repo
 
 ## License
