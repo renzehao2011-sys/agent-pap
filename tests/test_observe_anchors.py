@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pathlib
 
-import build_system as bs
-import executor
+from pap import build_system as bs
+from pap import executor
 
 
 def _worker(tmp_path: pathlib.Path):

@@ -1,7 +1,7 @@
 """PROGRESS：固定槽、覆盖写、3KB/60 行硬截、禁形容词、3 动作接手。"""
 from __future__ import annotations
 
-import progress as P
+from pap import progress as P
 
 
 def _prog(n_done=1, n_cut=1):
@@ -99,12 +99,12 @@ def test_template_bytes_frozen():
 
 
 def test_session_export_at_70_percent(tmp_path):
-    import session
+    from pap import session
     assert session.must_export(0.71) and not session.must_export(0.70)
-    import store
+    from pap import store
     conn = store.connect(tmp_path / "app.db")
     p = _prog()
-    import pipeline
+    from pap import pipeline
     out = session.export_state(conn, tmp_path, p, 0.82, io=pipeline.session_io())
     assert out["exported"] and out["bytes"] <= P.MAX_BYTES
     assert out["pinned"].startswith("hash:")

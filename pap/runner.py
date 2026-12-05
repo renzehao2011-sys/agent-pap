@@ -20,9 +20,9 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import build_system as bs
-import envelope as E
-import executor
+from pap import build_system as bs
+from pap import envelope as E
+from pap import executor
 
 OBS_RE = re.compile(r"^\s*-\s*need:\s*observe\s+(\S+)\s*$", re.M)
 MUT_SET_RE = re.compile(r"^\s*-\s*mut:\s*(\S+?)#(\S+)\s+set\s+(\{.*\})\s*$", re.M)

@@ -1,7 +1,7 @@
 """思考膨胀指标：用前后半程倍数，不用「思考/正文占比」。"""
 from __future__ import annotations
 
-import reasoning_growth as RG
+from pap import reasoning_growth as RG
 
 
 def test_steady_is_ok():

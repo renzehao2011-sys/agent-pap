@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import json
 
-import compiler
-import handoff
-import store
+from pap import compiler
+from pap import handoff
+from pap import store
 
 
 def test_compile_extracts_paths_and_accept(tmp_path, monkeypatch):
@@ -48,7 +48,7 @@ def test_reject_reflows_into_on_fail(tmp_path, monkeypatch):
 def test_handoff_reject_and_apply(tmp_path, monkeypatch):
     monkeypatch.setattr(compiler, "REJECT_LOG", tmp_path / "reject_log.jsonl")
     conn = store.connect(tmp_path / "app.db")
-    import envelope as E
+    from pap import envelope as E
     env = E.Envelope(s="need", note="缺真实订单样本 3 条", next="ME",
                      intent="mutate", verify="FAIL(E2)")
     item = handoff.to_inbox(conn, {"id": "mnt_1", "risk": "L2"}, env)
@@ -59,7 +59,7 @@ def test_handoff_reject_and_apply(tmp_path, monkeypatch):
 
 
 def test_should_ring_me_only_four_cases():
-    import notify
+    from pap import notify
     assert notify.should_ring_me({"s": "need"})
     assert notify.should_ring_me({"s": "ok", "risk": "L2"})
     assert notify.should_ring_me({"s": "ok", "verify": "FAIL(E2)"})

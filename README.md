@@ -395,11 +395,11 @@ v1.4 做的是**把它显式化**，让「我在哪一档」不再是隐含假�
 ## 快速开始
 
 ```bash
-# 十一项门禁（约 110 秒）
+# 十道门禁（约 110 秒）
 bash run.sh
 
 # 单独跑
-python3 -m pytest tests -q              # 191 条测试
+python3 -m pytest tests -q              # 218 条测试
 python3 golden/run.py                   # 20 条金标（确定性，无模型调用）
 python3 tools/mutation_check.py --sample 3   # 变异测试
 
@@ -407,24 +407,24 @@ python3 tools/mutation_check.py --sample 3   # 变异测试
 export PAP_API_KEY=sk-xxx
 export PAP_BASE_URL=https://api.deepseek.com/v1
 export PAP_OFFLINE=0
-python3 pipeline.py --model=deepseek-flash --demo
+python3 -m pap.pipeline --model=deepseek-flash --demo
 ```
 
 ---
 
-## 十一项门禁
+## 十道门禁
 
 | 道 | 检查 | 防什么 |
 |---|---|---|
-| 1 | `snapshot_tool.py --check` | system 字节漂移 |
-| 2 | `pipeline.py --demo` | 全链路跑不通 |
-| 3 | `gate_selfcheck.py` | 裁判自己判错 |
-| 4 | `audit_fp.py` | 假阳性 |
-| 5 | `check_base_state.py` | 金标起始即通过 |
-| 6 | `lint_numbers.py` | 结论不带口径 |
-| 7 | `profile_check.py` | 越档或触红线 |
-| 8 | `chain_audit.py` | 值传丢了但过程正常 |
-| 9 | `mutation_check.py` | 断言是摆设 |
+| 1 | `tests/snapshot_tool.py --check` | system 字节漂移 |
+| 2 | `pap.pipeline --demo` | 全链路跑不通 |
+| 3 | `pap.gate_selfcheck` | 裁判自己判错 |
+| 4 | `experiments/audit_fp.py` | 假阳性 |
+| 5 | `tools/check_base_state.py` | 金标起始即通过 |
+| 6 | `tools/lint_numbers.py` | 结论不带口径 |
+| 7 | `tools/profile_check.py` | 越档或触红线 |
+| 8 | `tools/chain_audit.py` | 值传丢了但过程正常 |
+| 9 | `tools/mutation_check.py` | 断言是摆设 |
 | 10 | `pytest tests -q` | 一切回归 |
 
 ---
@@ -433,24 +433,30 @@ python3 pipeline.py --model=deepseek-flash --demo
 
 ```
 agent-pap/
-├── build_system.py       L0  system 段装配（字节冻结）      ← 一、五
-├── envelope.py           L0  三区信封                        ← 二
-├── compiler.py           L1  自然语言 → IR
-├── router.py             L1  路由决策
-├── runner.py             L2  执行体主循环                    ← 三
-├── executor.py           L2  动作执行（replace_function）
-├── code_anchors.py       L2  代码锚点（>40 行两段式）        ← 三
-├── llm.py                L2  模型调用
-├── store.py              L3  原子计数
-├── claims.py             L3  证据账本（hash 变即 STALE）
-├── pipeline.py           L5  全链路编排
-├── golden/               20 条金标 + 重复度量                ← 六
-├── tools/                门禁脚本（lint / 变异 / 依赖图）    ← 六
-├── tests/                191 条测试
-├── docs/                 架构、记录规范、后续计划
-├── dsh/                  dsh-go 适配（v0.0.2 引入）
-└── errors/               v0.9 错误档案（已迁至 error-dataset）
+├── pap/                    26 个核心模块（2026-12-06 从根目录收进来）
+│   ├── build_system.py     L0  system 段装配（字节冻结）        ← 一、五
+│   ├── envelope.py         L0  三区信封                          ← 二
+│   ├── compiler.py         L1  自然语言 → IR
+│   ├── router.py           L1  路由决策
+│   ├── runner.py           L2  执行体主循环                      ← 三
+│   ├── executor.py         L2  动作执行（replace_function）
+│   ├── code_anchors.py     L2  代码锚点（>40 行两段式）          ← 三
+│   ├── llm.py              L2  模型调用
+│   ├── store.py            L3  原子计数
+│   ├── claims.py           L3  证据账本（hash 变即 STALE）
+│   └── pipeline.py         L5  全链路编排
+├── golden/                 21 条金标 + 重复度量                  ← 六
+├── tools/                  门禁脚本（lint / 变异 / 依赖图）      ← 六
+├── tests/                  218 条测试
+├── docs/                   架构、待办、参数敏感性、检查清单
+│   └── archive/            历史计划（PLAN / STATE，已作废）
+├── dsh/                    dsh-go 适配（v0.0.2 引入）
+└── errors/                 v0.9 错误档案（已迁至 error-dataset）
 ```
+
+> 分层（L0–L5）是**依赖方向**，不是目录。`docs/DEPENDENCY.md` 由
+> `tools/gen_deps.py` 从 import 关系生成，跨层引用会在这里露出来。
+
 
 ---
 

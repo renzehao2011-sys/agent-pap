@@ -24,9 +24,9 @@ sys.path.insert(0, str(ROOT))
 
 import importlib
 
-import executor  # noqa: E402
-import llm  # noqa: E402
-import runner  # noqa: E402
+from pap import executor  # noqa: E402
+from pap import llm  # noqa: E402
+from pap import runner  # noqa: E402
 
 # 会触发 bad_source 的金标（任务含「参数」→ 签名变更检查触发）
 CASE_BAD_RETRY = "g21_bigfile_tax"

@@ -21,8 +21,8 @@ import sys
 import tempfile
 import time
 
-import claims as C
-import store
+from pap import claims as C
+from pap import store
 
 FILES = ["mod_a.py", "mod_b.py", "mod_c.py"]
 BODIES = {

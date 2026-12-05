@@ -21,8 +21,8 @@ import statistics
 import sys
 
 import ab
-import build_system as bs
-import envelope as E
+from pap import build_system as bs
+from pap import envelope as E
 import granularity as G
 
 ROOT = pathlib.Path(__file__).resolve().parent

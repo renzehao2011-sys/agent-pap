@@ -15,8 +15,8 @@ import sys
 import tempfile
 
 import ab
-import envelope as E
-import runner
+from pap import envelope as E
+from pap import runner
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = (ROOT.parent / "build_system.py").read_text(encoding="utf-8")
@@ -27,7 +27,7 @@ ENV_HINT = ("\n\n完成后按下面模板给一份三区信封，代码块放在
             + E.ENV_SPEC["literal_template"].rstrip() + "\n\nNOTE 不超过 120 字。")
 TEST = '''import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
-from build_system import load_protocol, render_tools
+from pap.build_system import load_protocol, render_tools
 def test_default_unchanged():
     P = load_protocol(); assert "act:" in render_tools(P)
 def test_exclude():

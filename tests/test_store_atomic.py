@@ -13,14 +13,14 @@ import subprocess
 import sys
 import time
 
-import store
+from pap import store
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 WORKER = '''
 import sys, pathlib, time
 sys.path.insert(0, {root!r})
-import store
+from pap import store
 flag = pathlib.Path({flag!r})
 while not flag.exists():          # 起始屏障：两进程同时进入循环
     time.sleep(0.001)

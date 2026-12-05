@@ -12,7 +12,7 @@ import tempfile
 
 import pytest
 
-from executor import Worker
+from pap.executor import Worker
 
 BASE = '''from __future__ import annotations
 

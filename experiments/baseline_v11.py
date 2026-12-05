@@ -19,9 +19,9 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import compiler  # noqa: E402
-import llm       # noqa: E402
-import runner    # noqa: E402
+from pap import compiler  # noqa: E402
+from pap import llm       # noqa: E402
+from pap import runner    # noqa: E402
 
 CASES = ROOT / "golden" / "cases"
 OUT = pathlib.Path(__file__).resolve().parent / "out" / "baseline_v11.json"

@@ -7,7 +7,7 @@ import pathlib
 
 import pytest
 
-import session
+from pap import session
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 L3 = {"ledger", "claims", "progress", "store", "audit", "handoff", "notify"}
@@ -25,7 +25,7 @@ def _imports(path: pathlib.Path) -> set[str]:
 
 
 def test_session_has_no_l3_imports():
-    got = _imports(ROOT / "session.py")
+    got = _imports(ROOT / "pap" / "session.py")
     assert not (got & L3), f"session 仍依赖 {got & L3}"
 
 
@@ -38,9 +38,9 @@ def test_export_state_requires_injection():
 
 def test_export_state_works_with_injection(tmp_path):
     """注入后行为与改前一致：写出 PROGRESS.md 并返回起手包。"""
-    import pipeline
-    import progress
-    import store
+    from pap import pipeline
+    from pap import progress
+    from pap import store
 
     conn = store.connect(":memory:")
     prog = progress.Progress(pid="p1", ts="2026-11-30T23:30", goal="验证注入")

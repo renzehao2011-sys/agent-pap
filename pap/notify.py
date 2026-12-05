@@ -11,8 +11,8 @@ import pathlib
 import shutil
 import subprocess
 
-import ledger
-import store
+from pap import ledger
+from pap import store
 
 THREE_LINE_FORBIDDEN = ("正在分析", "我接下来打算", "您看行吗", "请稍候")
 

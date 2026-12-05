@@ -20,8 +20,8 @@ import subprocess
 import sys
 import tempfile
 
-import claims as C
-import store
+from pap import claims as C
+from pap import store
 
 
 def _mk(files: dict[str, str]) -> pathlib.Path:

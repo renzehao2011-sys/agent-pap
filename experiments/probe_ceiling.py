@@ -28,7 +28,7 @@ import urllib.request
 
 import accept_probe as A
 import ab
-import build_system as bs
+from pap import build_system as bs
 import granularity as G
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent

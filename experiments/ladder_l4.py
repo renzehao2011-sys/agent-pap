@@ -18,8 +18,8 @@ import sys
 import tempfile
 
 import ab
-import envelope as E
-import runner
+from pap import envelope as E
+from pap import runner
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PROJ = ROOT.parent
@@ -31,7 +31,7 @@ TASK = ("给 src/build_system.py 的 render_tools 增加 exclude: set[str] | Non
         "为 None 时行为不变，否则跳过 exclude 里的工具名。别的函数不许动。")
 TEST = '''import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
-from build_system import load_protocol, render_tools
+from pap.build_system import load_protocol, render_tools
 
 
 def test_default_unchanged():

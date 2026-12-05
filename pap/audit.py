@@ -9,11 +9,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-import build_system as bs
-import claims as C
-import ledger
-import progress as P
-import store
+from pap import build_system as bs
+from pap import claims as C
+from pap import ledger
+from pap import progress as P
+from pap import store
 
 PROTO = bs.load_protocol()
 A = PROTO["audit"]

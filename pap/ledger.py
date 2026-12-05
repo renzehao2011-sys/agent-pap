@@ -10,7 +10,7 @@ from __future__ import annotations
 import statistics
 import time
 
-import store
+from pap import store
 
 PRICE = {"hit": 0.02, "miss": 0.2, "out": 2.0}  # 元 / 百万 token
 
@@ -80,7 +80,7 @@ def cost(conn) -> float:
 
 def advance_density(conn) -> float:
     """每 100k token 产出的 BACKED 断言数。"""
-    import claims as C
+    from pap import claims as C
     row = conn.execute("SELECT COALESCE(SUM(tokens_in)+SUM(tokens_out),0) t FROM runs "
                        "WHERE kind='exec'").fetchone()
     if not row["t"]:

@@ -17,7 +17,8 @@ import re
 import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
-PROTOCOL_PATH = HERE / "protocol" / "v1.yaml"
+ROOT = HERE.parent                      # pap/ 的上一级才是仓库根
+PROTOCOL_PATH = ROOT / "protocol" / "v1.yaml"
 
 SLOTS: tuple[str, ...] = ()   # 由 protocol.slots.order 填充（见文件末）
 

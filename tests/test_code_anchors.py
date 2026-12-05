@@ -1,7 +1,7 @@
 """code_anchors 的三个不变量：确定性、不泄漏函数体、调用关系可查。"""
 from __future__ import annotations
 
-import code_anchors as CA
+from pap import code_anchors as CA
 
 SRC = '''"""模块说明。"""
 LIMIT = 10

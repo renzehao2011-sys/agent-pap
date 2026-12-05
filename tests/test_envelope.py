@@ -1,7 +1,7 @@
 """信封：定长、只读前缀、封顶、adapter、预算硬卡。"""
 from __future__ import annotations
 
-import envelope as E
+from pap import envelope as E
 
 
 def _env(**kw):
@@ -100,7 +100,7 @@ def test_drift_detection():
 
 def test_reasoning_budget_floor():
     """预算栏是防呆：reasoning 模型给小预算 = 买回一个空信封。"""
-    import llm
+    from pap import llm
     assert llm.effective_budget("deepseek-flash", 400) == 5000     # 抬到实测饱和点
     assert llm.effective_budget("deepseek-flash", 8000) == 8000    # 不砍用户的上限
     assert llm.effective_budget("deepseek_v4_1_flash", 400) == 400  # 非 reasoning 不动

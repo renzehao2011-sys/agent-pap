@@ -26,9 +26,9 @@ import pathlib
 import sys
 
 import ab
-import build_system as bs
-import compiler
-import step_run as S
+from pap import build_system as bs
+from pap import compiler
+from pap import step_run as S
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUDGET = 5000

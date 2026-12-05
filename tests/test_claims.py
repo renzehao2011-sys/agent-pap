@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 import sqlite3
 
-import claims as C
-import store
+from pap import claims as C
+from pap import store
 
 
 def _ws(tmp_path):

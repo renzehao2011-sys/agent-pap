@@ -15,7 +15,7 @@ import sqlite3
 import time
 from dataclasses import dataclass
 
-import store
+from pap import store
 
 BACKED, STALE, UNBACKED = "BACKED", "STALE", "UNBACKED"
 

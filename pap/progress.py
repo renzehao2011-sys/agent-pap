@@ -163,7 +163,7 @@ def takeover_ok(text: str) -> bool:
 
 def from_claims(conn, prog: Progress, root=".") -> Progress:
     """用 CLAIMS 账本重刷 DONE/DEBT 两段，避免手抄漂移。"""
-    import claims as C
+    from pap import claims as C
     prog.done = []
     for r in C.backed_rows(conn):
         ev = C.Evidence.from_json(r["evidence"])

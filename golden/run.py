@@ -21,12 +21,12 @@ ROOT = pathlib.Path(__file__).resolve().parent
 PROJ = ROOT.parent
 sys.path.insert(0, str(PROJ))
 
-import build_system as bs
-import claims as C
-import compiler
-import llm
-import runner
-import store
+from pap import build_system as bs
+from pap import claims as C
+from pap import compiler
+from pap import llm
+from pap import runner
+from pap import store
 
 CASES = ROOT / "cases"
 MODEL = "deepseek-flash"

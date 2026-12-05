@@ -14,7 +14,7 @@ import pathlib
 import re
 import time
 
-import build_system as bs
+from pap import build_system as bs
 
 PROTO = bs.load_protocol()
 IR = PROTO["ir"]

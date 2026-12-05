@@ -156,3 +156,40 @@ graph TD
   → audit.py           七问裁判复核
   → progress.py        写 PROGRESS.md，下一个 session 的启动寄存器
 ```
+
+---
+
+## 目录整理（2026-12-06）
+
+26 个模块原本散在仓库根目录，现在收进 `pap/` 包：
+
+```python
+from pap import store              # 原：import store
+from pap.build_system import X     # 原：from build_system import X
+```
+
+6 个散落的 `.md` 归档：
+
+| 文件 | 去处 | 理由 |
+|---|---|---|
+| `PLAN.md` | `docs/archive/` | 上一阶段计划，已过期 |
+| `PLAN_LONGTERM.md` | `docs/archive/` | 版本语义与实际不符（见 TODO.md D10） |
+| `STATE.md` | `docs/archive/` | 2026-11-22 存档快照 |
+| `CHANGE_GATE.md` | `docs/` | 仍在用的流程判据 |
+| `HYPOTHESES.md` | `docs/` | 假设记录规范 |
+| `HYPOTHESES_GRAIN.md` | `docs/` | 同上 |
+
+**分层 L0–L5 是依赖方向，不是目录层级。** 物理目录只有一个 `pap/`，
+层级由 `docs/DEPENDENCY.md` 表达（`tools/gen_deps.py` 从 import 关系生成）。
+
+### 移动时踩到的三个坑（都已修）
+
+1. **`__file__` 路径**：`build_system.py` 用 `HERE / "protocol" / "v1.yaml"`，
+   挪进 `pap/` 后指向 `pap/protocol/`。改成 `HERE.parent / "protocol"`。
+   同理 pipeline / regress / gate_selfcheck / step_run 的 `ROOT`。
+2. **依赖图归零**：`from pap import store` 的 `node.module` 是 `"pap"`，
+   `gen_deps` 只取第一段 → 24 模块 0 条边。要剥前缀，必要时从 `names` 取。
+3. **守卫测试退化**：`test_layer_boundary` 的 `_imports()` 同样只取第一段，
+   于是 A 层永远不"依赖"B 层——**测试变绿但失效**。这是最危险的一种，
+   修完必须回头看断言是否还真的能失败。
+

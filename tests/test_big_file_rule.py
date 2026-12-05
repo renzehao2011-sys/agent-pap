@@ -5,8 +5,8 @@
 """
 from __future__ import annotations
 
-import build_system as bs
-import runner
+from pap import build_system as bs
+from pap import runner
 
 MANDATE = {"id": "m1", "issuer": "t", "risk": "L1",
            "scope": {"paths": ["src/a.py"], "net": "deny", "fs": "readwrite"},

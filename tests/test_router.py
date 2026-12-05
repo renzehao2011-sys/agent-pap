@@ -1,8 +1,8 @@
 """Router：L0 快筛零 token、订阅直通、Watchdog 四规则、Mandate TTL。"""
 from __future__ import annotations
 
-import router as R
-import store
+from pap import router as R
+from pap import store
 
 
 def _conn(tmp_path):

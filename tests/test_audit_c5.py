@@ -6,10 +6,10 @@
 """
 from __future__ import annotations
 
-import audit
-import claims as C
-import progress as P
-import store
+from pap import audit
+from pap import claims as C
+from pap import progress as P
+from pap import store
 
 H = "abcd1234"
 

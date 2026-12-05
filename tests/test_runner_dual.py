@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 import pathlib
 
-import envelope as E
-import runner_dual
+from pap import envelope as E
+from pap import runner_dual
 
 
 def _ws(tmp_path):

@@ -20,7 +20,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import build_system as B          # noqa: E402
+from pap import build_system as B          # noqa: E402
 
 OUT = ROOT / "experiments" / "out"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -108,7 +108,7 @@ def print_matrix() -> None:
 
 def run_model(n: int = 3) -> dict:
     """接真模型跑金标，看段组合对产出率的影响。"""
-    import runner
+    from pap import runner
     from golden import run as golden_run   # noqa: F401  只为确认路径存在
 
     cases = ["g21_bigfile_tax", "g12_round_half_up", "g19_t4_limit3"]

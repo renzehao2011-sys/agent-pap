@@ -18,7 +18,7 @@ import shutil
 import subprocess
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 PY = sys.executable
 
 # (名字, 文件, 原文片段, 注入后的片段, 用来抓它的测试)
@@ -44,34 +44,34 @@ MUTATIONS = [
      'blocks = re.findall(r"^```(?:\\w+)?[ \\t]*\\n(.*?)^```", text, re.S | re.M)',
      'blocks = re.findall(r"```(?:python|py)?\\s*\\n(.*?)```", text, re.S)',
      "tests/test_ab_harness.py"),
-    ("build_user 丢掉任务正文", "build_system.py",
+    ("build_user 丢掉任务正文", "pap/build_system.py",
      '    if (ir.get("task") or "").strip():\n        lines.append(ir["task"].strip())',
      '    if False:\n        lines.append("")',
      "tests/test_build_user.py"),
-    ("claims 不展开传递依赖", "claims.py",
+    ("claims 不展开传递依赖", "pap/claims.py",
      '        expanded = expand_deps(root, sorted(ev.files))',
      '        expanded = sorted(ev.files)',
      "tests/test_claims.py"),
     # 注：真发生过的 bug 是「SELECT+UPSERT 竞态」，但它在 SQLite 上无法稳定复现
     # （实测 3 次试验 100/100，微秒级窗口撞不上）。故障注入只对可稳定复现的故障有效，
     # 竞态类靠代码审查 + 单测覆盖。这里换成等价且可复现的「忘记 commit」。
-    ("bump 忘记 commit", "store.py",
+    ("bump 忘记 commit", "pap/store.py",
      '    conn.commit()\n    return step(conn)',
      '    return step(conn)',
      "tests/test_store_atomic.py"),
-    ("build_system 忽略 carries_envelope（瘦槽也被塞信封）", "build_system.py",
+    ("build_system 忽略 carries_envelope（瘦槽也被塞信封）", "pap/build_system.py",
      '    if slot in (proto["slots"].get("carries_envelope") or []):',
      '    if True:',
      "tests/test_lean_slot.py"),
-    ("骨架只列键名也放行（该判不达标）", "skel_quality.py",
+    ("骨架只列键名也放行（该判不达标）", "pap/skel_quality.py",
      'if decl_slots(skeleton):\n        return "slots"',
      'if decl_slots(skeleton) or LIST_RE.search(skeleton):\n        return "slots"',
      "tests/test_skel_quality.py"),
-    ("禁令形态被误判为 product-grade", "skel_quality.py",
+    ("禁令形态被误判为 product-grade", "pap/skel_quality.py",
      '    if LIST_RE.search(skeleton):\n        return "listing_only"',
      '    if LIST_RE.search(skeleton):\n        return "slots"',
      "tests/test_skel_quality.py"),
-    ("信封放过空 ok", "envelope.py",
+    ("信封放过空 ok", "pap/envelope.py",
      '        if s_v == "ok" and delta_body in ("", "- (empty)") and arts_empty:',
      '        if False:',
      "tests/test_envelope.py"),

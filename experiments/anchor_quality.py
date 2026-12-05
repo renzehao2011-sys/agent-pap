@@ -25,9 +25,9 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import executor  # noqa: E402
-import llm  # noqa: E402
-import runner  # noqa: E402
+from pap import executor  # noqa: E402
+from pap import llm  # noqa: E402
+from pap import runner  # noqa: E402
 
 SRC = ROOT / "executor.py"
 
@@ -39,7 +39,7 @@ TASK = ("把 executor.py 里 _signature 函数改成同时返回返回类型的�
 TEST = '''
 import ast, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "src"))
-import executor
+from pap import executor
 fn = executor._signature
 try:
     src = pathlib.Path("src/executor.py").read_text()

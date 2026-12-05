@@ -1,5 +1,5 @@
 import pathlib
-import runner
+from pap import runner
 
 IR = {"intent": "mutate", "scope": {"paths": ["src/a.py"]},
       "mandate": {"id": "mnt_t", "intent": "mutate", "risk": "L1", "ttl": 900,

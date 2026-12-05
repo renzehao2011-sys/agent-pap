@@ -6,9 +6,9 @@
 import ast
 import pathlib
 
-import compiler
-import pipeline
-import store
+from pap import compiler
+from pap import pipeline
+from pap import store
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 L3 = {"ledger", "claims", "progress", "store", "audit", "handoff", "notify"}
@@ -27,7 +27,7 @@ def _imports(path: pathlib.Path) -> set[str]:
 
 def test_compiler_has_no_l3_imports():
     """compiler.py 不许 import 任何 L3 模块。"""
-    got = _imports(ROOT / "compiler.py")
+    got = _imports(ROOT / "pap" / "compiler.py")
     assert not (got & L3), f"compiler 仍依赖 {got & L3}"
 
 

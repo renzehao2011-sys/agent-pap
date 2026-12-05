@@ -5,8 +5,8 @@
 """
 from __future__ import annotations
 
-import build_system as bs
-import select_tools as ST
+from pap import build_system as bs
+from pap import select_tools as ST
 
 TOOLS = {
     "observe": {"desc_cn": "采集当前状态", "triggers": ["读", "查看", "现状"]},

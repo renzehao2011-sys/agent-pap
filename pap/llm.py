@@ -13,8 +13,8 @@ import pathlib
 import urllib.error
 import urllib.request
 
-import build_system as bs
-import envelope as E
+from pap import build_system as bs
+from pap import envelope as E
 
 PROTO = bs.load_protocol()
 QUIRKS = PROTO["quirks"]

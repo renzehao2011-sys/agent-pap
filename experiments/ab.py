@@ -37,8 +37,8 @@ import time
 import urllib.error
 import urllib.request
 
-import build_system as bs
-import compiler
+from pap import build_system as bs
+from pap import compiler
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULT = ROOT / "ab_result.json"
@@ -235,7 +235,7 @@ def run(tasks: list[dict], model: str = QUIRK) -> dict:
         ok_b, why_b = _apply_and_test(t, code_b)
         note = ""
         try:
-            import envelope as E
+            from pap import envelope as E
             env = E.parse_for_model(b["text"], model)
             note = env.note
             env_ok = True
@@ -411,7 +411,7 @@ def summarize_sweep(res: dict) -> str:
 
 
 def _parse_env(text: str, model: str):
-    import envelope as E
+    from pap import envelope as E
     try:
         e = E.parse_for_model(text, model)
         E.check(E.emit(e))
@@ -441,7 +441,7 @@ def run_floor(tasks: list[dict], model: str = QUIRK) -> dict:
 
 
 def E_quirk(model: str) -> dict:
-    import envelope as E
+    from pap import envelope as E
     return E.quirk(model)
 
 

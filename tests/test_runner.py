@@ -14,10 +14,10 @@ from __future__ import annotations
 import json
 import pathlib
 
-import envelope as E
-import build_system as bs
-import executor
-import runner
+from pap import envelope as E
+from pap import build_system as bs
+from pap import executor
+from pap import runner
 
 
 def _env(delta: list[str], note: str = "", verify: str = "PENDING", s: str | None = None) -> str:
@@ -178,7 +178,7 @@ def test_observe_loop_is_broken_up(tmp_path):
 
 
 def test_watchdog_flags_observe_loop():
-    import router as R
+    from pap import router as R
     st = R.RunState(meta={"intent": "mutate", "tokens_used": "10 / 400"},
                     mandate={"intent": "mutate"}, obs_same_path=2)
     assert "force_mut_or_abort:observe_loop" in R.watchdog(st)

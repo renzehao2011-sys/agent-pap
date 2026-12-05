@@ -20,10 +20,10 @@ _ROOT = _p.Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-import audit
-import claims as C
-import progress as P
-import store
+from pap import audit
+from pap import claims as C
+from pap import progress as P
+from pap import store
 
 H = "abcd1234"
 

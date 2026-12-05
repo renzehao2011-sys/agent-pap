@@ -13,12 +13,12 @@ import json
 import pathlib
 import sys
 
-import build_system as bs
-import compiler
-import envelope as E
-import llm
+from pap import build_system as bs
+from pap import compiler
+from pap import envelope as E
+from pap import llm
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "protocol" / "golden20.jsonl"
 MODELS = ["deepseek_v4_1_flash", "hy4_flash", "gpt_6_2_sol", "mimo_v2_6_pro"]
 PRICE = {"hit": 0.02, "miss": 0.2, "out": 2.0}

@@ -9,14 +9,14 @@ import difflib
 
 import ast
 
-import code_anchors
+from pap import code_anchors
 import fnmatch
 import hashlib
 import pathlib
 import subprocess
 from dataclasses import dataclass
 
-import build_system as bs
+from pap import build_system as bs
 
 PROTO = bs.load_protocol()
 ALLOW = PROTO["l0"]["allowlist"]

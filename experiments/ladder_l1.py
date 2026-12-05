@@ -12,8 +12,8 @@ import sys
 import tempfile
 
 import ab
-import envelope as E
-import runner
+from pap import envelope as E
+from pap import runner
 
 ROOT = pathlib.Path(__file__).resolve().parent
 TASK_SPEC = ab.TASKS[1]                      # T2_threshold

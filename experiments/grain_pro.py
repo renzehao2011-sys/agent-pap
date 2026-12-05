@@ -20,7 +20,7 @@ import sys
 
 import ab
 import accept_probe as A
-import build_system as bs
+from pap import build_system as bs
 import granularity as G
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent

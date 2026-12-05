@@ -20,7 +20,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import profile  # noqa: E402
+from pap import profile  # noqa: E402
 
 # 危险动作名 → 在代码里长什么样（用于反查有没有绕过 allow）
 CALL_SITES = {
@@ -99,7 +99,7 @@ def main() -> int:
     # 红线：无论什么档位，这三条必须能验证
     print("\n红线自查：")
     checks = [
-        ("生成/审核隔离", (ROOT / "runner.py").exists()),
+        ("生成/审核隔离", (ROOT / "pap/runner.py").exists()),
         ("双向验证可用", (ROOT / "tools/mutation_check.py").exists()),
         ("恒真断言可扫", (ROOT / "tools/chain_audit.py").exists()),
     ]

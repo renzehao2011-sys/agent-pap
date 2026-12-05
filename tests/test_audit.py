@@ -1,11 +1,11 @@
 """audit：七问、四动作、默认刀是 NARROW、裁判禁读 chat history、C6 熔断。"""
 from __future__ import annotations
 
-import audit
-import claims as C
-import ledger
-import progress as P
-import store
+from pap import audit
+from pap import claims as C
+from pap import ledger
+from pap import progress as P
+from pap import store
 
 
 def _setup(tmp_path, *, stale=False, adjectives=False):

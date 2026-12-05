@@ -5,7 +5,7 @@
 """
 from __future__ import annotations
 
-import build_system as bs
+from pap import build_system as bs
 
 # 只查业务枚举，别误伤工具参数：verify 的 args 里本来就有 threshold（通用词）
 KEYS = ("amount", "pct", "bogo")
@@ -25,7 +25,7 @@ def test_lean_is_still_the_default_and_small():
 
 
 def test_accept_lives_in_user_segment():
-    from build_system import build_user
+    from pap.build_system import build_user
     ir = {"task": "改 src/coupon.py", "intent": "mutate",
           "accept": ["keys.type in {amount,pct}", "test:tests/test_coupon.py PASS"],
           "mandate": {"id": "m", "issuer": "ME", "risk": "L1", "ttl_sec": 900,

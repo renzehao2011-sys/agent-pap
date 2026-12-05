@@ -19,21 +19,33 @@ ORDER = ["L0", "L1", "L2", "L3", "L4", "L5"]
 
 def scan():
     edges = {}
-    for f in sorted(ROOT.glob("*.py")):
+    for f in sorted((ROOT / "pap").glob("*.py")):   # 2026-12-06：模块已收进 pap/
         mod = f.stem
         if mod not in LAYERS:
             continue
         tree = ast.parse(f.read_text(encoding="utf-8"))
         deps = set()
         for node in ast.walk(tree):
+            # 2026-12-06：模块收进 pap/ 包后，import 写法变成
+            #   from pap import store      → node.module == "pap"，真名在 names 里
+            #   from pap.executor import X → node.module == "pap.executor"
+            # 直接取第一段会得到 "pap"，把整张图压成 0 条边。
             if isinstance(node, ast.ImportFrom) and node.module:
-                base = node.module.split(".")[0]
-                if base in LAYERS:
-                    deps.add(base)
+                parts = node.module.split(".")
+                if parts[0] == "pap":
+                    if len(parts) > 1 and parts[1] in LAYERS:
+                        deps.add(parts[1])
+                    elif node.module == "pap":
+                        for a in node.names:
+                            if a.name in LAYERS:
+                                deps.add(a.name)
+                elif parts[0] in LAYERS:
+                    deps.add(parts[0])
             elif isinstance(node, ast.Import):
                 for a in node.names:
-                    if a.name in LAYERS:
-                        deps.add(a.name)
+                    head = a.name.split(".")[0]
+                    if head in LAYERS:
+                        deps.add(head)
         edges[mod] = deps - {mod}
     return edges
 

@@ -16,10 +16,10 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import build_system as bs
-import envelope as E
-import executor
-import runner  # 复用 extract_code / _safe_env / _lines
+from pap import build_system as bs
+from pap import envelope as E
+from pap import executor
+from pap import runner  # 复用 extract_code / _safe_env / _lines
 
 TOOL_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
 JSON_TOOL_RE = re.compile(r"```json\s*\n\s*(\{\s*\"(?:name|tool)\".*?\})\s*```", re.S)

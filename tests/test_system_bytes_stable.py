@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-import build_system as bs
+from pap import build_system as bs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SNAP = ROOT / "snapshots" / "system_sha256.json"
@@ -46,7 +46,7 @@ def test_prefix_poison_is_caught():
 
 def test_hash_seed_independent():
     """不同 PYTHONHASHSEED 下字节仍相同：字典序未被隐式带入。"""
-    code = ("import build_system as b;"
+    code = ("from pap import build_system as b;"
             "print(*[b.system_sha(s) for s in b.SLOTS])")
     outs = set()
     for seed in ("0", "1", "12345"):

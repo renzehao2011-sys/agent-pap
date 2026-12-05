@@ -16,20 +16,20 @@ import re
 import sys
 
 import ab
-import audit
-import build_system as bs
-import claims as C
-import compiler
-import envelope as E
-import executor
-import ledger
-import progress as P
-import router as R
-import runner
-import runner_dual
-import store
+from pap import audit
+from pap import build_system as bs
+from pap import claims as C
+from pap import compiler
+from pap import envelope as E
+from pap import executor
+from pap import ledger
+from pap import progress as P
+from pap import router as R
+from pap import runner
+from pap import runner_dual
+from pap import store
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 WS = ROOT / "step_ws"
 MODEL = "deepseek-flash"
 BUDGET = 5000

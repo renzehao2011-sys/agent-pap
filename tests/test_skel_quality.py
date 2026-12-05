@@ -1,7 +1,7 @@
 """骨架质量判据的护栏：只列键名不许过关。"""
 from __future__ import annotations
 
-import skel_quality as Q
+from pap import skel_quality as Q
 
 SLOT_STYLE = '''
 K_AMOUNT = "amount"

@@ -5,12 +5,12 @@
 """
 import pathlib
 
-import router
+from pap import router
 
 
 def test_router_has_no_pipeline_import():
     """router 的 import 语句里不许出现 pipeline。"""
-    src = pathlib.Path(__file__).resolve().parent.parent.joinpath("router.py").read_text()
+    src = pathlib.Path(__file__).resolve().parent.parent.joinpath("pap", "router.py").read_text()
     # 只查 import 语句，不查注释（docstring 里会提到 pipeline 说明为什么迁走）
     for line in src.splitlines():
         stripped = line.strip()
@@ -31,5 +31,5 @@ def test_router_demo_does_not_run_pipeline(capsys):
 def test_pipeline_owns_demo_entry():
     """demo 入口在 pipeline，且 run.sh 指向它。"""
     root = pathlib.Path(__file__).resolve().parent.parent
-    assert "def demo()" in (root / "pipeline.py").read_text()
-    assert "pipeline.py --demo" in (root / "run.sh").read_text()
+    assert "def demo()" in (root / "pap" / "pipeline.py").read_text()
+    assert "pap.pipeline --demo" in (root / "run.sh").read_text()

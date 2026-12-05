@@ -2,8 +2,8 @@
 # 十一项：自检 → 全链路 → 裁判体检 → 金标体检 → 数字口径 → 档位自检 → 链路审计 → 变异测试 → 全量测试
 set -e
 python3 tests/snapshot_tool.py --check
-python3 pipeline.py --demo
-python3 gate_selfcheck.py
+python3 -m pap.pipeline --demo
+python3 -m pap.gate_selfcheck
 # 裁判假阳性：只验「能判」不够，还要验「判得准」。本地跑，无 API。实测 0/14 误报、0/5 漏报。
 python3 experiments/audit_fp.py > /dev/null
 # 金标体检：起始即通过的任务测的是运气不是能力（第一次跑抓出 3/20 条）。

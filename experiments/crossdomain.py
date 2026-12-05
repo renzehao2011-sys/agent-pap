@@ -21,7 +21,7 @@ import pathlib
 import sys
 
 import ab
-import build_system as bs
+from pap import build_system as bs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUDGET = 5000

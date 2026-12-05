@@ -5,7 +5,7 @@
 """
 from __future__ import annotations
 
-import build_system as bs
+from pap import build_system as bs
 
 IR = {
     "v": 1,

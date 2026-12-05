@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-import profile
+from pap import profile
 
 
 def _reload(monkeypatch, value):

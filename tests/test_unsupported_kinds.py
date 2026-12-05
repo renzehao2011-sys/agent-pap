@@ -5,7 +5,7 @@
 """
 import pathlib
 
-import runner
+from pap import runner
 
 IR = {"intent": "mutate", "scope": {"paths": ["src/a.py"]},
       "mandate": {"id": "mnt_test", "intent": "mutate", "risk": "L1",
@@ -66,5 +66,5 @@ def test_kinds_are_mutually_exclusive(tmp_path):
 
 def test_no_bare_unsupported_left():
     """runner.py 里不该再有裸的 "unsupported" —— 全部换成具体 kind。"""
-    src = pathlib.Path(__file__).resolve().parent.parent.joinpath("runner.py").read_text()
+    src = pathlib.Path(__file__).resolve().parent.parent.joinpath("pap", "runner.py").read_text()
     assert '"unsupported"' not in src

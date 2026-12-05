@@ -72,7 +72,7 @@ def test_summarize_sweep_shape():
 
 def test_quirks_evidence_grading():
     """怪癖表必须标证据等级：没跑过的模型不许长得像跑过的。"""
-    import build_system as bs
+    from pap import build_system as bs
     q = bs.load_protocol()["quirks"]
     for name, spec in q.items():
         assert "verified" in spec, f"{name} 缺 verified 字段"
@@ -86,7 +86,7 @@ def test_quirks_evidence_grading():
 
 def test_rich_slot_carries_context_pack_but_others_do_not():
     """富槽吃 context_pack，轻量槽保持 1.7KB——否则每轮都在为用不到的信息付费。"""
-    import build_system as bs
+    from pap import build_system as bs
     rich = bs.build_system("v_rich").decode()
     light = bs.build_system("v_project").decode()
     assert "# CONTEXT PACK" in rich and "# CONTEXT PACK" not in light
@@ -98,7 +98,7 @@ def test_rich_slot_carries_context_pack_but_others_do_not():
 
 def test_apply_and_test_works_for_non_coupon_tasks():
     """装置不许硬编码某个任务的函数名：换成 clamp 也要判得对。"""
-    import step_run as S
+    from pap import step_run as S
     spec = S.SPECS[0]        # clamp
     good = "def clamp(x, lo, hi):\n    return max(lo, min(hi, x))\n"
     bad = "def clamp(x, lo, hi):\n    return x\n"
@@ -132,7 +132,7 @@ def test_gate_catches_correct_keys_wrong_logic():
 
     H1 的判据是「字段漂移降为 0」，如果装置连逻辑错都放过，这个判据就是空的。
     """
-    import step_run as S
+    from pap import step_run as S
     spec = S.SPECS[0]                      # clamp
     # 签名对、没有多余键名、但逻辑错（不夹紧）
     code = "def clamp(x, lo, hi):\n    return x\n"

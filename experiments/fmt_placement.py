@@ -16,8 +16,8 @@ import sys
 import tempfile
 
 import ab
-import envelope as E
-import runner
+from pap import envelope as E
+from pap import runner
 import ladder_l2 as L2
 
 ROOT = pathlib.Path(__file__).resolve().parent

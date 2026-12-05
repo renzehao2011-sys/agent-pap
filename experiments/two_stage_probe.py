@@ -17,7 +17,7 @@ import re
 import sys
 
 import ab
-import code_anchors as CA
+from pap import code_anchors as CA
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = (ROOT.parent / "build_system.py").read_text(encoding="utf-8")

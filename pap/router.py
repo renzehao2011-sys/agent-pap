@@ -15,11 +15,11 @@ import json
 import time
 from dataclasses import dataclass, field
 
-import build_system as bs
-import claims as C
-import envelope as E
-import ledger
-import store
+from pap import build_system as bs
+from pap import claims as C
+from pap import envelope as E
+from pap import ledger
+from pap import store
 
 PROTO = bs.load_protocol()
 L0CFG = PROTO["l0"]

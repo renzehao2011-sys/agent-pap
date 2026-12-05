@@ -20,10 +20,10 @@ _ROOT = _p.Path(__file__).resolve().parent.parent
 if str(_ROOT) not in _s.path:
     _s.path.insert(0, str(_ROOT))
 
-import llm
-import runner
-import compiler
-import build_system as bs
+from pap import llm
+from pap import runner
+from pap import compiler
+from pap import build_system as bs
 import ladder_l2 as L2
 
 ROOT = pathlib.Path(__file__).resolve().parent

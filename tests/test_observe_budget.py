@@ -2,7 +2,7 @@
 
 原实现"观察循环"只是换名字——拦完还是执行了 observe，实测 g16 连观察 5 轮。
 """
-import runner
+from pap import runner
 
 IR = {"intent": "mutate", "scope": {"paths": ["src/a.py"]},
       "mandate": {"id": "mnt_t", "intent": "mutate", "risk": "L1", "ttl": 900,

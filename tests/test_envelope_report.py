@@ -7,7 +7,7 @@
 """
 import pathlib
 
-import envelope as E
+from pap import envelope as E
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -28,7 +28,7 @@ def test_report_keys_parseable():
 
 def test_report_not_in_system():
     """四键不得出现在 build_system() 任何产物 —— 协议红线 1。"""
-    import build_system as bs
+    from pap import build_system as bs
     for slot in ("v_lean", "v_simple", "v_project", "v_rich", "v_agent", "v_rescue"):
         txt = bs.build_system(slot=slot).decode("utf-8")
         for k in E.REPORT_KEYS:

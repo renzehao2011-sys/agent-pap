@@ -12,7 +12,7 @@ import hashlib
 
 import pytest
 
-import build_system as B
+from pap import build_system as B
 
 
 def test_default_path_is_byte_identical():

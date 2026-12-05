@@ -22,7 +22,7 @@ import os
 import time
 import urllib.request
 
-import build_system as bs
+from pap import build_system as bs
 
 MODEL = os.environ.get("PAP_PROBE_MODEL", "deepseek-flash")
 
@@ -68,7 +68,7 @@ def cost(hit: int, miss: int, out: int) -> float:
 
 def real_user(i: int) -> str:
     """模拟真实一轮：任务正文 + mandate + 少量 delta（约 300 token）。"""
-    import compiler
+    from pap import compiler
     task = (f"第{i}个任务：修改 src/mod_{i}.py 的 handle() 使空输入返回默认值，"
             f"验收 pytest tests/test_mod_{i}.py 全绿；不许动其它文件。")
     ir = compiler.compile_intent(task)

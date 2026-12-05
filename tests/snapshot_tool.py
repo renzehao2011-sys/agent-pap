@@ -14,8 +14,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import build_system as bs  # noqa: E402
-import progress as P  # noqa: E402
+from pap import build_system as bs  # noqa: E402
+from pap import progress as P  # noqa: E402
 
 SNAP = ROOT / "snapshots" / "system_sha256.json"
 

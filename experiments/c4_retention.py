@@ -17,7 +17,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, '/root/workspace/pap')
-import build_system as bs
+from pap import build_system as bs
 
 BASE = bs.build_system("v_project").decode("utf-8")
 KEY = os.environ["PAP_API_KEY"]

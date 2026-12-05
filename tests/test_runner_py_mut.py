@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 
-import runner
+from pap import runner
 
 MANDATE = {"id": "m1", "issuer": "t", "risk": "L1",
            "scope": {"paths": ["src/a.py"], "net": "deny", "fs": "readwrite"},

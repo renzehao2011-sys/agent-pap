@@ -8,10 +8,10 @@ from __future__ import annotations
 import json
 import time
 
-import compiler
-import ledger
-import notify
-import store
+from pap import compiler
+from pap import ledger
+from pap import notify
+from pap import store
 
 
 def to_inbox(conn, mandate: dict, env, delta_text: str = "") -> int:

@@ -9,22 +9,22 @@ import hashlib
 import pathlib
 import sys
 
-import audit
-import build_system as bs
-import claims as C
-import compiler
-import envelope as E
-import executor
-import handoff
-import ledger
-import runner
-import llm
-import notify
-import progress as P
-import router as R
-import store
+from pap import audit
+from pap import build_system as bs
+from pap import claims as C
+from pap import compiler
+from pap import envelope as E
+from pap import executor
+from pap import handoff
+from pap import ledger
+from pap import runner
+from pap import llm
+from pap import notify
+from pap import progress as P
+from pap import router as R
+from pap import store
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent   # 本文件在 pap/ 内
 WS = ROOT / "demo_ws"
 TASK = ("把优惠券叠加规则从 UI 层下沉到 domain 层：修 src/coupon.py 使满减叠加后不低于 0，"
         "验收 pytest tests/test_coupon.py 全绿")
@@ -70,7 +70,7 @@ def bootstrap() -> None:
 
 def session_io():
     """把 progress / claims 包成 session.L3IO（L5 组装 L1+L3，方向正确）。"""
-    import claims as C
+    from pap import claims as C
 
     class _IO:
         from_claims = staticmethod(P.from_claims)
@@ -258,8 +258,8 @@ def demo() -> int:
     L1 反过来调 L5 会让「改 L5 波及 L1」，也让 router 单测被迫拉起整条链路。
     """
     print("=== 1) 路由决策（不执行）===")
-    import router as R
-    import store
+    from pap import router as R
+    from pap import store
     conn = store.connect(":memory:")
     r = R.Router(conn)
     d = r.dispatch(R.Event(thread_id="demo", path="src/demo.py", intent="mutate"))

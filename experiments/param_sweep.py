@@ -25,7 +25,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import executor  # noqa: E402
+from pap import executor  # noqa: E402
 
 SAMPLE = '''"""示例模块：故意写到 65 行，落在锚点/全文的边界区。"""
 
@@ -204,7 +204,7 @@ def sweep_big_file(values=(40, 80, 120, 150, 200, 300)) -> list[dict]:
 
     离线可测：看「禁改提示」在多少行的文件上出现。
     """
-    import runner as R
+    from pap import runner as R
     orig = R.BIG_FILE_LINES
     rows = []
     try:
@@ -223,7 +223,7 @@ def sweep_big_file(values=(40, 80, 120, 150, 200, 300)) -> list[dict]:
 
 def sweep_progress(values=(1024, 2048, 3072, 4096, 8192)) -> list[dict]:
     """progress.MAX_BYTES：进度输出超过多少字节开始丢弃最旧的条目。"""
-    import progress as P
+    from pap import progress as P
     orig = P.MAX_BYTES
     # 造一个超长进度
     # 必须满足 progress 的 lint：DONE 带 c_xxx，NEXT 带 verify:
@@ -251,7 +251,7 @@ def sweep_progress(values=(1024, 2048, 3072, 4096, 8192)) -> list[dict]:
 
 def sweep_claims_depth(values=(1, 2, 3, 4, 5, 8)) -> list[dict]:
     """claims.expand_deps 的 max_depth：依赖展开几层。"""
-    import claims as C
+    from pap import claims as C
     rows = []
     # 造一条链式依赖：m1 -> m2 -> m3 -> ...
     import tempfile, os
@@ -271,7 +271,7 @@ def sweep_claims_depth(values=(1, 2, 3, 4, 5, 8)) -> list[dict]:
 
 def sweep_threshold(values=(0.50, 0.60, 0.65, 0.70, 0.75, 0.80, 0.90)) -> list[dict]:
     """session.THRESHOLD：上下文占用多少就触发导出。"""
-    import session as S
+    from pap import session as S
     orig = S.THRESHOLD
     rows = []
     try:

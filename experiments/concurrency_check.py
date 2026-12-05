@@ -25,8 +25,8 @@ import sys
 import tempfile
 import time
 
-import claims as C
-import store
+from pap import claims as C
+from pap import store
 
 WORKER = '''
 import sys, pathlib, time

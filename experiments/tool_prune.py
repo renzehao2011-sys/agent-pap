@@ -17,7 +17,7 @@ import sys
 
 import ab
 import prune_baseline as PB
-import select_tools as ST
+from pap import select_tools as ST
 
 ROOT = pathlib.Path(__file__).resolve().parent
 REPEATS = 5
