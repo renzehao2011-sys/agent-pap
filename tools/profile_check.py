@@ -96,17 +96,30 @@ def main() -> int:
     else:
         print("✓ 未发现绕过档位检查的危险调用")
 
-    # 红线：无论什么档位，这三条必须能验证
-    print("\n红线自查：")
-    checks = [
-        ("生成/审核隔离", (ROOT / "pap/runner.py").exists()),
+    # 红线：无论什么档位，这几条必须能验证。**缺一条就算红线破了**，要红。
+    print("\n红线自查（缺一即红）：")
+    redline = [
         ("双向验证可用", (ROOT / "tools/mutation_check.py").exists()),
         ("恒真断言可扫", (ROOT / "tools/chain_audit.py").exists()),
     ]
-    for name, ok in checks:
+    for name, ok in redline:
         print(f"  {'✓' if ok else '✗'} {name}")
         if not ok:
             rc = 1
+
+    # 能力状态：还没实现的东西如实显示，**不影响退出码**。
+    # 门禁管的是「有没有越档 / 有没有破红线」，不是「某个能力做完了没有」。
+    #
+    # ERR-022：这里原来检查 `pap/runner.py` 存在 —— 文件存在和「生成/审核隔离」
+    # 毫无关系，是一条假检查，却一直显示 ✓。现在如实标未实现。
+    print("\n能力状态（仅供参考，不影响退出码）：")
+    capability = [
+        ("生成/审核隔离（审查子 agent）", False, "T14 / ERR-022"),
+        ("审查归档（reviews 落盘）", (ROOT / "pap/reviews.py").exists(), "T13 ✅"),
+        ("场景化抽检（conf 三档）", False, "T14"),
+    ]
+    for name, ok, note in capability:
+        print(f"  {'✓' if ok else '✗'} {name:<28} {note}")
     return rc
 
 

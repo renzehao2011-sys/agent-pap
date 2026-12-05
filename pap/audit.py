@@ -130,6 +130,11 @@ def self_audit(progress_text: str, conn, diff_stat: str, mandate: dict | None = 
         action = ASK_ME
     elif checks["C5_single_next"] == "FAIL" or checks["C2_evidence"] == "FAIL":
         action = NARROW
+    elif checks["C2_evidence"] == "EMPTY" and _claims_done(d):
+        # ERR-022：只写 G 和「NOW: 完成」、不写任何 DONE/CLAIMS，原本判 PROCEED。
+        # 「少写」比「写错」便宜——C2 的空集永远 PASS，整条审查形同虚设。
+        # 判据：声称做完了却没列一条 DONE，就是没证据。
+        action = ASK_ME
     elif checks["C4_unbacked_ttl"] == "FAIL":
         action = NARROW
     else:
@@ -139,6 +144,17 @@ def self_audit(progress_text: str, conn, diff_stat: str, mandate: dict | None = 
                  (int(__import__("time").time()), "audit", action, v.line()[:200], "audit"))
     conn.commit()
     return v
+
+
+_DONE_WORDS = ("完成", "已完成", "done", "DONE", "收尾", "结束")
+
+
+def _claims_done(d: dict) -> bool:
+    """NOW 是否声称已经做完。用来区分「还在做」（DONE 空是正常）和「说做完了」。"""
+    now = (d.get("NOW") or "").strip()
+    if not now:
+        return False
+    return any(w in now for w in _DONE_WORDS)
 
 
 def _tokens_of(cut_line: str) -> list[str]:

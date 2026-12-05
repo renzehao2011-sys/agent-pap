@@ -109,3 +109,47 @@ def test_empty_done_is_not_fabricated_evidence(tmp_path):
     v = audit.self_audit(P.render(p).decode(), conn, "", mandate={})
     assert v.checks["C2_evidence"] == "EMPTY"
     assert v.action == audit.PROCEED
+
+
+def test_reporting_done_without_evidence_cannot_proceed():
+    """ERR-022：只写 G 和「NOW: 完成」、不写任何 DONE，不得 PROCEED。
+
+    动作判定的坑：`C2_evidence` 空集得到 "EMPTY" 而不是 "FAIL"，
+    原来 `== "FAIL"` 不成立 → 落到 else → PROCEED。
+    **空集永远 PASS，整条审查形同虚设。**
+    """
+    import sqlite3
+    import tempfile
+    import pathlib as _p
+
+    from pap import audit as A
+    from pap import store as S
+
+    db = _p.Path(tempfile.mkdtemp()) / "t.db"
+    conn = sqlite3.connect(db)
+    conn.row_factory = sqlite3.Row
+    conn.executescript(S.SCHEMA)
+
+    fake = "G: 把税基改成商品实付+运费\nNOW: 已完成\n"      # 不写 DONE，不写 CLAIMS
+    v = A.self_audit(fake, conn, " src/order.py | 2 +-", mandate={"intent": "mutate"})
+    assert v.checks["C2_evidence"] == "EMPTY"
+    assert v.action != "PROCEED", f"少写竟然通过：{v.line()}"
+
+
+def test_still_working_with_empty_done_is_fine():
+    """反向：还在做的时候 DONE 空是正常的，不能因此打断。"""
+    import sqlite3
+    import tempfile
+    import pathlib as _p
+
+    from pap import audit as A
+    from pap import store as S
+
+    db = _p.Path(tempfile.mkdtemp()) / "t.db"
+    conn = sqlite3.connect(db)
+    conn.row_factory = sqlite3.Row
+    conn.executescript(S.SCHEMA)
+
+    working = "G: 改税基\nNOW: 正在改 settle 的 tax 入参\n"
+    v = A.self_audit(working, conn, " src/order.py | 2 +-", mandate={"intent": "mutate"})
+    assert v.action == "PROCEED"
