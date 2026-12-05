@@ -1,5 +1,5 @@
 #!/bin/sh
-# 十一项：自检 → 全链路 → 裁判体检 → 金标体检 → 数字口径 → 档位自检 → 链路审计 → 变异测试 → 全量测试
+# 11 项：自检 → 全链路 → 裁判体检 → 金标体检 → 数字口径 → 档位自检 → 链路审计 → 变异测试 → 全量测试
 set -e
 python3 tests/snapshot_tool.py --check
 python3 -m pap.pipeline --demo
@@ -12,6 +12,9 @@ python3 tools/check_base_state.py
 python3 tools/lint_numbers.py
 # 档位自检：保守档下 7 个危险动作必须全禁，红线任何档位不放行。
 python3 tools/profile_check.py
+# 实验落盘：有判据就必须写 out/*.json。防的是 ERR-021——
+# c4_retention 打完结论就走人，README 里那个 0.658 至今查不到原始读数。
+python3 tools/check_experiments.py
 # 链路审计：找「值传丢了但过程正常」的写法（ERR-007/008/009/015 的形状）。
 python3 tools/chain_audit.py
 # 变异测试：把金标 base 故意改坏，看断言会不会变红。

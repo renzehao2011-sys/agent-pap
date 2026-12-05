@@ -395,7 +395,7 @@ v1.4 做的是**把它显式化**，让「我在哪一档」不再是隐含假�
 ## 快速开始
 
 ```bash
-# 十道门禁（约 110 秒）
+# 11 道门禁（约 110 秒）
 bash run.sh
 
 # 单独跑
@@ -412,7 +412,7 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 
 ---
 
-## 十道门禁
+## 11 道门禁
 
 | 道 | 检查 | 防什么 |
 |---|---|---|
@@ -421,11 +421,15 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 | 3 | `pap.gate_selfcheck` | 裁判自己判错 |
 | 4 | `experiments/audit_fp.py` | 假阳性 |
 | 5 | `tools/check_base_state.py` | 金标起始即通过 |
-| 6 | `tools/lint_numbers.py` | 结论不带口径 |
+| 6 | `tools/lint_numbers.py` | 结论不带口径 / 否定结论不说样本 |
 | 7 | `tools/profile_check.py` | 越档或触红线 |
-| 8 | `tools/chain_audit.py` | 值传丢了但过程正常 |
-| 9 | `tools/mutation_check.py` | 断言是摆设 |
-| 10 | `pytest tests -q` | 一切回归 |
+| 8 | `tools/check_experiments.py` | 有判据的实验不落盘 |
+| 9 | `tools/chain_audit.py` | 值传丢了但过程正常 |
+| 10 | `tools/mutation_check.py` | 断言是摆设 |
+| 11 | `pytest tests -q` | 一切回归 |
+
+> 这张表的道数与 `run.sh` 里的命令条数由 `tools/lint_numbers.py` 对账，
+> 不一致就红——防的是 ERR-019（写了「十一项」实际十道）。
 
 ---
 

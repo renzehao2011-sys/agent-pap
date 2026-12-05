@@ -65,6 +65,26 @@ def check_negation(path: pathlib.Path) -> list[tuple[int, str, str]]:
     return bad
 
 
+def check_gate_count() -> list[tuple[int, str, str]]:
+    """README 说的门禁道数，必须等于 run.sh 里的命令条数（ERR-019 预防）。
+
+    「十一项门禁」实际十道，两个文件都这么写、没人回头数过。
+    """
+    run = ROOT / "run.sh"
+    readme = ROOT / "README.md"
+    if not run.exists() or not readme.exists():
+        return []
+    cmds = sum(1 for ln in run.read_text(encoding="utf-8").splitlines()
+               if ln.startswith("python3 "))
+    m = re.search(r"^## (\d+)\s*道门禁", readme.read_text(encoding="utf-8"), re.M)
+    if not m:
+        return []
+    claimed = int(m.group(1))
+    if claimed != cmds:
+        return [(0, str(claimed), f"README 写 {claimed} 道门禁，run.sh 实际 {cmds} 条命令")]
+    return []
+
+
 def check(path: pathlib.Path) -> list[tuple[int, str, str]]:
     bad = []
     skipping = False
@@ -98,6 +118,11 @@ def main() -> int:
             print(f"{name}:{line_no}  {num:>8s}  {ctx}")
         for line_no, word, ctx in neg:
             print(f"{name}:{line_no}  {word:>8s}  {ctx}  ← 否定结论没交代样本")
+    gate = check_gate_count()
+    for line_no, num, ctx in gate:
+        print(f"README.md:{line_no}  {num:>8s}  {ctx}  ← 门禁道数与 run.sh 不符")
+    total += len(gate)
+
     if total:
         print(f"\n{total} 处没交代口径。数字加 `n=5` / `5 次` / `单次采样`；"
               f"否定结论（**测不出来** / **不敏感**）要写「在几条 / 几个样本上」。\n"
