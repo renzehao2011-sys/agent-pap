@@ -26,6 +26,14 @@
 | ERR-020 否定结论无样本 | `lint_numbers.check_negation` | 门禁 |
 | ERR-021 实验不落盘 | `check_experiments.py`（第 8 道） | 门禁 |
 
+## 一·五、ERR-022 已转化（2026-12-06）
+
+| 错误 | 转化成了什么 |
+|---|---|
+| ERR-022 自陈当自审查 | `audit`：`C2=EMPTY` + NOW 声称完成 → `ASK_ME`；<br>`tests/test_audit.py` 两条正反测试；<br>`profile_check` 拆分「红线自查」与「能力状态」 |
+
+覆盖率 **12 / 22**。
+
 ## 二、还没转化（10 / 21）
 
 按「能不能机器判」分两类。
