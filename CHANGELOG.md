@@ -6,10 +6,11 @@
 
 ## [Unreleased]
 
-### 待办
-- v1.5：上下文管理优化（可回溯压缩，参考 magic context）
-- v2.0：`dsh-help-me-to-ask`（干活前引导提问）
-- v2.1：`dsh-agent-teams`（并行子 agent）
+> **待办不写在这里。** 执行清单见 [`docs/TODO.md`](./docs/TODO.md)，
+> 路线设计见 [`docs/FUTURE_PROJECTS.md`](./docs/FUTURE_PROJECTS.md)。
+
+### 下一版
+- v1.6.0：打包 T1–T8b + D1/D5/T12（见 TODO.md 收尾批次）
 
 ---
 
