@@ -99,30 +99,107 @@ def render_context_pack(proto: dict) -> str:
     return "\n".join(blocks)
 
 
-def build_system(slot: str = "v_lean", protocol: dict | None = None) -> bytes:
+#: system 段的五个可组合部件，顺序即拼接顺序
+SECTIONS: tuple[str, ...] = ("control_law", "slot", "envelope", "tools", "context_pack")
+
+_SECTION_TITLE = {
+    "envelope": "# ENVELOPE",
+    "tools": "# TOOLS",
+    "context_pack": "# CONTEXT PACK",
+}
+
+
+def _default_sections(slot: str, proto: dict) -> list[str]:
+    """按 carries_* 判定默认段组合。这条路径必须与历史字节完全一致。"""
+    out = ["control_law", "slot"]
+    if slot in (proto["slots"].get("carries_envelope") or []):
+        out += ["envelope", "tools"]
+    if slot in (proto["slots"].get("carries_context") or []):
+        out += ["context_pack"]
+    return out
+
+
+def build_system(slot: str = "v_lean", protocol: dict | None = None, *,
+                 sections: "tuple[str, ...] | list[str] | None" = None,
+                 overrides: dict | None = None) -> bytes:
     """纯函数：入参决定输出字节，别无其它输入。
 
     默认槽是 v_lean（686B，不带 ENVELOPE/TOOLS）：实测带信封段会把产出率从 3/3 压到 0/3。
+
+    参数化（D9，2026-12-06）：槽从「6 个整段配方」升级为「5 个可组合部件」，
+    这样才扫得动「控制律多长」「信封要不要」。
+
+    - ``sections=None``（默认）→ 完全沿用 ``carries_*`` 判定，**字节与历史一致**
+    - ``sections=("control_law",)`` → 只要控制律
+    - ``overrides={"control_law": "..."}`` → 换掉某段正文（用于长度扫描）
+
+    红线 1 不变：默认调用的输出字节一个都不许动。参数化只是**多开一条路**。
     """
     if slot not in SLOTS:
         raise ValueError(f"unknown slot: {slot}")
     proto = protocol or load_protocol()
-    parts = [
-        "# CONTROL LAW",
-        proto["control_law"].rstrip(),
-        f"# SYSTEM SLOT: {slot}",
-        proto["slots"][slot].rstrip(),
-    ]
-    if slot in (proto["slots"].get("carries_envelope") or []):
-        # 实测：这两段（约 1400B）会把模型压进汇报模式，产出率 3/3 → 0/3
-        parts += ["# ENVELOPE", render_envelope_spec(proto), "# TOOLS", render_tools(proto)]
-    if slot in (proto["slots"].get("carries_context") or []):
-        pack = render_context_pack(proto)
-        if pack:
-            parts += ["# CONTEXT PACK", pack]
+    ov = overrides or {}
+
+    unknown = set(ov) - set(SECTIONS)
+    if unknown:
+        raise ValueError(f"unknown section override: {sorted(unknown)}")
+
+    chosen = _default_sections(slot, proto) if sections is None else list(sections)
+    bad = set(chosen) - set(SECTIONS)
+    if bad:
+        raise ValueError(f"unknown section: {sorted(bad)}")
+
+    parts: list[str] = []
+    for sec in SECTIONS:                     # 固定顺序，不随 sections 入参顺序变
+        if sec not in chosen:
+            continue
+        if sec == "control_law":
+            parts += ["# CONTROL LAW", ov.get("control_law", proto["control_law"]).rstrip()]
+        elif sec == "slot":
+            body = ov.get("slot", proto["slots"][slot])
+            parts += [f"# SYSTEM SLOT: {slot}", body.rstrip()]
+        elif sec == "context_pack":
+            pack = ov.get("context_pack") or render_context_pack(proto)
+            if pack:                          # 空包不加标题，与历史行为一致
+                parts += [_SECTION_TITLE[sec], pack]
+        else:
+            rendered = ov.get(sec)
+            if rendered is None:
+                rendered = render_envelope_spec(proto) if sec == "envelope" else render_tools(proto)
+            parts += [_SECTION_TITLE[sec], rendered]
+
     text = "\n".join(parts).rstrip() + "\n"
     assert_prefix_safe(text)
     return text.encode("utf-8")
+
+
+def system_sections(slot: str = "v_lean", protocol: dict | None = None) -> list[dict]:
+    """按段拆解 system，回报每段字节数与占比。给参数扫描和调参页面用。
+
+    只读：不改任何默认值，也不缓存。字节数含段标题，与实际拼进 system 的一致。
+    """
+    proto = protocol or load_protocol()
+    chosen = _default_sections(slot, proto)
+    total = len(build_system(slot, proto))
+    pack = render_context_pack(proto)
+    blocks = {
+        "control_law": "# CONTROL LAW\n" + proto["control_law"].rstrip(),
+        "slot": f"# SYSTEM SLOT: {slot}\n" + proto["slots"][slot].rstrip(),
+        "envelope": "# ENVELOPE\n" + render_envelope_spec(proto),
+        "tools": "# TOOLS\n" + render_tools(proto),
+        "context_pack": ("# CONTEXT PACK\n" + pack) if pack else "",
+    }
+    rows = []
+    for sec in SECTIONS:
+        inc = sec in chosen and bool(blocks[sec])
+        size = len(blocks[sec].encode("utf-8")) if inc else 0
+        rows.append({
+            "section": sec,
+            "included": inc,
+            "bytes": size,
+            "share": round(size / total, 4) if total else 0.0,
+        })
+    return rows
 
 
 def assert_prefix_safe(text: str) -> None:
