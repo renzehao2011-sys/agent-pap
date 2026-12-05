@@ -11,6 +11,7 @@ LAYERS = {
     "runner": "L2", "executor": "L2", "code_anchors": "L2", "llm": "L2", "runner_dual": "L2",
     "store": "L3", "claims": "L3", "ledger": "L3", "progress": "L3",
     "audit": "L3", "handoff": "L3", "notify": "L3",
+    "reviews": "L3", "reviews_query": "L3",        # T13：写侧与读侧分开列，断言行才有对象
     "select_tools": "L4", "skel_quality": "L4", "reasoning_growth": "L4",
     "pipeline": "L5", "regress": "L5", "gate_selfcheck": "L5", "step_run": "L5",
 }
@@ -122,6 +123,18 @@ def main():
         doc += ["无未登记的越层依赖。"]
     if kept:
         doc += ["", "### 刻意保留（不算债务）", ""] + kept
+    # T13 预防：判定侧不得读历史审查。
+    # 归档一旦被读回做判据，`audit` 的语义就从「当场判」变成「看历史判」——
+    # 这不会报错，只会让判定越来越像「上次怎样这次也怎样」。
+    FORBIDDEN_READERS = {"audit", "pipeline", "runner", "step_run", "executor"}
+    for reader in sorted(FORBIDDEN_READERS & set(edges)):
+        leaked = edges[reader] & {"reviews_query"}
+        if leaked:
+            raise SystemExit(
+                f"T13 只记不改判被破坏：{reader} 依赖了 {sorted(leaked)}。\n"
+                f"历史审查只能给 T14 抽检用，不能进判定链。"
+            )
+
     # ERR-017 预防：模块数 > 0 但一条边都没有，说明名字解析失效了，不是「真的没依赖」。
     # 报「0 条边」然后退出码 0，是本次错误最危险的部分。
     if edges and not any(edges.values()):
