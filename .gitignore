@@ -12,6 +12,9 @@ venv/
 .pytest_cache/
 
 # 运行产物
+# reviews/ 是审查归档：每次跑都新增一条，属于运行记录不是源码（同 .agent/）。
+# 要长期留档就显式 `git add -f reviews/R###.md`。
+reviews/
 app.db
 demo_ws/
 inbox.html

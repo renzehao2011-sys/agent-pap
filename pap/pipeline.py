@@ -10,6 +10,7 @@ import pathlib
 import sys
 
 from pap import audit
+from pap import reviews as rev
 from pap import build_system as bs
 from pap import claims as C
 from pap import compiler
@@ -232,6 +233,10 @@ def run_once(quiet: bool = False, model: str | None = None) -> int:
     # 9. 自审七问（只读三文件 + diff --stat）
     v = audit.self_audit(body, conn, act["stat"], mandate=mandate)
     log(f"[9] {v.line()}")
+    # T13：把整份 verdict 归档。runs 表只装得下 v.line()[:200]，七项 checks 会截断。
+    # 只写不读——读侧在 reviews_query，判定链不许 import 它。
+    rid = rev.archive(v, root=ROOT, progress_text=body, diff_stat=act["stat"], mandate=mandate)
+    log(f"    review={rid}")
 
     # 10. 出声资格 + 三行摘要
     meta = {"s": env.s, "risk": mandate["risk"], "verify": env.verify,

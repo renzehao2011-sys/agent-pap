@@ -17,6 +17,7 @@ import sys
 
 import ab
 from pap import audit
+from pap import reviews as rev
 from pap import build_system as bs
 from pap import claims as C
 from pap import compiler
@@ -144,6 +145,8 @@ def run() -> int:
     body = P.render(prog).decode()
     diff_stat = " ".join(f"{s['file']} | 3 +-" for s in SPECS)
     v = audit.self_audit(body, conn, diff_stat, mandate={"intent": "mutate"})
+    rev.archive(v, root=ROOT, progress_text=body, diff_stat=diff_stat,
+                mandate={"intent": "mutate"})   # T13：只写不读
 
     print("\n── 汇总 ──")
     print(f"Router：L1 调用 {rt.counters['l1_calls']} / spawn {rt.counters['spawn']} / "

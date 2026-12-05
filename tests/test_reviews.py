@@ -126,8 +126,25 @@ def test_reviews_exports_no_read_function():
 
 
 def test_judgment_side_does_not_read_reviews():
-    """audit / pipeline / runner 读历史审查 = 归档变成判定输入。"""
-    for mod in ("audit", "pipeline", "runner", "step_run"):
+    """判定侧不许**读**历史审查——读回来做判据，归档就变成了判定输入。
+
+    注意：**写**是允许的（而且要强制，见下一条）。
+    第一版这里把 `reviews` 也禁了，结果 pipeline 无法接入归档，
+    测试绿着但生产环境从不产出任何 review —— 又一次「绿着失效」。
+    """
+    for mod in ("audit", "pipeline", "runner", "step_run", "executor"):
         got = _imports_of(ROOT / "pap" / f"{mod}.py")
         assert "reviews_query" not in got, f"{mod}.py 读了 reviews_query —— 只记不改判被破坏"
-        assert "reviews" not in got, f"{mod}.py 直接 import 了 reviews"
+
+
+def test_production_path_actually_archives():
+    """机制存在 ≠ 机制被使用。
+
+    这条断言生产路径**真的调用**了 `archive()`。
+    没有它，T13 会停在「代码写了、测试过了、但没人写 reviews/」——
+    和 v1.1 的 mutate_doc 一个形状（触发 0 次也算实现？）。
+    """
+    for mod in ("pipeline", "step_run"):
+        src = (ROOT / "pap" / f"{mod}.py").read_text(encoding="utf-8")
+        assert "rev.archive(" in src, f"{mod}.py 没有调用 reviews.archive()"
+        assert "from pap import reviews as rev" in src, f"{mod}.py 没 import 写侧"
