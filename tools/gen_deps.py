@@ -122,6 +122,14 @@ def main():
         doc += ["无未登记的越层依赖。"]
     if kept:
         doc += ["", "### 刻意保留（不算债务）", ""] + kept
+    # ERR-017 预防：模块数 > 0 但一条边都没有，说明名字解析失效了，不是「真的没依赖」。
+    # 报「0 条边」然后退出码 0，是本次错误最危险的部分。
+    if edges and not any(edges.values()):
+        raise SystemExit(
+            f"依赖图自检失败：识别到 {len(edges)} 个模块，却 0 条边。\n"
+            f"这几乎总是 import 解析退化（改名 / 换包之后），不是真的没有依赖。"
+        )
+
     (ROOT / "docs" / "DEPENDENCY.md").write_text("\n".join(doc) + "\n", encoding="utf-8")
     print(f"生成 docs/DEPENDENCY.md：{len(edges)} 模块，{sum(len(v) for v in edges.values())} 条边")
     if bad:

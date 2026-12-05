@@ -55,6 +55,32 @@ def test_a_layer_does_not_import_b_layer():
         assert not leaked, f"A 层 {name}.py 依赖了 B 层 {leaked} —— 边界被击穿"
 
 
+def test_import_parser_strips_pap_prefix():
+    """装置自检（ERR-017 / AI-PAT-007）。
+
+    这条测的是 `_imports()` 本身，不是被测文件。
+    没有它的话，`from pap import X` 一旦解析成 `{"pap"}`，
+    上面所有否定式断言都会因为「交集恒为空」而永远成立 —— 绿着失效。
+    """
+    import tempfile
+
+    src = ("from pap import store\n"
+           "from pap.executor import Worker\n"
+           "import json\n"
+           "import os.path\n")
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as fh:
+        fh.write(src)
+        path = pathlib.Path(fh.name)
+    try:
+        got = _imports(path)
+    finally:
+        path.unlink()
+    assert "store" in got, got
+    assert "executor" in got, got
+    assert "json" in got, got
+    assert "pap" not in got, f"前缀没剥掉：{got}"
+
+
 def test_a_layer_has_no_model_dependency():
     """A 层不碰模型：不 import llm、不发网络请求。"""
     banned = {"urllib", "http", "requests", "socket", "llm"}
