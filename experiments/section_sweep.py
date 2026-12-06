@@ -137,9 +137,61 @@ def run_model(n: int = 3) -> dict:
     return {"base_slot": BASE_SLOT, "results": results}
 
 
+def selfcheck() -> int:
+    """ERR-018 的自检：所有「减法组」必须真的比全段短。
+
+    这个实验的立论是「逐段切除，看每段的贡献」。如果某个减法组算出来
+    不比 full 短，那它不是减法，是加法 —— 整张矩阵的读数都会错。
+
+    历史教训（ERR-018）：这里曾有个 bug 把 `total - discount` 写成 `total + discount`，
+    数字看起来正常（都是正数），但方向反了。所以自检不能只看「有没有数」，
+    要看「数字之间的关系对不对」。
+    """
+    rows = []
+    for name, note, kw in CONFIGS:
+        rows.append(shape_row(name, note, kw))
+    by = {r["config"]: r for r in rows}
+    full = by.get("full")
+    if not full:
+        print("  ✗ 没有 full 基准组")
+        return 1
+
+    bad = []
+    for r in rows:
+        if r["config"] == "full":
+            continue
+        if r["bytes"] >= full["bytes"]:
+            bad.append(f"{r['config']}: {r['bytes']}B 不比 full 的 {full['bytes']}B 短")
+        if r["lines"] >= full["lines"] and r["config"] != "no_law":
+            # no_law 去的是控制律但可能加回其它，单独放宽
+            bad.append(f"{r['config']}: {r['lines']} 行不 full 的 {full['lines']} 行少")
+
+    ladder = law_ladder()
+    prev = None
+    for row in ladder:
+        if prev is not None and row["bytes"] >= prev["bytes"]:
+            bad.append(f"控制律阶梯 {row['keep_lines']} 行不比 {prev['keep_lines']} 行短")
+        prev = row
+
+    if bad:
+        for b in bad:
+            print(f"  ✗ {b}")
+        return 1
+    print(f"  自检通过：{len(rows)-1} 个减法组全部短于 full（{full['bytes']}B），"
+          f"控制律 {len(ladder)} 级单调递减")
+    return 0
+
+
 def main() -> None:
+    if "--selfcheck" in sys.argv:
+        sys.exit(selfcheck())
     print_matrix()
     if "--model" in sys.argv:
+        # ERR-018：接真模型之前先验形状，否则可能拿一张方向反了的矩阵去调模型
+        rc = selfcheck()
+        if rc != 0:
+            print("\n自检不过，不接模型（矩阵方向可能有错）")
+            sys.exit(rc)
         print("\n\n=== 接真模型（成本较高）===")
         data = run_model()
         (OUT / "section_sweep.json").write_text(
