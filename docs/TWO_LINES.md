@@ -275,7 +275,6 @@ v1.6 搜出的 `ANCHOR_MIN_LINES=48` 拿到 v1.9 上可能反而更差——中�
 
 ```markdown
 ## [v1.7.0] — 2026-12-XX
-
 ### Light
 - T9 引导提问：`ask` 类任务 + 需求澄清状态机
 
@@ -298,16 +297,175 @@ v1.6 搜出的 `ANCHOR_MIN_LINES=48` 拿到 v1.9 上可能反而更差——中�
 
 同一仓库 + 一条 import 禁令（`tests/test_line_boundary.py`）+ 分类 CHANGELOG，
 比两个仓库轻得多。
-## 8. 现状
+
+---
+
+## 10. 八层 ↔ 六层：两个正交维度
+
+项目里有**两套分层**，它们是正交的，不能互相替代：
+
+| 分层 | 依据 | 用途 | 编号 |
+|---|---|---|---|
+| **六层** | 技术栈 / 依赖方向 | 代码在哪、谁能 import 谁 | L0–L5 |
+| **八层** | 优化目标 | 要调什么、指标归哪一类 | O1–O8 |
+
+**为什么正交集**：一个优化目标会横跨多个技术栈层。例：
+「O7 缓存」既涉及 `build_system`（L0，前缀要字节稳定），也涉及 `llm`（L2，拼请求）。
+强行合并成一套会丢掉其中一个视角。
+
+### 映射表
+
+| 优化目标层 | 落在哪些技术栈层 | 当前状态 |
+|---|---|---|
+| **O1 prompt** | L0 `build_system`（system 段，**冻结**）+ user 段构造 | 部分（user 段已调过） |
+| **O2 plan** | 无对应（当前是单任务闭环） | **不存在**（T15 才有） |
+| **O3 tool_prune** | L2 `executor`（锚点展开）+ L4 工具质检 | 有（已证伪剪能力边界有害） |
+| **O4 review** | L3 `audit`（自陈）+ T14（真审查） | 部分（T14 未做） |
+| **O5 execute** | L5 `pipeline`/`step_run` + L2 `runner`/`executor` | 完整 |
+| **O6 output** | L0 `envelope` | 完整（`invalid_envelope`） |
+| **O7 cache** | L0 `build_system`（字节冻结）+ L2 `llm` | 完整（prefix cache 0.658） |
+| **O8 context** | L2 `runner`（`ctx_delta`）+ L3 `progress` | 部分（锚点两阶段） |
+
+**读法**：调 O6（输出规范性）时改的是 `envelope.py`；调 O3（工具剪枝）时
+改的是 `executor.py` 的锚点逻辑和 L4 质检。八层告诉你**目标**，六层告诉你**文件**。
+
+### 不改成八层目录的理由
+
+26 个模块已实装六层，且分层由 `tests/test_layer_boundary.py` 强制
+（A 层不得 import B 层）。改成八层目录要搬 26 个模块、改全部测试路径，
+收益只是「目录名和优化目标对齐」——而映射表已经能做到这件事。
+
+---
+
+## 11. `light_fallback` 降级契约
+
+### 它解决什么问题
+
+之前的方案是「Heavy 产出 `config/params.json`，Light 读它」。漏洞在于：
+**Light 用户想改参数怎么办？** 没装 Heavy 就没有搜索能力，只能手改 JSON。
+
+降级契约的答案：**Heavy 的每个模块，在 Light 下都有语义等价的简化实现**，
+接口一致，只是精度不同。
+
+### 契约表
+
+| Heavy 模块 | Light 降级实现 | 语义是否等价 |
+|---|---|---|
+| TPE-BO 参数搜索 | 读固定参数表（`config/params.json` 或代码默认） | 等价（参数值不同，接口相同） |
+| NSGA-II 工具剪枝 | 静态裁剪清单（人工维护） | 等价（清单是人搜出来的） |
+| MIPROv2 prompt 编译 | 预编译好的静态 prompt + 版本号 | 等价（编译产物就是 prompt） |
+| Shapley 归因 | 单工具逐个消融（O(n) 而非 O(2ⁿ)） | **近似**，会漏交互效应 |
+| GRPO 训练 | 不启用，用现有模型 + 规则 | 不等价（没有训练就没有） |
+| 多保真 BO | 固定深度评估 | 等价（保真度固定为 1） |
+| 元优化 meta-agent | 人工读日志 | 等价（就是人的慢速版） |
+
+**唯一的真降级是 GRPO**——训练出来的模型在 Light 下根本不存在。
+所以 P7 的产物是「模型文件」而不是「参数」，Light 用不了就是没有。
+
+### 怎么落地
+
+Heavy 模块必须声明降级实现，否则不许合入：
+
+```python
+# heavy/search/tpe_bo.py
+LIGHT_FALLBACK = {
+    "impl": "config.params:load",      # 降级到哪
+    "semantics": "equivalent",          # equivalent | approximate | none
+    "note": "读固定参数表，接口与搜索结果一致",
+}
+```
+
+CI 检查（`tests/test_heavy_fallback.py`）：`heavy/` 下每个模块必须有
+`LIGHT_FALLBACK`，且 `semantics` 字段合法。
+
+**当前 `heavy/` 是空的，所以这条检查先建骨架，等有模块时自动生效。**
+
+---
+
+## 12. 共享层 owner 机制
+
+**分线最大的死因是共享层无人管**——两边各改一点，最后合不回来。
+
+### 共享内容与 owner
+
+| 共享内容 | 位置 | owner | 另一线权限 |
+|---|---|---|---|
+| 协议定义 | `protocol/v1.yaml` | **Light**（唯一真相） | Heavy 只读 |
+| 金标 | `golden/cases/*.json` | **两边都改**，但必须同 PR | — |
+| 局部指标定义 | `pap/local_metrics` / `Result` 字段 | **Light** | Heavy 只读 |
+| `config/params.json` 格式 | `pap/config.py` `OVERRIDABLE` 表 | **Light** | Heavy 按表产出 |
+| 版本号 | `pap/__init__.py` `__version__` | **Light** | Heavy 声明兼容 |
+
+### 规则
+
+1. **共享内容改动必须在同一 PR 内同时更新两条线的测试**
+2. 金标是唯一「两边都能改」的——因为 Heavy 要加 near-miss 样本，
+   Light 要用它们跑回归。但必须同 PR，否则 Light 的基线会突然漂移。
+3. 协议和版本号是 Light 单向所有：Heavy 只能声明「我适配哪个版本」，
+   不能反过来要求 Light 改协议。
+
+---
+
+## 13. 实验日志规范
+
+### 现状的问题
+
+`experiments/out/*.json` 只有结果，**没有 commit 和 seed**——
+换个时间重跑，结果不同却查不出为什么。
+
+### 应记字段
+
+```
+timestamp, commit, profile, layer, param_json,
+eval_version, seed, metric_json, note
+```
+
+| 字段 | 为什么必须 |
+|---|---|
+| `commit` | 不知道跑的是哪个版本，等于不知道结果属于谁 |
+| `profile` | light / heavy，同一个参数在两条线结果不同 |
+| `layer` | 调的是哪一层（O1–O8），否则归因无从谈起 |
+| `param_json` | 这次改了什么 |
+| `eval_version` | 金标集变了，历史结果就不可比 |
+| `seed` | 本项目已实测：同配置跑四次通过数 8/9、6/9、6/9、7/9 |
+| `metric_json` | 局部指标 + 端到端，不能只有 PASS/FAIL |
+
+### 落地方式
+
+新增 `experiments/out/log.tsv`（追加写），字段用 tab 分隔。
+`functions` 写在 `tools/local_metrics.py` 旁边，共用同一套字段定义。
+
+**这条还没做**，列为 S3。当前 `out/*.json` 保留，但新实验要带 commit 和 seed。
+
+---
+
+## 14. 吸收自 `dsh-go项目结构与迭代计划.md` 的部分
+
+那份文档假设的是「同一个 App 仓库、Android 运行时、八层目录」，
+与当前项目形态不同。取其精华如下：
+
+| 采用 | 落在 |
+|---|---|
+| 八层作为优化目标分类（与六层正交） | §10 |
+| `light_fallback` 降级契约 | §11 |
+| 共享层 owner 机制 | §12 |
+| 实验日志字段规范 | §13 |
+| 八层 × profile 的算法映射思路 | 见 `ROADMAP_FULL.md` §2 |
+
+**不采用**：Android 运行时目录、`build.gradle.kts`、八层目录结构、
+`dsh-go/` 命名、L1 提示词由 heavy 编译下发（当前 system 段字节冻结）。
+## 15. 现状
 
 | 项 | 状态 |
 |---|---|
-| 边界定义 | ✅ 本文档 |
-| 边界测试 | ⏳ 待写（S1） |
-| `heavy/` 骨架 | ⏳ 待建（S1） |
-| `config/params.json` 加载 | ⏳ 待写（S2） |
+| 边界定义 | ✅ §1–§2 |
+| 边界测试 `tests/test_line_boundary.py` | ✅ 9 条，反向验证过 |
+| `heavy/` 骨架 | ✅ 目录 + README + requirements |
+| `config/params.json` 加载 + 兼容检查 | ✅ `pap/config.py`（`check_compat`） |
+| 版本号唯一来源 + 同步测试 | ✅ `pap/__init__.py` / `tests/test_version_sync.py` |
+| 八层 ↔ 六层 映射 | ✅ §10 |
+| `light_fallback` 契约 | ✅ 规范已定（§11），代码待 `heavy/` 有模块时落地 |
+| 共享层 owner 机制 | ✅ §12 |
+| 实验日志规范 | ✅ 规范已定（§13），`out/log.tsv` 待做（S3） |
 | 千条评测集 | ⏳ 需要造（P0） |
-| 版本策略 | ✅ §9 |
-| `__version__` + 兼容检查 | ✅ `pap/__init__.py` / `pap/config.py:check_compat()` |
-| 版本同步测试 | ✅ `tests/test_version_sync.py`（反向验证过） |
 | 训练层 | ⏳ 需要 GPU + 轨迹库（P7） |
