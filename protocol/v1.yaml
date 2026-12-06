@@ -291,6 +291,16 @@ watchdog:
 audit:
   actions: [PROCEED, NARROW, REVERT, ASK_ME]
   default_action: NARROW
+  # ROI = informative/total（最近 window 步）。
+  #
+  # ⚠ 语义缺陷（2026-12-06）：ROI 低有两种相反原因——
+  #   代码在改但测试没抓到 → 该审查测试（真问题）
+  #   代码根本没改         → 没东西可测（正常）
+  # 0.5 这个单一阈值分不开两者，所以「标定它」意义有限：
+  # 标定一个语义混淆的指标，只会得到精确的错误。
+  #
+  # 0.5 暂时保留（低风险：实测 ROI 多在 0.9+，且 ANXIETY 只是禁测 3 步），
+  # 真正的修法是加第二个条件「代码在变」才冻结 —— 见 TODO 的 T8。
   roi_anxiety: 0.5
   # ROI = informative/total，取值范围 [0, 1] —— 所以 2.0 永远触发不了，
   # RECKLESS 分支是死代码（2026-12-06 发现，与 ERR-022「假检查」同类）。
