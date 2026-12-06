@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -473,10 +474,10 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
 
 
 BIG_FILE_LINES = 150
-MAX_BAD_RETRY = 5        # 同一轮内最多容忍 5 次越界改动。3 太紧：g12 连拦 3 次「大幅删减」后直接中止
+MAX_BAD_RETRY = int(os.environ.get("PAP_MAX_BAD_RETRY") or 5)  # D17 可调；默认 5（3 太紧：g12 连拦 3 次「大幅删减」后直接中止）
 
 
-def guard_budget(task: str, base: int = 6) -> int:
+def guard_budget(task: str, base: int | None = None) -> int:
     """带改动范围检查的任务多给 2 轮。
 
     检查会消耗一次回填（bad_source → 模型重写一遍），而 max_turns=6 不宽裕。
@@ -485,6 +486,11 @@ def guard_budget(task: str, base: int = 6) -> int:
 
     任务本身要求改签名（含「参数」「签名」）时不加——那时检查根本不触发。
     """
+    if base is None:
+        # D17 要标定这个数：环境变量便于不改代码做对照实验。
+        # 从 42 次金标实测看，g21 失败 6 次里 5 次是 E_MAX_TURNS，
+        # 而它只拿到 8 轮、实际用到 8–17 轮 —— 轮次很可能是瓶颈。
+        base = int(os.environ.get("PAP_GUARD_BASE") or 6)
     needs_guard = not (("参数" in task) or ("签名" in task))
     return base + 2 if needs_guard else base        # 同一轮内最多容忍 3 次越界改动，第 4 次中止防死循环   # 过了这个行数，整份重写在输出预算里写不完
 
