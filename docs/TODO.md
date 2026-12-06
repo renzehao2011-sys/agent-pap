@@ -186,7 +186,7 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 | **T16** ✅ | ~~错误 → 门禁转化~~ **已完成：22 条归 7 类形状**（2026-12-06） | 用户判断：逐条加门禁会让门禁繁杂 | 见 `docs/ERROR_SHAPES.md`。**结论：门禁停在 13 道不再加**。能自动抓的 A（假数据）/C（副作用）/D（样本不足）/E（声明不符）已有防线；B（假检查）/F（静默降级）靠门禁 + 流程约束；G（归因错误）只有人判据。新增门禁的门槛：这个形状是否比现有 7 类更基础 |
 | **T17** | **每批收尾扫错误集**：看有没有新的错误形状出现 | 流程，不是代码 | 判据改成：**是否出现第 8 类形状**。同一形状的重复错误不新增门禁，只补案例 |
 | **D18** ✅ | ~~`c4_retention` 重跑~~ **参数不存在，已关闭**（2026-12-06） | 官方文档只列 `prompt_cache_hit_tokens` / `prompt_cache_miss_tokens`，无 retention 参数；且写明缓存「几个小时到几天」才清空。实测：带 `24h`、带瞎写值、带不存在字段**全部 HTTP 200**，未知字段被静默忽略 → verdict=`no_such_param`。加 `precheck()` 后不再白等 |
-| **D19** ✅ | ~~记账门禁~~ **已完成**（2026-12-06） | `tools/check_ledger_honesty.py` 已接入 run.sh | 抓到 3 处假数并修：`pipeline` 的 `tokens_out=90`/`env.tokens[0]`、`step_run` 的 `600*units`。真值只来自 `Result.tokens_out`；模型自述的 `env.tokens` 不算 |
+| **D19** ✅ | ~~记账门禁~~ **已完成并加强**（2026-12-06 / 2026-12-07 补运行时检查） | 两道：静态 `check_ledger_honesty.py` + 运行时 `check_ledger_tokens.py` | 静态那道查代码形状（token 只能来自 `Result.tokens_out`），**抓不到「代码对了但数据是 0」**——ERR-023 前半段正是这样。所以补了运行时那道：查 `runs` 表，调过模型的 kind（golden/exec 及将来新增的）令牌必须 >0；audit/demo/compile/handoff 不调模型，0 是诚实的。反向验证 7 条 |
 | **MVP** ✅ | **手机上跑通真实任务闭环**：`pap/run_task.py` + 3 次实测（2 PASS + 1 正确报错） | 用户要求：先验逻辑成立，GPU 的最后做 | 见 `docs/MVP.md`。零 GPU、零 Heavy 依赖。踩了两个坑：路径覆盖丢 compiler 精确提取、写了假测试（复刻逻辑，改坏代码照样绿） |
 | **S3** | 实验日志 `experiments/out/log.tsv`（字段：commit/profile/layer/param/eval_version/seed/metric） | §13 规范已定，代码未做 | 当前 `out/*.json` 没有 commit 和 seed，结果不可复现 |
 | **S1** ✅ | **两条线边界**：`docs/TWO_LINES.md` + `heavy/` 骨架 + `pap/config.py` + `tests/test_line_boundary.py`（7 条，反向验证过） | 用户要求分线：Light 线零 GPU，Heavy 线离线产出配置与模型 | `pap/` 不许 import `heavy`，由测试强制；没有 `config/params.json` 时默认值生效 |

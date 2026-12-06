@@ -16,6 +16,7 @@ python3 tools/check_base_state.py
 python3 tools/lint_numbers.py
 # 记账诚实性（D19 / ERR-023）：调模型的 run 必须记真 token，不能是字面量或模型自述
 python3 tools/check_ledger_honesty.py
+python3 tools/check_ledger_tokens.py
 # 门禁副作用（D21 / ERR-024）：跑 demo 不许动生产库
 python3 tools/check_db_side_effect.py
 # 档位自检：保守档下 7 个危险动作必须全禁，红线任何档位不放行。

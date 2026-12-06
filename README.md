@@ -504,7 +504,7 @@ v1.4 做的是**把它显式化**，让「我在哪一档」不再是隐含假�
 ## 快速开始
 
 ```bash
-# 13 道门禁（约 115 秒）
+# 14 道门禁（约 120 秒）
 bash run.sh
 
 # 单独跑
@@ -521,7 +521,7 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 
 ---
 
-## 13 道门禁
+## 14 道门禁
 
 | 道 | 检查 | 防什么 |
 |---|---|---|
@@ -531,11 +531,14 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 | 4 | `experiments/audit_fp.py` | 假阳性 |
 | 5 | `tools/check_base_state.py` | 金标起始即通过 |
 | 6 | `tools/lint_numbers.py` | 结论不带口径 / 否定结论不说样本 |
-| 7 | `tools/profile_check.py` | 越档或触红线 |
-| 8 | `tools/check_experiments.py` | 有判据的实验不落盘 |
-| 9 | `tools/chain_audit.py` | 值传丢了但过程正常 |
-| 10 | `tools/mutation_check.py` | 断言是摆设 |
-| 11 | `pytest tests -q` | 一切回归 |
+| 7 | `tools/check_ledger_honesty.py` | 记账代码形状：token 只能来自 `Result` |
+| 8 | `tools/check_ledger_tokens.py` | 记账实际数据：调模型的 kind 不许 token 全 0 |
+| 9 | `tools/check_db_side_effect.py` | 跑门禁动了生产库（ERR-024） |
+| 10 | `tools/profile_check.py` | 越档或触红线 |
+| 11 | `tools/check_experiments.py` | 有判据的实验不落盘 |
+| 12 | `tools/chain_audit.py` | 值传丢了但过程正常 |
+| 13 | `tools/mutation_check.py` | 断言是摆设 |
+| 14 | `pytest tests -q` | 一切回归 |
 
 > 这张表的道数与 `run.sh` 里的命令条数由 `tools/lint_numbers.py` 对账，
 > 不一致就红——防的是 ERR-019（写了「十一项」实际十道）。
