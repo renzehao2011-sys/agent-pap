@@ -292,6 +292,15 @@ audit:
   actions: [PROCEED, NARROW, REVERT, ASK_ME]
   default_action: NARROW
   roi_anxiety: 0.5
+  # ROI = informative/total，取值范围 [0, 1] —— 所以 2.0 永远触发不了，
+  # RECKLESS 分支是死代码（2026-12-06 发现，与 ERR-022「假检查」同类）。
+  #
+  # 为什么保留这个值而不改成 0.95：RECKLESS 的**语义**从没定义清楚。
+  # 原注释只写「roi={x} 强制补测」，但 ROI 高意味着测试都在给新信息，
+  # 这恰恰是好事，为什么反而要「补测」？语义不明时贸然让它生效，
+  # 会让 audit 每轮都判 RECKLESS（实测 ROI 常到 0.96），比死代码更糟。
+  #
+  # 所以：**显式禁用**，等语义定了再给值。
   roi_reckless: 2.0
   anxiety_freeze_steps: 3
   window_steps: 10

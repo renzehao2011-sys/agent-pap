@@ -25,7 +25,7 @@ import sys
 import time
 
 from pap import claims as C
-from pap import compiler, ledger, llm, runner, store
+from pap import compiler, inspect as insp, ledger, llm, runner, store
 from pap import build_system as bs
 
 HINT = ("\n\n# 输出格式（必须遵守）\n每一轮回复必须以 `=== META ===` 开头，"
@@ -132,6 +132,7 @@ def main(argv: list[str] | None = None) -> int:
         f"abort={res.aborted or '-'}")
     log(f"[4] verify {res.verify}")
 
+
     # 5. 记账
     ledger.record_run(conn, intent=ir["intent"], mandate_id=mandate["id"],
                       tokens_in=res.tokens_in, tokens_out=res.tokens_out,
@@ -143,6 +144,17 @@ def main(argv: list[str] | None = None) -> int:
     ledger.record_test(conn, node, res.verify,
                        informative=prev is None or prev["verdict"] != res.verify)
     store.bump(conn)
+
+    # 4b. 独立审查（T14）：只读证据，不看模型自陈。
+    # **必须在 record_test 之后**——第一版放在前面，tests 表还没本次记录，
+    # E2 恒判「声称 PASS 但没测试记录」，等于审查自己在制造假警报。
+    pre_ts = int(time.time()) - 2
+    changed = [p for p in paths if (root / p).is_file()]
+    report = insp.inspect(root, conn, claimed=res.verify, changed_files=changed,
+                          test_node=test_path, mandate=mandate, since_ts=pre_ts)
+    log(f"[4c] inspect {report.line()}")
+    for r in report.reasons:
+        log(f"     · {r}")
 
     # 6. 断言账本（证据 hash 绑定，重跑免验）
     cid = C.append(conn, args.task[:60], kind="behavior",
@@ -169,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
         "turn_tokens": list(res.turn_tokens),
         "wall_sec": round(time.time() - t0, 1),
         "claim": cid,
+        "inspect": {"action": report.action, "score": report.score,
+                    "checks": report.checks, "reasons": report.reasons},
     }
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
