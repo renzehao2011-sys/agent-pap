@@ -26,6 +26,31 @@
 
 ---
 
+## 两条线：轻需求 / 重需求
+
+这个项目分两条线，**互不拖累**：
+
+| | **Light 线**（主线） | **Heavy 线**（可选） |
+|---|---|---|
+| 跑在哪 | 手机、树莓派、笔记本 —— 任何有 Python 的机器 | 有 GPU 的工作站 / 云实例 |
+| 依赖 | 标准库 + pytest | torch / transformers / optuna / vllm |
+| 干什么 | 跑任务：编译 → 路由 → 执行 → 验证 → 记账 | 离线产出：参数搜索、模型训练、大规模评测 |
+| 需要 GPU | **不需要** | 3B QLoRA 单张 24G 起 |
+| 现在状态 | 已完整（252 测试） | 只有边界与契约，代码待写 |
+
+**核心原则：算力可以集中，成果可以分发。**
+
+Heavy 线在一台机器上跑一次，产出 `config/params.json`（搜好的参数）
+和训练好的小模型；Light 线用户下载这些产物就能用，**不需要任何 GPU**。
+
+交界处只有文件，没有 import —— `pap/` 永远不许 `import heavy`，
+由 `tests/test_line_boundary.py` 强制。删掉整个 `heavy/` 和 `config/`，
+Light 线照常工作。
+
+详见 [`docs/TWO_LINES.md`](./docs/TWO_LINES.md)。
+
+---
+
 ## 一、Prompt 优化
 
 ### 做了什么

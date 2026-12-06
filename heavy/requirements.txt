@@ -1,0 +1,19 @@
+# Heavy 线专用依赖。Light 线不需要这些。
+# 装了这些才需要 GPU 部分（train/）。
+
+# 参数搜索（CPU）
+optuna>=3.0            # TPE-BO、约束 BO
+pymoo>=0.6             # NSGA-II 多目标
+# shap>=0.44           # Shapley（若需）
+
+# 训练（需要 GPU）
+# torch>=2.1
+# transformers>=4.40
+# trl>=0.9             # GRPO
+# peft>=0.7            # LoRA / QLoRA
+# vllm>=0.4            # 推理与 rollout 加速
+# accelerate>=0.25
+# bitsandbytes>=0.42   # 4bit 量化
+
+# 评测
+# 无需额外依赖，标准库 multiprocessing 足够

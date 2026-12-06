@@ -1,0 +1,99 @@
+"""参数覆盖层：读 `config/params.json`，覆盖代码默认常量。
+
+## 为什么需要它
+
+Heavy 线（`heavy/search/`）搜出的参数要能交给 Light 线用，但 Light 线
+**不许 import heavy**（见 `docs/TWO_LINES.md`）。所以交界只能是纯数据：
+Heavy 写 JSON，Light 读 JSON。
+
+## 设计要点
+
+1. **没有配置文件时行为完全不变** —— 这是向后兼容的底线。
+2. **未知键要告警，不能静默忽略** —— 拼错键名静默失效是本项目的经典错误形状
+   （ERR-023：账本字段全是 0，谁都没发现）。
+3. **不缓存** —— 参数在进程启动时读一次即可，但测试里要能反复改文件，
+   所以每次调用都重新读（文件很小，代价可忽略）。
+
+## 加载顺序
+
+    代码默认值  →  config/params.json  →  环境变量  →  CLI 参数
+
+本模块只负责第二层。环境变量散落在各模块（PAP_GUARD_BASE 等），
+CLI 参数在入口处理。
+"""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DEFAULT_PATH = ROOT / "config" / "params.json"
+
+# 允许被覆盖的键。新增可调参数时在这里登记，否则 payload 里的该键会被忽略。
+# 表外键一律告警：宁可吵，不要静默失效。
+OVERRIDABLE: dict[str, str] = {
+    "ANCHOR_MIN_LINES": "executor.ANCHOR_MIN_LINES",
+    "MAX_DETAIL_BYTES": "executor.MAX_DETAIL_BYTES",
+    "BIG_FILE_LINES": "runner.BIG_FILE_LINES",
+    "MAX_BAD_RETRY": "runner.MAX_BAD_RETRY",
+    "guard_budget_base": "runner.guard_budget(base)",
+    "progress_max_bytes": "progress.MAX_BYTES",
+    "progress_max_lines": "progress.MAX_LINES",
+    "session_threshold": "session.THRESHOLD",
+    "claims_ttl_steps": "claims.append(ttl_steps)",
+    "test_roi_window": "ledger.test_roi(window)",
+    "step_run_budget": "step_run.BUDGET",
+    "reasoning_watch": "reasoning_growth.WATCH",
+    "reasoning_inflate": "reasoning_growth.INFLATE",
+}
+
+_warned: set[str] = set()
+
+
+def load(path: str | pathlib.Path | None = None) -> tuple[dict, list[str]]:
+    """读覆盖值。返回 (有效覆盖, 告警列表)。
+
+    - 文件不存在 → 空覆盖（代码默认值生效），**不算告警**
+    - 文件损坏 → 空覆盖 + 告警
+    - 未知键 → 丢弃 + 告警
+    """
+    p = pathlib.Path(path) if path else DEFAULT_PATH
+    notes: list[str] = []
+    if not p.exists():
+        return {}, notes
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        return {}, [f"{p.name} 读取失败（{type(exc).__name__}），回退代码默认值"]
+    if not isinstance(raw, dict):
+        return {}, [f"{p.name} 顶层必须是对象，实际是 {type(raw).__name__}"]
+
+    out: dict = {}
+    for k, v in raw.items():
+        if k.startswith("_"):          # _meta 之类，跳过
+            continue
+        if k not in OVERRIDABLE:
+            notes.append(f"{p.name} 里的未知键 {k!r} 已忽略（不在 OVERRIDABLE 表里）")
+            continue
+        out[k] = v
+    return out, notes
+
+
+def get(key: str, default):
+    """取一个覆盖值；没有就用 default。"""
+    vals, _ = load()
+    return vals.get(key, default)
+
+
+def env_or(key: str, default):
+    """覆盖值优先，其次同名的 PAP_ 环境变量，最后 default。
+
+    高优先级在前：config/params.json > 环境变量 > 代码默认。
+    （与文档里的顺序一致：配置是 Heavy 线精心搜出来的，应该压过随手设的 env。）
+    """
+    vals, _ = load()
+    if key in vals:
+        return vals[key]
+    env = os.environ.get("PAP_" + key.upper())
+    return env if env is not None else default

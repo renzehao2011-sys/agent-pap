@@ -118,6 +118,8 @@
 | **T17** | **每批收尾扫错误集**：`error-dataset` 的 Open 条目 → 能自动化的补门禁 | 流程，不是代码 | 不跑这个流程，T16 的覆盖率就停在 11/21 |
 | **D18** ✅ | ~~`c4_retention` 重跑~~ **参数不存在，已关闭**（2026-12-06） | 官方文档只列 `prompt_cache_hit_tokens` / `prompt_cache_miss_tokens`，无 retention 参数；且写明缓存「几个小时到几天」才清空。实测：带 `24h`、带瞎写值、带不存在字段**全部 HTTP 200**，未知字段被静默忽略 → verdict=`no_such_param`。加 `precheck()` 后不再白等 |
 | **D19** | 记账门禁：**记了账的 run 必须带 `tokens_out > 0`** | 无前置 | ERR-023 的补丁。现在没有任何检查断言这件事，下次谁再把 `call` 的返回值过滤成 `{"text": ...}` 又会静默归零 |
+| **S1** ✅ | **两条线边界**：`docs/TWO_LINES.md` + `heavy/` 骨架 + `pap/config.py` + `tests/test_line_boundary.py`（7 条，反向验证过） | 用户要求分线：Light 线零 GPU，Heavy 线离线产出配置与模型 | `pap/` 不许 import `heavy`，由测试强制；没有 `config/params.json` 时默认值生效 |
+| **S2** | `config/params.json` 加载接入各模块（现在 `pap/config.py` 已能读，但各模块还没调 `get()`） | S1 的下半 | 逐个模块把常量改成 `config.get("KEY", 原默认)` |
 | **P0–P8** | **完整优化路线图**（无约束版）：评测基础设施 → 参数 BO → 真审查 → 工具 Pareto → Prompt → 长程 → 上下文 → 训练 → 元优化 | 用户要求：条件齐了就走这条 | 见 `docs/ROADMAP_FULL.md`。每阶段带解锁条件，未满足前置不进下一阶段。现实取舍见 `OPTIMIZATION_ROADMAP.md` |
 | **D22** ✅ | **局部指标面板**：从 runs/tests 聚合 observe 效率 / mutate 精度 / 信封合规率 / 失败码分布 / token 效率 | 唯一能解决「评测信息量不足」的东西，D16/D17 都卡这 | 数据已在产生（`Result.turns/turn_tokens/fmt_errors/aborted/obs_rounds`），只差聚合。见 `docs/OPTIMIZATION_ROADMAP.md` |
 | **D23** | **near-miss 金标**：照 g21 再造 3–5 条 | g21 是唯一有波动的金标，`informative` 全靠它；96% 通过率的集合没有标定价值 | 每条要写 base+test，成本中等。提案里的「边界回归采样 60/40 配比」可用 |
