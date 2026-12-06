@@ -1,5 +1,5 @@
 #!/bin/sh
-# 11 项：自检 → 全链路 → 裁判体检 → 金标体检 → 数字口径 → 档位自检 → 链路审计 → 变异测试 → 全量测试
+# 13 项：自检 → 全链路 → 裁判体检 → 金标体检 → 数字口径 → 记账诚实 → 副作用 → 档位自检 → 实验落盘 → 链路审计 → 变异测试 → 全量测试
 set -e
 # demo 走独立库：原来直接跑 pipeline --demo，而 run_once 启动即 unlink(app.db)，
 # 导致**每跑一次门禁就清空生产库**（实测把 42 次金标攒的 step=42 清成 step=6，见 ERR-024）。
@@ -14,6 +14,10 @@ python3 experiments/audit_fp.py > /dev/null
 python3 tools/check_base_state.py
 # 数字口径：README 里的通过率/命中率必须带采样次数。防的是 e02/e03 那类错误第四次发生。
 python3 tools/lint_numbers.py
+# 记账诚实性（D19 / ERR-023）：调模型的 run 必须记真 token，不能是字面量或模型自述
+python3 tools/check_ledger_honesty.py
+# 门禁副作用（D21 / ERR-024）：跑 demo 不许动生产库
+python3 tools/check_db_side_effect.py
 # 档位自检：保守档下 7 个危险动作必须全禁，红线任何档位不放行。
 python3 tools/profile_check.py
 # 实验落盘：有判据就必须写 out/*.json。防的是 ERR-021——

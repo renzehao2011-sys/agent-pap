@@ -251,10 +251,17 @@ def run_once(quiet: bool = False, model: str | None = None) -> int:
     meta = {"s": env.s, "risk": mandate["risk"], "verify": env.verify,
             "tokens_used": env.tokens_used, "accept_passed": env.verify_pass}
     ring = notify.should_ring_me(meta)
+    # token 用真值。原来写 tokens_in=900（字面量）、tokens_out=env.tokens[0]
+    # （**模型自述**的 tokens_used，不是 API 的 usage），两个都不可信。
+    # demo 模式（FIXED patch）没有模型调用，记 0 —— 0 是诚实的「没调模型」。
+    _res = res if model else None
     ledger.record_run(conn, intent=ir["intent"], mandate_id=mandate["id"],
-                      tokens_in=900, tokens_out=env.tokens[0], hit_rate=0.94,
+                      tokens_in=_res.tokens_in if _res else 0,
+                      tokens_out=_res.tokens_out if _res else 0,
+                      hit_rate=0.94 if _res else 0.0,
                       verify=env.verify, drift=False, note=env.note, slot="v_project",
-                      model="deepseek_v4_1_flash")
+                      model="deepseek_v4_1_flash",
+                      kind="exec" if _res else "demo")
     page = notify.render_html(conn, ROOT / "inbox.html")
     log(f"[10] should_ring_me={ring} | html={page.name}")
     log("---")

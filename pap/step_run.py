@@ -110,10 +110,13 @@ def run() -> int:
                                                    (cid,)).fetchone()["hash"]))
         units = len(res.turns) if not DUAL else len(res.steps)
         ledger.record_test(conn, f"tests/test_{spec['file']}", res.verify, informative=res.ok)
+        # token 用真值。原来写 1200*units / 600*units，是按单位猜的假数——
+        # 假数比 0 更危险：0 明显是「没有」，假数看起来像真的（ERR-023）。
         ledger.record_run(conn, intent=ir["intent"], mandate_id=mandate.get("id", ""),
-                          tokens_in=1200 * max(1, units), tokens_out=600 * max(1, units),
+                          tokens_in=res.tokens_in, tokens_out=res.tokens_out,
                           hit_rate=0.9 if i > 1 else 0.0, verify=res.verify,
-                          note=res.aborted or "ok", slot=SLOT, model=MODEL)
+                          note=res.aborted or "ok", slot=SLOT, model=MODEL,
+                          kind="exec")
         if E.drift(E.Envelope(s="ok", intent=ir["intent"]), mandate):
             drift_hits += 1
         env_ok += 0
