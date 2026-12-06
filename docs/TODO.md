@@ -190,7 +190,7 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 | **MVP** ✅ | **手机上跑通真实任务闭环**：`pap/run_task.py` + 3 次实测（2 PASS + 1 正确报错） | 用户要求：先验逻辑成立，GPU 的最后做 | 见 `docs/MVP.md`。零 GPU、零 Heavy 依赖。踩了两个坑：路径覆盖丢 compiler 精确提取、写了假测试（复刻逻辑，改坏代码照样绿） |
 | **S3** | 实验日志 `experiments/out/log.tsv`（字段：commit/profile/layer/param/eval_version/seed/metric） | §13 规范已定，代码未做 | 当前 `out/*.json` 没有 commit 和 seed，结果不可复现 |
 | **S1** ✅ | **两条线边界**：`docs/TWO_LINES.md` + `heavy/` 骨架 + `pap/config.py` + `tests/test_line_boundary.py`（7 条，反向验证过） | 用户要求分线：Light 线零 GPU，Heavy 线离线产出配置与模型 | `pap/` 不许 import `heavy`，由测试强制；没有 `config/params.json` 时默认值生效 |
-| **S2** | `config/params.json` 加载接入各模块（现在 `pap/config.py` 已能读，但各模块还没调 `get()`） | S1 的下半 | 逐个模块把常量改成 `config.get("KEY", 原默认)` |
+| **S2** ✅ | ~~`config/params.json` 接入各模块~~ **已完成**（2026-12-06） | 13 个参数全部可覆盖 | executor/runner/progress/session/claims/ledger/step_run/reasoning_growth 九处接入。加了 `PAP_CONFIG` 环境变量做测试隔离（否则项目里放个 params.json 就会改全部测试行为，实测 5 个 runner 测试红） |
 | **P0–P8** | **完整优化路线图**（无约束版）：评测基础设施 → 参数 BO → 真审查 → 工具 Pareto → Prompt → 长程 → 上下文 → 训练 → 元优化 | 用户要求：条件齐了就走这条 | 见 `docs/ROADMAP_FULL.md`。每阶段带解锁条件，未满足前置不进下一阶段。现实取舍见 `OPTIMIZATION_ROADMAP.md` |
 | **D22** ✅ | **局部指标面板**：从 runs/tests 聚合 observe 效率 / mutate 精度 / 信封合规率 / 失败码分布 / token 效率 | 唯一能解决「评测信息量不足」的东西，D16/D17 都卡这 | 数据已在产生（`Result.turns/turn_tokens/fmt_errors/aborted/obs_rounds`），只差聚合。见 `docs/OPTIMIZATION_ROADMAP.md` |
 | **D23** | **near-miss 金标**：照 g21 再造 3–5 条 | g21 是唯一有波动的金标，`informative` 全靠它；96% 通过率的集合没有标定价值 | 每条要写 base+test，成本中等。提案里的「边界回归采样 60/40 配比」可用 |

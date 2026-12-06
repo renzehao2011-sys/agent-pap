@@ -30,6 +30,18 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_PATH = ROOT / "config" / "params.json"
 
+
+def _path() -> pathlib.Path:
+    """当前生效的配置文件路径。
+
+    `PAP_CONFIG` 可覆盖 —— 测试必须能隔离，否则项目根目录里放一个
+    params.json 就会改变全部测试的行为（实测：ANCHOR_MIN_LINES=99
+    让 5 个 runner 测试红）。
+    """
+    import os
+    env = os.environ.get("PAP_CONFIG")
+    return pathlib.Path(env) if env else DEFAULT_PATH
+
 # 允许被覆盖的键。新增可调参数时在这里登记，否则 payload 里的该键会被忽略。
 # 表外键一律告警：宁可吵，不要静默失效。
 OVERRIDABLE: dict[str, str] = {
@@ -49,6 +61,16 @@ OVERRIDABLE: dict[str, str] = {
 }
 
 _warned: set[str] = set()
+
+# 缓存：参数在进程生命周期内不变（改 params.json 要重启，或调 reload()）。
+# 不加缓存的话，executor/runner 里几十个热路径每次都要读文件 + json 解析。
+_cache: dict | None = None
+
+
+def reload() -> None:
+    """清缓存。测试和调参页面改完 params.json 后要调它。"""
+    global _cache
+    _cache = None
 
 
 def check_compat(meta: dict, current: str | None = None) -> list[str]:
@@ -84,7 +106,7 @@ def load(path: str | pathlib.Path | None = None) -> tuple[dict, list[str]]:
     - 文件损坏 → 空覆盖 + 告警
     - 未知键 → 丢弃 + 告警
     """
-    p = pathlib.Path(path) if path else DEFAULT_PATH
+    p = pathlib.Path(path) if path else _path()
     notes: list[str] = []
     if not p.exists():
         return {}, notes
@@ -110,9 +132,14 @@ def load(path: str | pathlib.Path | None = None) -> tuple[dict, list[str]]:
 
 
 def get(key: str, default):
-    """取一个覆盖值；没有就用 default。"""
-    vals, _ = load()
-    return vals.get(key, default)
+    """取一个覆盖值；没有就用 default。
+
+    有缓存——热路径（executor/runner）会反复调它。
+    """
+    global _cache
+    if _cache is None:
+        _cache, _ = load()
+    return _cache.get(key, default)
 
 
 def env_or(key: str, default):
@@ -121,8 +148,10 @@ def env_or(key: str, default):
     高优先级在前：config/params.json > 环境变量 > 代码默认。
     （与文档里的顺序一致：配置是 Heavy 线精心搜出来的，应该压过随手设的 env。）
     """
-    vals, _ = load()
-    if key in vals:
-        return vals[key]
+    global _cache
+    if _cache is None:
+        _cache, _ = load()
+    if key in _cache:
+        return _cache[key]
     env = os.environ.get("PAP_" + key.upper())
     return env if env is not None else default

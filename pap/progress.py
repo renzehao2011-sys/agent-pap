@@ -26,8 +26,16 @@ from dataclasses import dataclass, field
 # 实测（v1.5 param_sweep）：固定 MAX_LINES=60 时，MAX_BYTES 要到 3072 才被行数反超，
 # 交叉点约 64 行 / 3042 字节。当前配置下 **MAX_LINES 总是先撞**，MAX_BYTES 没生效过。
 # 保留 MAX_BYTES 是因为它防的是另一件事：单行太长（整段代码）时行数上限管不着。
+from pap import config as _cfg  # noqa: E402
 MAX_BYTES = 3072
 MAX_LINES = 60
+
+from pap import config as _cfg  # noqa: E402
+
+
+def _c(key: str, default):
+    """配置覆盖值（config/params.json），没有则用默认。"""
+    return _cfg.get(key, default)
 
 BANNED = ("优雅", "完善", "进一步提升", "大幅", "显著", "较好", "优化了一下", "顺便")
 SLOTS = ("G", "DONE", "NOW", "NEXT", "BLOCK", "DEBT", "CUT")
@@ -98,7 +106,9 @@ def render(prog: Progress, strict: bool = True) -> bytes:
 
     body = build(done, nxt, cut)
     # 覆盖写的代价：超预算先删最旧的 DONE，再删 CUT，最后砍 NOW 尾巴
-    while len(body.encode("utf-8")) > MAX_BYTES or len(body.splitlines()) > MAX_LINES:
+    _max_bytes = int(_c("progress_max_bytes", MAX_BYTES))
+    _max_lines = int(_c("progress_max_lines", MAX_LINES))
+    while len(body.encode("utf-8")) > _max_bytes or len(body.splitlines()) > _max_lines:
         if len(done) > 1:
             done.pop(0)
         elif len(cut) > 1:

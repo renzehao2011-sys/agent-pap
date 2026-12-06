@@ -11,6 +11,13 @@ from typing import Protocol
 
 THRESHOLD = 0.70
 
+from pap import config as _cfg  # noqa: E402
+
+
+def _c(key: str, default):
+    """配置覆盖值（config/params.json），没有则用默认。"""
+    return _cfg.get(key, default)
+
 
 class L3IO(Protocol):
     """session 需要 L3 做的四件事。由 pipeline 装配后注入。
@@ -29,7 +36,7 @@ def fill_ratio(used_tokens: int, context_limit: int) -> float:
 
 
 def must_export(ctx_fill: float) -> bool:
-    return ctx_fill > THRESHOLD
+    return ctx_fill > float(_c("session_threshold", THRESHOLD))
 
 
 def export_state(conn, root: str | pathlib.Path, prog,

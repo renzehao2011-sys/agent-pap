@@ -32,7 +32,14 @@ DENY = PROTO["l0"]["denylist"]
 #      所以「20–100 等价」是【结构性的】：阈值落在「所有文件都走锚点」的区间里，
 #      字节当然一样。一旦样本里出现 ≤100 行的文件，等价性就不再成立。
 #   2. 它只测了【字节】，没测【质量】。字节相同不等于 PASS 率相同。
+# 默认值。实际取值走 pap.config（config/params.json 可覆盖）。
+# 保留模块级常量是为了让测试和其他模块还能 import 到默认值。
 ANCHOR_MIN_LINES = 40
+from pap import config as _cfg  # noqa: E402  —— 放在常量后，避免循环导入
+
+def _c(key: str, default):
+    """读配置。热路径，内部有缓存。"""
+    return _cfg.get(key, default)
 
 # 展开上限。原来是 8000——实测只够覆盖 build_system.py（8133B），
 # runner.py（24875B）只能给 32%，模型会基于残缺内容改。
@@ -111,12 +118,13 @@ class Worker:
                 body = b.decode("utf-8")
             except UnicodeDecodeError:
                 return Observation(target, True, hashlib.sha256(b).hexdigest()[:12], len(b))
-            if len(b) > MAX_DETAIL_BYTES:
+            _max_bytes = _c("MAX_DETAIL_BYTES", MAX_DETAIL_BYTES)
+            if len(b) > _max_bytes:
                 # 保守档：不裁。
                 # 原来给半截源码 + 一句「已截断」，模型会基于残缺内容改——
                 # 这和 ERR-007（delta 只传路径）是同一种失败：看起来给了，其实不够。
                 # 正确做法是不给残片，改给完整锚点，让它按函数索取。
-                note = (f"文件 {len(b)} 字节超过 MAX_DETAIL_BYTES={MAX_DETAIL_BYTES}，"
+                note = (f"文件 {len(b)} 字节超过 MAX_DETAIL_BYTES={_max_bytes}，"
                         f"不提供半截源码。已给结构锚点，请按函数索取（need: observe <path>#<func>）。")
                 try:
                     src_all = b.decode("utf-8")
@@ -132,7 +140,7 @@ class Worker:
                 body_src = b.decode("utf-8")
             except UnicodeDecodeError:
                 body_src = ""
-            if body_src and len(body_src.splitlines()) < ANCHOR_MIN_LINES:
+            if body_src and len(body_src.splitlines()) < _c("ANCHOR_MIN_LINES", ANCHOR_MIN_LINES):
                 # 小文件直接给全文：锚点对它没意义，只给 sha+行数等于什么都没给。
                 # 实测过这个错：只回 stat 时模型看不到原签名，自己编了 stack(coupons, subtotal)。
                 text = body_src

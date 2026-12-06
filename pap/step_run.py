@@ -15,11 +15,11 @@ import pathlib
 import re
 import sys
 
-import ab
 from pap import audit
 from pap import reviews as rev
 from pap import build_system as bs
 from pap import claims as C
+from pap import llm
 from pap import compiler
 from pap import envelope as E
 from pap import executor
@@ -33,7 +33,8 @@ from pap import store
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WS = ROOT / "step_ws"
 MODEL = "deepseek-flash"
-BUDGET = 5000
+from pap import config as _cfg  # noqa: E402
+BUDGET = 5000          # 默认；实际取值走 config（D15 实测 8000 更合适，见 TODO）
 SLOT = "v_simple"        # 单通道测试用轻槽
 DUAL = False             # True → 双通道（动作走 tool_call，信封只管交接）
 
@@ -92,14 +93,14 @@ def run() -> int:
         if DUAL:
             res = runner_dual.drive(root=WS, task=spec["task"], ir=ir, mandate=mandate,
                                     slot="v_agent",
-                                    call=lambda s_, u_, b_: ab._call(s_, u_, b_, MODEL),
+                                    call=lambda s_, u_, b_: llm.call(MODEL, s_.encode(), u_, b_),
                                     test_path=f"tests/test_{spec['file']}", model=MODEL,
-                                    budget=BUDGET)
+                                    budget=int(_cfg.get("step_run_budget", BUDGET)))
         else:
             res = runner.drive(root=WS, task=spec["task"], ir=ir, mandate=mandate,
-                               slot=SLOT, call=lambda s_, u_, b_: ab._call(s_, u_, b_, MODEL),
+                               slot=SLOT, call=lambda s_, u_, b_: llm.call(MODEL, s_.encode(), u_, b_),
                                test_path=f"tests/test_{spec['file']}", model=MODEL,
-                               budget=BUDGET, dry_run=False)
+                               budget=int(_cfg.get("step_run_budget", BUDGET)), dry_run=False)
 
         cid = ""
         if res.ok:

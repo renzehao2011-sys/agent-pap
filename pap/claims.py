@@ -87,7 +87,10 @@ def evidence_hash(root: str | pathlib.Path, files: list[str]) -> str:
 
 def append(conn: sqlite3.Connection, claim: str, kind: str = "behavior",
            ev: Evidence | None = None, root: str | pathlib.Path = ".",
-           ttl_steps: int = 8, status: str | None = None) -> str:
+           ttl_steps: int | None = None, status: str | None = None) -> str:
+    if ttl_steps is None:
+        from pap import config as _cfg
+        ttl_steps = int(_cfg.get("claims_ttl_steps", 8))
     st = store.step(conn)
     cur = conn.execute("SELECT COUNT(*) c FROM claims").fetchone()["c"]
     cid = f"c_{cur + 1:03d}"

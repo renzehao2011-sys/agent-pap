@@ -39,7 +39,9 @@ def growth(lengths: list[int]) -> dict:
     front = sum(lengths[:half]) or 1
     back = sum(lengths[half:])
     ratio = back / front
-    verdict = "INFLATE" if ratio >= INFLATE else ("WATCH" if ratio >= WATCH else "OK")
+    from pap import config as _cfg
+    _w, _i = float(_cfg.get("reasoning_watch", WATCH)), float(_cfg.get("reasoning_inflate", INFLATE))
+    verdict = "INFLATE" if ratio >= _i else ("WATCH" if ratio >= _w else "OK")
     return {"turns": len(lengths), "total": sum(lengths), "front": front,
             "back": back, "ratio": round(ratio, 2), "verdict": verdict}
 

@@ -39,7 +39,10 @@ def test_calls(conn, window: int = 10) -> int:
     return conn.execute("SELECT COUNT(*) c FROM tests WHERE step > ?", (st - window,)).fetchone()["c"]
 
 
-def test_roi(conn, window: int = 10) -> float | None:
+def test_roi(conn, window: int | None = None) -> float | None:
+    if window is None:
+        from pap import config as _cfg
+        window = int(_cfg.get("test_roi_window", 10))
     st = store.step(conn)
     row = conn.execute(
         "SELECT COUNT(*) total, COALESCE(SUM(informative),0) inf FROM tests WHERE step > ?",

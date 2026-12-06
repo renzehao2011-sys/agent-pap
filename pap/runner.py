@@ -215,7 +215,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
         # 超大文件禁止整份重写：模型写不完全部（185 行实测输出被预算截断，函数直接丢）。
         # 这条住 user，不进 system —— system 段字节锁定的红线不动。
         big = [(t_, v_.get("lines", 0)) for t_, v_ in ctx.items()
-               if isinstance(v_, dict) and v_.get("lines", 0) > BIG_FILE_LINES]
+               if isinstance(v_, dict) and v_.get("lines", 0) > _c("BIG_FILE_LINES", BIG_FILE_LINES)]
         if big:
             t_, n_ = big[0]
             user += (f"\n# 编辑方式（强制）\n{t_} 有 {n_} 行，禁止整份重写。"
@@ -440,7 +440,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 # 关键：被拦的原因必须回填给模型。不回填它就只能瞎猜 ——
                 # 实测 g01 连续 5 次把 price 改名成 total/subtotal，因为从没看到「保持原签名」。
                 obs_ctx["__error__"] = _msg
-                if bad_retry > MAX_BAD_RETRY:
+                if bad_retry > max_bad_retry():
                     res.aborted = "E_BAD_SOURCE"
                     res.verify = "FAIL(E_BAD_SOURCE)"
                     return res
@@ -474,7 +474,16 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
 
 
 BIG_FILE_LINES = 150
-MAX_BAD_RETRY = int(os.environ.get("PAP_MAX_BAD_RETRY") or 5)  # D17 可调；默认 5（3 太紧：g12 连拦 3 次「大幅删减」后直接中止）
+MAX_BAD_RETRY = int(os.environ.get("PAP_MAX_BAD_RETRY") or 5)  # 默认；实际取值走 config
+from pap import config as _cfg  # noqa: E402
+
+def _c(key: str, default):
+    return _cfg.get(key, default)
+
+
+def max_bad_retry() -> int:
+    """当前生效的越界容忍次数。config 覆盖 > 环境变量 > 常量。"""
+    return int(_c("MAX_BAD_RETRY", MAX_BAD_RETRY))
 
 
 def guard_budget(task: str, base: int | None = None) -> int:
@@ -490,7 +499,7 @@ def guard_budget(task: str, base: int | None = None) -> int:
         # D17 要标定这个数：环境变量便于不改代码做对照实验。
         # 从 42 次金标实测看，g21 失败 6 次里 5 次是 E_MAX_TURNS，
         # 而它只拿到 8 轮、实际用到 8–17 轮 —— 轮次很可能是瓶颈。
-        base = int(os.environ.get("PAP_GUARD_BASE") or 6)
+        base = int(os.environ.get("PAP_GUARD_BASE") or _c("guard_budget_base", 6))
     needs_guard = not (("参数" in task) or ("签名" in task))
     return base + 2 if needs_guard else base        # 同一轮内最多容忍 3 次越界改动，第 4 次中止防死循环   # 过了这个行数，整份重写在输出预算里写不完
 
