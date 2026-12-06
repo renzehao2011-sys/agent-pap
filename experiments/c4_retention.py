@@ -17,7 +17,7 @@ import sys
 import time
 import urllib.request
 
-sys.path.insert(0, '/root/workspace/pap')
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))  # 项目根，别写死绝对路径
 from pap import build_system as bs
 
 BASE = bs.build_system("v_project").decode("utf-8")

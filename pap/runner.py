@@ -53,6 +53,14 @@ class Result:
     # 每轮实际写盘的代码，按轮次顺序保留 —— 复盘「模型到底改了什么」只能靠它，
     # 光看 turns 的类型（mutate/empty）看不到内容。
     mutations: list[dict] = field(default_factory=list)
+    # token 用量累加。原先不记，导致账本里 tokens_out 恒为 0，
+    # 「BUDGET=5000 撞限率」这类参数永远没有数据可标定（D15）。
+    tokens_in: int = 0
+    tokens_out: int = 0
+    # **每次** LLM 调用的输出 token。必须按轮记：BUDGET=5000 是单步预算，
+    # 而 tokens_out 是整任务累加（实测 559~18101）。拿累加值算「撞限率」
+    # 会把 8 轮任务误判成严重超限 —— 口径错，结论就全错。
+    turn_tokens: list[int] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -152,8 +160,15 @@ def set_json_pointer(path: Path, pointer: str, value) -> None:
 
 def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
           call, test_path: str, model: str = "deepseek-flash", max_turns: int = 6,
-          budget: int = 5000, dry_run: bool = False) -> Result:
-    """跑一轮完整闭环。call(system, user, max_tokens) -> {"text": ...} 由调用方注入（便于离线测）。"""
+          budget: int | None = None, dry_run: bool = False) -> Result:
+    """跑一轮完整闭环。call(system, user, max_tokens) -> {"text": ...} 由调用方注入（便于离线测）。
+
+    `budget` 默认从 `mandate.budget.tokens_out` 取 —— 原先硬编码 5000，
+    与协议的 400、与 quirk 的 400 三处各说各话。D15 实测：单轮 p50=828、
+    p95 撞到上限，撞限任务全部因输出被截断而 E_UNPARSABLE。
+    """
+    if budget is None:
+        budget = int((mandate.get("budget") or {}).get("tokens_out") or 1500)
     root = Path(root)
     worker = executor.Worker(root, mandate)
     system = bs.build_system(slot).decode("utf-8")
@@ -210,6 +225,10 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 user += ("\n# 约束\n已观察过 " + ", ".join(blocked) +
                          "：本轮禁止再写 need: observe，必须给出 mut 或完整代码块。")
         out = call(system, user, budget)
+        _ti, _to = int(out.get("tokens_in", 0) or 0), int(out.get("tokens_out", 0) or 0)
+        res.tokens_in += _ti
+        res.tokens_out += _to
+        res.turn_tokens.append(_to)
         text = out.get("text", "")
         bad = invalid_envelope(text)
         res.fmt_errors += int(bool(bad))
@@ -226,6 +245,10 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 used_retry += 1
                 res.turns.append(Turn(n, "fmt_error", detail=bad))
                 out = call(system, user + "\n# 上一轮违规\n" + hints[bad], budget)
+                _ti, _to = int(out.get("tokens_in", 0) or 0), int(out.get("tokens_out", 0) or 0)
+                res.tokens_in += _ti
+                res.tokens_out += _to
+                res.turn_tokens.append(_to)
                 text = out.get("text", "")
                 bad = invalid_envelope(text)
                 if bad:

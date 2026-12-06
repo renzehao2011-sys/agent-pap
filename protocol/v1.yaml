@@ -154,7 +154,12 @@ tools:
     args: {assertion: str, threshold: float}
 
 budget_defaults:
-  tokens_out: 400
+  # 400 → 8000（2026-12-06，D15 实测）
+  # 41 轮金标实测：单轮 p50=828，p95 和 max 都顶到旧的 5000 上限，
+  # 撞限率 14.6% > 10% 判据。撞限的 3 个任务**全部 FAIL**，且失败码全是
+  # E_UNPARSABLE —— 输出被 max_tokens 截断，信封没写完。
+  # 撞限不是「多花 token」：max_tokens 只是上限，按实际用量计费。
+  tokens_out: 8000
   steps: 6
   wall_sec: 90
   ttl_sec: 900
