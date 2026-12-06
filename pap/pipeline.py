@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import pathlib
 import sys
 
@@ -100,8 +101,12 @@ def run_once(quiet: bool = False, model: str | None = None) -> int:
     log = (lambda s: None) if quiet else (lambda s: print(s))
     bootstrap()
     db = ROOT / "app.db"
-    if db.exists():
-        db.unlink()                     # demo 每次干净起跑；真实运行不删库
+    # demo 每次干净起跑；真实运行要累积历史（claims 的年龄分布、test_roi 的窗口
+    # 标定都依赖跨多次运行的数据）。原注释写着「真实运行不删库」但没有任何路径
+    # 做到这一点 —— 所有入口都走 run_once，都删库。用 PAP_KEEP_DB=1 保留。
+    keep = bool(os.environ.get("PAP_KEEP_DB"))
+    if db.exists() and not keep:
+        db.unlink()
     conn = store.connect(db)
 
     # 0. 启动自检：密钥只许在环境变量

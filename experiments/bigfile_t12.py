@@ -10,6 +10,12 @@
 
     python3 experiments/bigfile_t12.py                # 全部 3 条 × 3 次
     python3 experiments/bigfile_t12.py g22 2          # 指定条数与轮次
+    python3 experiments/bigfile_t12.py g21:12 g05:10  # 每条单独指定次数（D16 用）
+
+**D16 为什么要按条指定次数**：`test_roi` 的 informative 是「与上次结果不同」。
+金标只跑一次时首跑必记 True，ROI 恒高，窗口切在哪都一样。
+要标定窗口，必须让同一金标反复跑出 PASS/FAIL 交替 —— 稳定金标贡献 True 段，
+波动金标贡献交替段，两者混合后 ROI 才随窗口变化。
 
 **顺带产出两表数据**：每跑一次就写 runs/tests，攒够 20 条后
 D16（test_roi 窗口）和 D15（BUDGET 撞限率）才有东西可标定。
@@ -130,13 +136,22 @@ def attribute(r: dict) -> str:
 
 
 def main() -> None:
-    which = [a for a in sys.argv[1:] if a.startswith("g")]
-    reps = int(sys.argv[-1]) if sys.argv[-1].isdigit() else 3
-    ids = which or BIG
+    args = [a for a in sys.argv[1:] if a.startswith("g")]
+    default_reps = int(sys.argv[-1]) if sys.argv[-1].isdigit() else 3
+    # 支持 id:reps；没写冒号的用 default_reps
+    plan: list[tuple[str, int]] = []
+    for a in args:
+        if ":" in a:
+            cid, r = a.split(":", 1)
+            plan.append((cid, int(r)))
+        else:
+            plan.append((a, default_reps))
+    if not plan:
+        plan = [(c, default_reps) for c in BIG]
 
     conn = store.connect(ROOT / "app.db")
     rows = []
-    for cid in ids:
+    for cid, reps in plan:
         f = next((CASES / f"{cid}.json" for _ in [0] if (CASES / f"{cid}.json").exists()), None)
         if not f:
             cand = list(CASES.glob(f"{cid}*.json"))
@@ -154,7 +169,7 @@ def main() -> None:
                   f"{r['wall_sec']:>5.0f}s  {r['cause']}", flush=True)
 
     print("\n── 汇总 ──")
-    for cid in ids:
+    for cid in [c for c, _ in plan]:
         sel = [r for r in rows if r["id"].startswith(cid.split("_")[0])]
         if not sel:
             continue
