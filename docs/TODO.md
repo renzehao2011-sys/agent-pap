@@ -118,7 +118,8 @@
 | **T17** | **每批收尾扫错误集**：`error-dataset` 的 Open 条目 → 能自动化的补门禁 | 流程，不是代码 | 不跑这个流程，T16 的覆盖率就停在 11/21 |
 | **D18** ✅ | ~~`c4_retention` 重跑~~ **参数不存在，已关闭**（2026-12-06） | 官方文档只列 `prompt_cache_hit_tokens` / `prompt_cache_miss_tokens`，无 retention 参数；且写明缓存「几个小时到几天」才清空。实测：带 `24h`、带瞎写值、带不存在字段**全部 HTTP 200**，未知字段被静默忽略 → verdict=`no_such_param`。加 `precheck()` 后不再白等 |
 | **D19** | 记账门禁：**记了账的 run 必须带 `tokens_out > 0`** | 无前置 | ERR-023 的补丁。现在没有任何检查断言这件事，下次谁再把 `call` 的返回值过滤成 `{"text": ...}` 又会静默归零 |
-| **D22** | **局部指标面板**：从 runs/tests 聚合 observe 效率 / mutate 精度 / 信封合规率 / 失败码分布 / token 效率 | 唯一能解决「评测信息量不足」的东西，D16/D17 都卡这 | 数据已在产生（`Result.turns/turn_tokens/fmt_errors/aborted/obs_rounds`），只差聚合。见 `docs/OPTIMIZATION_ROADMAP.md` |
+| **P0–P8** | **完整优化路线图**（无约束版）：评测基础设施 → 参数 BO → 真审查 → 工具 Pareto → Prompt → 长程 → 上下文 → 训练 → 元优化 | 用户要求：条件齐了就走这条 | 见 `docs/ROADMAP_FULL.md`。每阶段带解锁条件，未满足前置不进下一阶段。现实取舍见 `OPTIMIZATION_ROADMAP.md` |
+| **D22** ✅ | **局部指标面板**：从 runs/tests 聚合 observe 效率 / mutate 精度 / 信封合规率 / 失败码分布 / token 效率 | 唯一能解决「评测信息量不足」的东西，D16/D17 都卡这 | 数据已在产生（`Result.turns/turn_tokens/fmt_errors/aborted/obs_rounds`），只差聚合。见 `docs/OPTIMIZATION_ROADMAP.md` |
 | **D23** | **near-miss 金标**：照 g21 再造 3–5 条 | g21 是唯一有波动的金标，`informative` 全靠它；96% 通过率的集合没有标定价值 | 每条要写 base+test，成本中等。提案里的「边界回归采样 60/40 配比」可用 |
 | **D21** | 门禁副作用门禁：跑完 `run.sh` 后 `app.db` 的 `step` 不许回退 | ERR-024 的补丁 | 现在只能靠人记得对比。`run.sh` 里任何一条命令都可能顺手动了生产库 |
 | **D20** | `observe` 硬上限 2 轮对大文件够不够 | T12 已结论 | g21 失败轨迹是 `observe×3 → observe_refused → no_code×2`。179 行文件模型想多看一次就没了。要么提到 3，要么让一次 NEED 能要多个函数（`parse_need` 已返回 list，但没引导模型这么用） |

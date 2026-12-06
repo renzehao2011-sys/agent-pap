@@ -7,6 +7,20 @@
 
 ---
 
+## 完整优化路线图（无约束版）
+
+`docs/ROADMAP_FULL.md` 是一份「假设所有约束都能解除」的完整规划：
+把 MIPROv2 / OPRO / TextGrad / ProTeGi / Shapley / NSGA-II / GRPO /
+HSIC / ReSum / MUF / BOHB / 图结构 BO 等方法全部写进了 P0–P8 阶段，
+每阶段标了**解锁条件**（架构要改什么、数据要多少、算力要多少）。
+
+现实约束下的取舍见 `docs/OPTIMIZATION_ROADMAP.md`——那份说清哪些现在能做、
+哪些已证伪、哪些不适用及原因。
+
+两份的关系：ROADMAP_FULL 是「条件齐了怎么做」，OPTIMIZATION_ROADMAP 是「现在怎么做」。
+
+---
+
 ## 排序原则
 
 **先做「错了立刻能发现」的，后做「错了会静默扩散」的。**
