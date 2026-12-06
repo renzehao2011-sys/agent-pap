@@ -484,7 +484,7 @@ bash run.sh
 
 # 单独跑
 python3 -m pytest tests -q              # 218 条测试
-python3 golden/run.py                   # 21 条金标（确定性，无模型调用）
+python3 golden/run.py                   # 23 条金标（确定性，无模型调用）
 python3 tools/mutation_check.py --sample 3   # 变异测试
 
 # 接真模型
@@ -533,7 +533,7 @@ agent-pap/
 │   ├── store.py            L3  原子计数
 │   ├── claims.py           L3  证据账本（hash 变即 STALE）
 │   └── pipeline.py         L5  全链路编排
-├── golden/                 21 条金标 + 重复度量                  ← 六
+├── golden/                 23 条金标（3 条 ≥150 行）+ 重复度量                  ← 六
 ├── tools/                  门禁脚本（lint / 变异 / 依赖图）      ← 六
 ├── tests/                  218 条测试
 ├── docs/                   架构、待办、参数敏感性、检查清单

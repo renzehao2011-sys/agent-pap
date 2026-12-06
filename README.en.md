@@ -290,7 +290,7 @@ bash run.sh
 
 # Individually
 python3 -m pytest tests -q                    # 191 tests
-python3 golden/run.py                         # 20 golden cases (deterministic, no model calls)
+python3 golden/run.py                         # 23 golden cases (deterministic, no model calls)
 python3 tools/mutation_check.py --sample 3    # mutation testing
 
 # Against a real model
@@ -332,7 +332,7 @@ agent-pap/
 ├── store.py              L3  atomic counters
 ├── claims.py             L3  evidence ledger (hash change ⇒ STALE)
 ├── pipeline.py           L5  full-chain orchestration
-├── golden/               20 golden cases + repeat measurement     ← 6
+├── golden/               23 golden cases (3 are ≥150 lines) + repeat measurement     ← 6
 ├── tools/                gate scripts (lint / mutation / deps)    ← 6
 ├── tests/                191 tests
 ├── docs/                 architecture, recording spec, roadmap
