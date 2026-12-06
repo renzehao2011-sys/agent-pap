@@ -33,8 +33,11 @@ RULES = [
         "id": "CHAIN-KEYS",
         "why": "list(dict) 只给键。赋值给下游槽位时，下游拿到的是路径名不是内容",
         "re": re.compile(r"\w+\[[\"'][^\"']+[\"']\]\s*=\s*list\(\s*[a-zA-Z_][\w\.]*\s*\)"),
+        # 豁免要能匹配带点的属性访问：list(res.turn_tokens)。
+        # 原来只写 \w+，导致 list(obj.attr) 这种最常见的形态**永远无法豁免**
+        # —— 要么改代码迎合正则，要么正则放宽。正则错了就改正则。
         "ok": re.compile(r"list\(\s*(range|zip|enumerate|str|map|filter)|"
-                         r"=\s*list\(\s*\w+\s*\)\s*#\s*ok"),
+                         r"=\s*list\(\s*[\w\.]+\s*\)\s*#\s*ok"),
         "note": "要传值写 [d[k] for k in d]；确要传键，行尾加 # ok 说明理由",
     },
     {

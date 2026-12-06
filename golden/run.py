@@ -72,7 +72,8 @@ def run_case(case: dict, idx: int, total: int) -> dict:
         rec["execute"] = (f"turns={len(res.turns)} [{','.join(t.kind for t in res.turns)}] "
                           f"fmt={res.fmt_errors} abort={res.aborted or '-'}")
         # 单轮 token：D15 要标定 BUDGET，口径必须按轮（不是整任务累加）
-        rec["turn_tokens"] = list(res.turn_tokens)
+        # turn_tokens 是 list[int] 不是 dict，list() 是浅拷贝不是「只取键」
+        rec["turn_tokens"] = list(res.turn_tokens)  # ok
 
         # 5 record
         rec["record"] = f"verify={res.verify}"

@@ -1,6 +1,10 @@
 #!/bin/sh
 # 11 项：自检 → 全链路 → 裁判体检 → 金标体检 → 数字口径 → 档位自检 → 链路审计 → 变异测试 → 全量测试
 set -e
+# demo 走独立库：原来直接跑 pipeline --demo，而 run_once 启动即 unlink(app.db)，
+# 导致**每跑一次门禁就清空生产库**（实测把 42 次金标攒的 step=42 清成 step=6，见 ERR-024）。
+# 用 export 而不是前缀，否则 lint_numbers 的 check_gate_count 认不出这是一条门禁命令。
+export PAP_DB=demo.db
 python3 tests/snapshot_tool.py --check
 python3 -m pap.pipeline --demo
 python3 -m pap.gate_selfcheck

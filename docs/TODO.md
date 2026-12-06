@@ -118,6 +118,7 @@
 | **T17** | **每批收尾扫错误集**：`error-dataset` 的 Open 条目 → 能自动化的补门禁 | 流程，不是代码 | 不跑这个流程，T16 的覆盖率就停在 11/21 |
 | **D18** ✅ | ~~`c4_retention` 重跑~~ **参数不存在，已关闭**（2026-12-06） | 官方文档只列 `prompt_cache_hit_tokens` / `prompt_cache_miss_tokens`，无 retention 参数；且写明缓存「几个小时到几天」才清空。实测：带 `24h`、带瞎写值、带不存在字段**全部 HTTP 200**，未知字段被静默忽略 → verdict=`no_such_param`。加 `precheck()` 后不再白等 |
 | **D19** | 记账门禁：**记了账的 run 必须带 `tokens_out > 0`** | 无前置 | ERR-023 的补丁。现在没有任何检查断言这件事，下次谁再把 `call` 的返回值过滤成 `{"text": ...}` 又会静默归零 |
+| **D21** | 门禁副作用门禁：跑完 `run.sh` 后 `app.db` 的 `step` 不许回退 | ERR-024 的补丁 | 现在只能靠人记得对比。`run.sh` 里任何一条命令都可能顺手动了生产库 |
 | **D20** | `observe` 硬上限 2 轮对大文件够不够 | T12 已结论 | g21 失败轨迹是 `observe×3 → observe_refused → no_code×2`。179 行文件模型想多看一次就没了。要么提到 3，要么让一次 NEED 能要多个函数（`parse_need` 已返回 list，但没引导模型这么用） |
 | **D17** | **T8b 重测**：`MAX_BAD_RETRY` / `guard_budget` 用 ≥5 条金标 × n≥6 重做 | **等 D5 + T12** | T8b 只用了 **2 条**金标（g11/g21）× n=2。21 条里 19 条没参与过 |
 

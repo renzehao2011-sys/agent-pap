@@ -100,7 +100,11 @@ def _compile_and_record(conn, task: str, **kw) -> dict:
 def run_once(quiet: bool = False, model: str | None = None) -> int:
     log = (lambda s: None) if quiet else (lambda s: print(s))
     bootstrap()
-    db = ROOT / "app.db"
+    # ⚠ 库路径必须可分离。原来硬编码 ROOT/"app.db" 且启动即 unlink()，
+    # 而 run.sh 每道门禁都跑 `pipeline --demo` —— **每跑一次门禁就把生产库清空**。
+    # 实测：42 次金标攒出的 step=42/tests=44，跑两次 run.sh 后变成 step=6/tests=8。
+    # 用 PAP_DB 指定库文件；run.sh 的 demo 走 demo.db，不碰 app.db。
+    db = ROOT / os.environ.get("PAP_DB", "app.db")
     # demo 每次干净起跑；真实运行要累积历史（claims 的年龄分布、test_roi 的窗口
     # 标定都依赖跨多次运行的数据）。原注释写着「真实运行不删库」但没有任何路径
     # 做到这一点 —— 所有入口都走 run_once，都删库。用 PAP_KEEP_DB=1 保留。
