@@ -68,13 +68,34 @@ def test_unknown_key_warns_not_silent(tmp_path):
 
 
 def test_meta_keys_skipped(tmp_path):
-    """_meta 之类的溯源字段不该被当成参数。"""
+    """_meta 不该被当成参数；但缺 light_version 时要告警。"""
+    from pap import __version__
+    p = tmp_path / "params.json"
+    p.write_text(json.dumps({"_meta": {"generated_by": "x", "light_version": __version__},
+                             "BIG_FILE_LINES": 200}), encoding="utf-8")
+    vals, notes = config.load(p)
+    assert vals == {"BIG_FILE_LINES": 200}
+    assert not notes, f"版本匹配时不该告警，实际：{notes}"
+
+
+def test_meta_without_version_warns(tmp_path):
+    """_meta 缺 light_version 必须告警 —— 否则「参数为什么不如预期」查不出来。"""
     p = tmp_path / "params.json"
     p.write_text(json.dumps({"_meta": {"generated_by": "x"}, "BIG_FILE_LINES": 200}),
                  encoding="utf-8")
     vals, notes = config.load(p)
     assert vals == {"BIG_FILE_LINES": 200}
-    assert not notes
+    assert any("light_version" in n for n in notes), f"必须告警，实际：{notes}"
+
+
+def test_meta_version_mismatch_warns(tmp_path):
+    """版本不匹配要告警，但仍然加载（用户可能就想试）。"""
+    p = tmp_path / "params.json"
+    p.write_text(json.dumps({"_meta": {"light_version": "0.1.0"}, "BIG_FILE_LINES": 200}),
+                 encoding="utf-8")
+    vals, notes = config.load(p)
+    assert vals == {"BIG_FILE_LINES": 200}, "不匹配也要加载，只是告警"
+    assert any("0.1.0" in n for n in notes)
 
 
 def test_broken_config_falls_back(tmp_path):

@@ -51,6 +51,32 @@ OVERRIDABLE: dict[str, str] = {
 _warned: set[str] = set()
 
 
+def check_compat(meta: dict, current: str | None = None) -> list[str]:
+    """检查 Heavy 产物声明的 light_version 与当前版本是否匹配。
+
+    为什么需要：Heavy 线搜出的参数是**针对某个 Light 版本**的组合。
+    v1.6 搜出来的 `ANCHOR_MIN_LINES=48` 拿到 v1.9 上可能反而变差——
+    因为中间的机制变了（比如锚点格式改了）。
+
+    不匹配只告警，不拒绝加载：用户可能就想试。但**必须说出来**，
+    否则「参数为什么不如预期」会变成一个查不出来的谜。
+    """
+    from pap import __version__ as cur
+    current = current or cur
+    declared = (meta or {}).get("light_version")
+    if not declared:
+        return ["params.json 未声明 light_version，无法判断是否适配当前版本"]
+    # 只比主次版本：补丁号不影响参数语义
+    def mm(v: str) -> tuple[int, ...]:
+        parts = str(v).lstrip("v").split(".")
+        return tuple(int(x) for x in parts[:2] if x.isdigit())
+    d, c = mm(declared), mm(current)
+    if d != c:
+        return [f"params.json 是为 light {declared} 搜的，当前是 {current}；"
+                f"参数可能不适配，建议重搜或核对变更"]
+    return []
+
+
 def load(path: str | pathlib.Path | None = None) -> tuple[dict, list[str]]:
     """读覆盖值。返回 (有效覆盖, 告警列表)。
 
@@ -71,7 +97,10 @@ def load(path: str | pathlib.Path | None = None) -> tuple[dict, list[str]]:
 
     out: dict = {}
     for k, v in raw.items():
-        if k.startswith("_"):          # _meta 之类，跳过
+        if k == "_meta":
+            notes.extend(check_compat(v if isinstance(v, dict) else {}))
+            continue
+        if k.startswith("_"):
             continue
         if k not in OVERRIDABLE:
             notes.append(f"{p.name} 里的未知键 {k!r} 已忽略（不在 OVERRIDABLE 表里）")
