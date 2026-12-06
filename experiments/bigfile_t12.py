@@ -77,8 +77,14 @@ def run_one(case: dict, conn=None) -> dict:
                               tokens_out=tok, hit_rate=hit, verify=res.verify,
                               note=case["id"][:60], slot="v_project", model=MODEL,
                               kind="golden")
-            ledger.record_test(conn, f"tests/test_{case['id']}",
-                               res.verify, informative=res.verify.startswith("PASS"))
+            # informative 的语义是「这次测试有没有给出新信息」= 结果与上次是否不同。
+            # 原先写 startswith("PASS")，那测的是「修好了没」，会让 ROI 恒等于通过率，
+            # D16 的窗口标定全部失真。pipeline.py:178 用的就是 first != verdict。
+            node = f"tests/test_{case['id']}"
+            prev = conn.execute("SELECT verdict FROM tests WHERE node=? ORDER BY id DESC LIMIT 1",
+                                (node,)).fetchone()
+            informative = prev is None or prev["verdict"] != res.verify
+            ledger.record_test(conn, node, res.verify, informative=informative)
             # 必须推进 step，否则所有记录都堆在 step=0，
             # 「最近 window 步」的 ROI 永远只有一个窗口，D16 无从标定。
             store.bump(conn)

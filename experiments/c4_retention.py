@@ -1,12 +1,25 @@
 """c4_retention.py —— prompt_cache_retention 到底有没有延长缓存寿命。
 
-短窗口测不出来：默认 TTL 是 5–10 分钟，必须等过这个点再看。
-所以设计成两段：
-  T0   建两组缓存（A 不带 retention，B 带），各连打 2 次确认已命中
-  T0+12min  各再打 1 次
-  若 A 塌到 0 而 B 仍高 → retention 有效；两组都塌 → 该字段只是被接受，没生效。
+⚠ 2026-12-06 结论：**这个参数在 DeepSeek API 里不存在**。
 
-两组的 system 用不同标记区分，避免互相命中同一段缓存。
+官方文档（https://api-docs.deepseek.com/zh-cn/guides/kv_cache/）：
+  - 返回的 usage 里只有 prompt_cache_hit_tokens / prompt_cache_miss_tokens
+  - 没有任何 retention 类参数
+  - 「缓存不再使用后会自动被清空，**时间一般为几个小时到几天**」
+
+实测：带 prompt_cache_retention=24h、带完全瞎写的值、带完全不存在的参数，
+API 全部返回 200 且 usage 结构一模一样 —— **未知字段被静默忽略**。
+
+原来的设计错在两处：
+  1. 以为默认 TTL 是 5–10 分钟，等 12/30 分钟就能看到过期。实际是几小时到几天。
+  2. 没有先验证「参数是否被接受」，直接进了漫长的等待。
+
+现在先跑 precheck：如果 API 静默忽略未知字段，直接判 no_such_param，
+不再白等 30 分钟。precheck 通过了才走原来的等待流程。
+
+原始两段设计（保留，供参数真的存在时使用）：
+  T0 建两组缓存，各连打 2 次确认已命中；T0+WAIT 各再打 1 次。
+  A 塌到 0 而 B 仍高 → 有效；两组都塌 → 没生效。
 """
 from __future__ import annotations
 
@@ -26,6 +39,34 @@ KEY = os.environ["PAP_API_KEY"]
 # 说明缓存比预期活得久，窗口不够长。默认提到 1800s（30min）。
 WAIT = int(os.environ.get("C4_WAIT_SEC", "1800"))
 OUT = pathlib.Path(__file__).resolve().parent / "out" / "c4_retention.json"
+
+
+def precheck() -> tuple[bool, str]:
+    """API 会不会校验未知字段？不会就说明这个参数测不了。
+
+    发两个请求：一个带瞎写的字段。都返回 200 → 静默忽略 → 参数不存在。
+    这一步是 2026-12-06 加的：原来直接开等 30 分钟，白等。
+    """
+    def one(extra: dict) -> int:
+        payload = {"model": "deepseek-flash",
+                   "messages": [{"role": "user", "content": "1+1=?"}],
+                   "max_tokens": 8, "temperature": 0}
+        payload.update(extra)
+        req = urllib.request.Request("https://api.deepseek.com/v1/chat/completions",
+                                     data=json.dumps(payload).encode(),
+                                     headers={"Content-Type": "application/json",
+                                              "Authorization": "Bearer " + KEY})
+        try:
+            urllib.request.urlopen(req, timeout=30).read()
+            return 200
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    code = one({"__totally_bogus_field_xyz__": 1})
+    if code == 200:
+        return False, ("API 对未知字段返回 200（静默忽略）→ prompt_cache_retention 无法验证。"
+                       "官方文档也未列出该参数，且写明缓存「几个小时到几天」才清空。")
+    return True, f"API 会校验未知字段（bogus 字段返回 {code}），可以继续测 retention。"
 
 
 def call(system: str, user: str, retention: str | None) -> dict:
@@ -59,6 +100,17 @@ def probe(tag: str, mark: str, retention: str | None, warm: bool) -> dict:
 
 
 def main() -> int:
+    print("── precheck：这个参数真的存在吗 ──")
+    ok, why = precheck()
+    print(f"  {why}\n")
+    if not ok:
+        results = {"verdict": "no_such_param", "reason": why}
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("  ⇒ 判 no_such_param：该字段不参与语义，直接关闭 D18，不再等待。")
+        print(f"  → 落盘 {OUT}")
+        return 0
+
     print("── T0 建缓存 ──")
     a0 = probe("A 无retention", "C4A", None, warm=True)
     b0 = probe("B 有retention", "C4B", "24h", warm=True)

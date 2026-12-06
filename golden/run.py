@@ -68,9 +68,11 @@ def run_case(case: dict, idx: int, total: int) -> dict:
         # 4 execute（单条抛异常也要留记录：网络抖动不该让整批 20 条白跑）
         res = runner.drive(root=d, task=case["task"], ir=ir, mandate=mandate, slot="v_project",
                            call=lambda s, u, m: llm.call(MODEL, s.encode(), u + HINT, m),
-                           test_path="tests/test_case.py", model=MODEL, max_turns=runner.guard_budget(task), dry_run=False)
+                           test_path="tests/test_case.py", model=MODEL, max_turns=runner.guard_budget(case["task"]), dry_run=False)
         rec["execute"] = (f"turns={len(res.turns)} [{','.join(t.kind for t in res.turns)}] "
                           f"fmt={res.fmt_errors} abort={res.aborted or '-'}")
+        # 单轮 token：D15 要标定 BUDGET，口径必须按轮（不是整任务累加）
+        rec["turn_tokens"] = list(res.turn_tokens)
 
         # 5 record
         rec["record"] = f"verify={res.verify}"
@@ -83,8 +85,11 @@ def run_case(case: dict, idx: int, total: int) -> dict:
                               hit_rate=getattr(res, "hit_rate", 0.0) or 0.0,
                               verify=res.verify, note=case["id"][:60],
                               slot="v_project", model=MODEL, kind="golden")
-            ledger.record_test(CONN, f"tests/test_{case['id']}",
-                               res.verify, informative=res.verify.startswith("PASS"))
+            node = f"tests/test_{case['id']}"
+            prev = CONN.execute("SELECT verdict FROM tests WHERE node=? ORDER BY id DESC LIMIT 1",
+                                (node,)).fetchone()
+            ledger.record_test(CONN, node, res.verify,
+                               informative=prev is None or prev["verdict"] != res.verify)
             store.bump(CONN)   # 推进 step，否则 tests 全堆在 step=0，窗口参数无从标定
         rec["pass"] = res.verify.startswith("PASS")
         print(f"[{idx}/{total}] {case['id']:18s} {case['level']} {res.verify:14s} "
