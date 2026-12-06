@@ -1359,6 +1359,75 @@ n=6/配置，-3pp（1 次差异）在噪声范围内。
 
 **只有 g21 有波动。** 这和 D23 的发现一致：26 条金标里真正的波动源只有 3 条。
 
+
+---
+
+## D24：g21 的双峰来自「改动范围」，不是难度（2026-12-07）
+
+### 现象
+
+其它 4 条金标每次 6/6，g21 却 3/6 和 2/6。33% 对 100% 的差距太大，不像「难一点」。
+
+看轮次分布：**PASS 全是 3 轮，FAIL 全是 8–16 轮**。
+对比 g23：13 轮也能 PASS（guard 数的是坏轮次），所以「轮次多」本身不等于失败。
+
+### 根因：模型会重写整个函数
+
+截获 `replace_function` 的实际入参，统计首次 mut 相对原函数的改动行数：
+
+| 结果 | 首次 mut 改动行数 |
+|---|---|
+| PASS × 4 | **3 行** |
+| PASS × 1 | 28 行（9 轮里救回来了） |
+| FAIL × 1 | **33 行** |
+
+失败那次模型提交的 `settle()`：
+
+```python
+def settle(items, coupons, level="normal"):
+    subtotal = sum(it.get("price", 0) * it.get("qty", 1) for it in items)  # 改了写法
+    # docstring 被删
+    member = member_discount(subtotal, level)       # 语义假设被改
+    after_member = subtotal - member                # 原函数直接返回折后价
+    after_coupon = apply_coupons(after_member, coupons)
+    shipping = shipping_fee(after_member, coupons)  # 入参从 after_coupon 改成 after_member
+    t = tax(after_coupon + shipping)                # 目标行是对的
+```
+
+**目标行改对了，但夹带的改动把 `shipping_fee` 的入参搞坏了。**
+
+### 结构上就注定双峰
+
+`mut` 语法要求「给这一个函数的**完整源码**」，而任务要求「只改一行」。
+模型既要交完整函数，又有重构本能 —— 于是有夹带改动的空间：
+
+- 老实只改 `tax()` 那一行 → 3 轮必过
+- 顺手重写整个 `settle()` → 改坏别处，8 轮也回不来
+
+**这是 scope loss，不是能力不足。**
+
+### 修复：把改动行数记下来（不改判定）
+
+`Result.scope_warns`：单次改动超过 `scope_warn_lines`（默认 10 行）就记一条
+`{"func": ..., "lines": ...}`。
+
+**只归因，不改判定** —— 改判定会让 g21 从「能力问题」变成「机制问题」，那是另一回事。
+
+反向验证（`tests/test_scope_warn.py`，6 条）：
+- `_diff_lines` 数得对，且不把 `---` / `+++` / `@@` 算进去
+- 只改 1 行不触发
+- 重写整个函数一定超阈值
+- `scope_warn_lines` 在 `OVERRIDABLE` 里可调
+
+### 这个发现改变了 g21 的定位
+
+它不是「难一点的金标」，是**一个会诱导模型重构的样本**。
+
+D23 造 g24/g26 时踩到同一件事的另一面：任务描述太明确（说出病因）→ 模型照着改 → 100%；
+只说症状 → 模型自己诊断 → 67%。
+
+**同一个道理：给模型的自由越多，它越可能做多余的事。**
+
 ## 待测参数
 
 | 模块 | 参数 | 默认 | 影响面 | 状态 |

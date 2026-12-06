@@ -47,6 +47,7 @@ class Turn:
 @dataclass
 class Result:
     turns: list[Turn] = field(default_factory=list)
+    scope_warns: list[dict] = field(default_factory=list)   # 单次改动超过 scope_warn_lines 的函数
     verify: str = "FAIL(E_NO_RUN)"
     obs_rounds: int = 0
     fmt_errors: int = 0
@@ -423,6 +424,12 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 act = worker.replace_function(path, _clean_func(fname), src, dry_run=dry_run,
                                               allow_signature_change=_allow_sig)
                 applied_any = applied_any or bool(act.get("applied"))
+                # D24：记录「这一次改了多少行」。任务说「只改一行」而模型重写整个函数时，
+                # 这正是失败的分水岭 —— 实测 g21 首次 mut 只改 3 行必过，
+                # 改 28-33 行则烧到 8-9 轮或直接挂。此前这个信号完全不可见。
+                _chg = _diff_lines(act.get("diff") or "")
+                if _chg > _c("scope_warn_lines", 10):
+                    res.scope_warns.append({"func": _clean_func(fname), "lines": _chg})
             except PermissionError:
                 res.turns.append(Turn(n, "denied", detail=f"{path} 不在 allowlist"))
                 res.aborted = "E_NOT_ALLOWED"
@@ -489,6 +496,17 @@ def max_bad_retry() -> int:
     return int(_c("MAX_BAD_RETRY", MAX_BAD_RETRY))
 
 
+def _diff_lines(diff: str) -> int:
+    """unified diff 里实际改动的行数（不含 ---/+++ 头）。"""
+    n = 0
+    for line in diff.splitlines():
+        if line.startswith(("+++", "---", "@@")):
+            continue
+        if line.startswith(("+", "-")):
+            n += 1
+    return n
+
+
 def guard_budget(task: str, base: int | None = None) -> int:
     """带改动范围检查的任务多给 2 轮。
 
@@ -499,9 +517,13 @@ def guard_budget(task: str, base: int | None = None) -> int:
     任务本身要求改签名（含「参数」「签名」）时不加——那时检查根本不触发。
     """
     if base is None:
-        # D17 要标定这个数：环境变量便于不改代码做对照实验。
-        # 从 42 次金标实测看，g21 失败 6 次里 5 次是 E_MAX_TURNS，
-        # 而它只拿到 8 轮、实际用到 8–17 轮 —— 轮次很可能是瓶颈。
+        # D17 已标定（2026-12-07，5 条金标 × 2 配置 × 6 次 = 60 次）：
+        #   base=6（实际 8 轮）  27/30 = 90%，E_MAX_TURNS=3，E_UNPARSABLE=0
+        #   base=10（实际 12 轮）26/30 = 87%，E_MAX_TURNS=2，E_UNPARSABLE=2
+        # 多给 4 轮救回 1 次撞限，但格式错乱多了 2 次，且失败更慢
+        # （12 轮下 g21 失败烧 96–123 秒，8 轮下 54–82 秒）。取 6。
+        # 注意 n=6/配置，-3pp 在噪声内：只能说明「多给轮次没有明显改善」。
+        # 环境变量仍然保留，便于将来重做对照实验。
         base = int(os.environ.get("PAP_GUARD_BASE") or _c("guard_budget_base", 6))
     needs_guard = not (("参数" in task) or ("签名" in task))
     return base + 2 if needs_guard else base        # 同一轮内最多容忍 3 次越界改动，第 4 次中止防死循环   # 过了这个行数，整份重写在输出预算里写不完

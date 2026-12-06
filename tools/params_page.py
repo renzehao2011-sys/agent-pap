@@ -56,6 +56,8 @@ SPEC: dict[str, tuple[object, str, str]] = {
                         "单轮最大输出 token（D15 实测 8000 更合适）", "3000 – 12000"),
     "observe_repeat": (2,
                         "同一目标最多观察几次（超过则拒绝，要求动手）", "2 – 6"),
+    "scope_warn_lines": (10,
+                          "单次改动超过几行就记 scope_warns（不改判定，只归因）", "5 – 50"),
     "reasoning_watch": (reasoning_growth.WATCH,
                         "思考量增长比 ≥ 此值告警", "1.2 – 3.0"),
     "reasoning_inflate": (reasoning_growth.INFLATE,

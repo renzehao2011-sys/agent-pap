@@ -57,6 +57,7 @@ OVERRIDABLE: dict[str, str] = {
     "test_roi_window": "ledger.test_roi(window)",
     "step_run_budget": "step_run.BUDGET",
     "observe_repeat": "runner 的 observe 同一目标上限",
+    "scope_warn_lines": "runner 单次改动超过几行记 scope_warns",
     "reasoning_watch": "reasoning_growth.WATCH",
     "reasoning_inflate": "reasoning_growth.INFLATE",
 }
