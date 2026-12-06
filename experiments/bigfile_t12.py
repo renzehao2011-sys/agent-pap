@@ -11,6 +11,12 @@
     python3 experiments/bigfile_t12.py                # 全部 3 条 × 3 次
     python3 experiments/bigfile_t12.py g22 2          # 指定条数与轮次
     python3 experiments/bigfile_t12.py g21:12 g05:10  # 每条单独指定次数（D16 用）
+    python3 experiments/bigfile_t12.py --interleave g21:12 g01:6 --interleave  # 交织执行
+
+**D16 必须交织执行**：按类型分段跑（先全稳定、后全波动）会让波动集中在
+序列两端、中间一大段 informative=0。这时窗口大小只是在改变「窗口里包含
+多少波动段」，结论随分段位置漂移，与 window 参数本身无关。
+实测：同样的金标，分段跑两次得到 w40=19% 和 w40=6%。
 
 **D16 为什么要按条指定次数**：`test_roi` 的 informative 是「与上次结果不同」。
 金标只跑一次时首跑必记 True，ROI 恒高，窗口切在哪都一样。
@@ -148,6 +154,20 @@ def main() -> None:
             plan.append((a, default_reps))
     if not plan:
         plan = [(c, default_reps) for c in BIG]
+
+    # --interleave：把各金标的轮次打散交替，避免波动集中在序列某一端。
+    # 这是 D16 能否标定的关键：ROI 的窗口敏感性只该反映数据本身的波动率，
+    # 不该反映「我先跑了哪条」。
+    if "--interleave" in sys.argv:
+        buckets = [(cid, reps, [cid] * reps) for cid, reps in plan]
+        merged: list[str] = []
+        idx = 0
+        while any(b[2][idx:] for b in buckets):
+            for cid, reps, seq in buckets:
+                if idx < len(seq):
+                    merged.append(cid)
+            idx += 1
+        plan = [(cid, 1) for cid in merged]
 
     conn = store.connect(ROOT / "app.db")
     rows = []
