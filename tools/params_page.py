@@ -54,6 +54,8 @@ SPEC: dict[str, tuple[object, str, str]] = {
                         "test_roi 看最近几步", "5 – 40"),
     "step_run_budget": (step_run.BUDGET,
                         "单轮最大输出 token（D15 实测 8000 更合适）", "3000 – 12000"),
+    "observe_repeat": (2,
+                        "同一目标最多观察几次（超过则拒绝，要求动手）", "2 – 6"),
     "reasoning_watch": (reasoning_growth.WATCH,
                         "思考量增长比 ≥ 此值告警", "1.2 – 3.0"),
     "reasoning_inflate": (reasoning_growth.INFLATE,

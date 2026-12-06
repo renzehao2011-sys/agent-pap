@@ -266,7 +266,10 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
         if needs and not extract_code(text):
             same = obs_ctx.get("__same__", {}).get(needs[0], 0) + 1
             obs_ctx.setdefault("__same__", {})[needs[0]] = same
-            if same > int(quirk.get("observe_repeat", 2)):
+            # observe 上限。D20 要标定它：D22 面板实测「实际想要 2.3 次」，
+            # 说明 2 次可能不够（撞上限的部分被记成 observe_refused）。
+            _obs_cap = int(_c("observe_repeat", quirk.get("observe_repeat", 2)))
+            if same > _obs_cap:
                 # 硬上限：同一目标观察满 2 次后**不再执行 observe**。
                 # 原实现拦完还是执行了（"观察循环"只是换个名字），实测 g16 连观察 5 轮，
                 # 预算全烧在观察上，动手时只剩 2 轮。
@@ -275,7 +278,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 res.turns.append(Turn(n, "observe_refused",
                                       detail=f"{refuse_target} 已观察 {same - 1} 次，本轮不再观察；"
                                              f"必须给出 mut 或说明做不了"))
-                if same > 2 * int(quirk.get("observe_repeat", 2)):
+                if same > 2 * _obs_cap:
                     res.aborted = "E_OBSERVE_LOOP"
                     res.verify = "FAIL(E_OBSERVE_LOOP)"
                     return res

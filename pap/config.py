@@ -56,6 +56,7 @@ OVERRIDABLE: dict[str, str] = {
     "claims_ttl_steps": "claims.append(ttl_steps)",
     "test_roi_window": "ledger.test_roi(window)",
     "step_run_budget": "step_run.BUDGET",
+    "observe_repeat": "runner 的 observe 同一目标上限",
     "reasoning_watch": "reasoning_growth.WATCH",
     "reasoning_inflate": "reasoning_growth.INFLATE",
 }
