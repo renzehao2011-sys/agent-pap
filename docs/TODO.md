@@ -110,7 +110,7 @@
 这几个参数**从来没进过任何表**——`PARAM_SENSITIVITY.md` 只收了「文档里提过的」，
 没被提过的就永远进不来。扫 `pap/` 全部模块常量与函数默认值才翻出来。
 
-| **D13** | `claims.ttl_steps` 标定（现值 8，估的）<br>**阻塞 T9**：`answer` 证据链路完全卡在这条上 | 无前置。判官 C4 直接吃它 | **该测**：UNBACKED 活 8 步→STALE→C4 FAIL→NARROW。8 没有任何依据 |
+| **D13** ◐ | `claims.ttl_steps` 标定（现值 8，估的）<br>**阻塞 T9**：`answer` 证据链路完全卡在这条上 | 机制已验证（2026-12-06），**值待数据** | ✓ 机制：ttl=4/8/16 时 UNBACKED 恰好第 4/8/16 步被抓，不早不晚（`experiments/ttl_steps_probe.py`）。✗ 值：claims 表仅 1 条，<20 不出结论 |
 | **D14** | `reasoning_growth.WATCH=1.8 / INFLATE=2.5` 标定 | 需要真模型的 thinking 样本 | 该测：推理膨胀的两道线，从没标定 |
 | **D15** ✅ | ~~`step_run.BUDGET=5000` 撞限率~~ **实测 14.6% → 改 8000**（2026-12-06） | 48 轮金标实测：p50 717–828，p95 和 max 顶到 5000。**撞限的 3 个任务全 FAIL，全是 `E_UNPARSABLE`（输出被截断）**。改 8000 后撞限 0/48、max 5694 | 已落地 |
 | **D16** ◐ | `ledger.test_roi(window=10)` 窗口标定 | 工具就绪（`experiments/roi_window_sweep.py`），**数据待攒** | 合成验证：w5 翻转 3–5%（不敏感），**w40 在密度穿越时翻转 25%**（决定性）。真实数据只有 10 个 step，w20/w40 都覆盖全量 → 翻转率恒 0，测不出来。需 40+ step |
