@@ -8,7 +8,7 @@
 
 **AI 规范性与可信性优化（已成立）· 长程自规划自执行自审查（三件里已完成两件）**
 
-[English](./README.en.md) · [变更记录](./CHANGELOG.md)
+[English](./README.en.md) · [变更记录](./CHANGELOG.md) · [规划总览](./docs/PLANNING.md) · [待办](./docs/TODO.md)
 
 ---
 
