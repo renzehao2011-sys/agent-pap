@@ -630,6 +630,7 @@ system 段还能按段拆开看——`build_system(sections=, overrides=)`，
 | v1.4 | 分档机制：保守档 / 标准档 + 三条红线 |
 | v1.5 | 参数敏感性扫描：4 个参数，2 个零敏感，2 个测不出来 |
 | v1.6 | 13 个参数全可覆盖 + 调参页；60 次标定 `guard_budget`/`observe_repeat`；三处静默失效变可见（记账数据 / 改动范围 / 实验形状）；金标 23→26，波动源 1→3 |
+| v1.6.1 | Heavy 包可独立安装：`contract`（产物契约）/ `eval`（批量评测）/ `search`（贪心消融）三块可用，`train` 留接口 |
 
 详见 [CHANGELOG.md](./CHANGELOG.md)。
 

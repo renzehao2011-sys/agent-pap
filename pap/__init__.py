@@ -16,4 +16,4 @@
 # 没有代码级版本号时，这个检查只能靠 CHANGELOG 猜——两处维护必然漂移。
 #
 # tests/test_version_sync.py 保证本常量与 CHANGELOG 最新版本一致。
-__version__ = "1.6.0"
+__version__ = "1.6.1"

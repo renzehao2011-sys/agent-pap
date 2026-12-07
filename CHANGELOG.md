@@ -4,6 +4,68 @@
 
 ---
 
+## [v1.6.1] - 2026-12-07
+
+主题：**Heavy 包从空骨架做成可独立安装的子包。**
+
+`docs/TWO_LINES.md §6` 早就定了「不是两个 repo，是同一个 repo 里两个目录」。
+之前四个子目录全空，只有 README 和 requirements。这次把它做实。
+
+### 三块可用
+
+| 子目录 | 内容 | 行数 |
+|---|---|---|
+| `contract/` | `params.json` 的 schema + 校验（含版本对齐） | ~180 |
+| `eval/` | 批量跑金标，算通过率 / 成本 / **区分度** | ~200 |
+| `search/` | 网格 / 随机 / **贪心消融** | ~230 |
+| `train/` | 接口与阻塞项说明（需要 GPU，未实现） | ~70 |
+
+### 三个设计决定
+
+1. **核心依赖为空**（`dependencies = []`）。`optuna`/`pymoo` 在 `[search]` extras，
+   `torch` 在 `[train]` extras。Heavy 的核心能力全是标准库能做的。
+
+2. **默认策略是贪心消融，不是贝叶斯。** TPE-BO 的前提是「评估便宜」，
+   而本项目的评估是调 API：几秒到几十秒、还要花钱。这个前提下前 20 次采样
+   和随机搜索没区别。ablation 是 `1 + m×(k-1)` 次，比全网格 `k^m` 省得多，
+   而且**每条参数的影响能单独看**。
+
+3. **参数必须标 `light_version`。** 同一组参数在 1.5.0 上最优，在 1.6.0 上可能有毒。
+   `contract.validate()` 不一致直接报错。
+
+### 契约一致性
+
+`heavy/contract.SPEC`（15 个参数）与 `pap/config.OVERRIDABLE` **键集合必须完全相同**，
+`tests/test_contract_sync.py` 强制。多一个：发布了但 Light 不认；少一个：Light 支持但 Heavy 不产出。
+
+### 踩到既有测试
+
+模块落地后 `tests/test_heavy_fallback.py` 立刻红了 —— 它本来就在，骨架阶段是绿的。
+§11 要求每个 Heavy 模块声明在 Light 下的降级实现：
+
+| 模块 | 降级到 | 语义 |
+|---|---|---|
+| `eval/batch.py` | `golden/run.py` | `equivalent` |
+| `search/grid.py` | `config/params.json` | `equivalent` |
+
+### 整理仓库
+
+- `demo.db` 被 track 了（`.gitignore` 只写了 `app.db`），已移除并加进忽略
+- `errors/`（v0.9 老档案）与 `error-dataset` 对应，但**新仓反而更小**
+  （6 条里 5 条字数更少）—— 是重写不是搬运，旧版有它没保留的细节。不删，加归档说明
+
+### 未验证的一条
+
+`pip install ./heavy` **没有在本机验证过** —— 本机没有 setuptools，离线装不上。
+`tests/test_heavy_package.py` 验的是结构、元数据、版本同步、依赖为空、可 import。
+真正构建 wheel 要在能联网的机器上跑一次。
+
+### 测试
+
+317 → 335。
+
+---
+
 ## [Unreleased] · 将发 v1.7.0
 
 > **待办不写在这里。** 执行清单见 [`docs/TODO.md`](./docs/TODO.md)，

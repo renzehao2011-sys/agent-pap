@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pap-heavy"
-version = "1.6.0"
+version = "1.6.1"
 description = "PAP Heavy 线：离线参数搜索、批量评测、训练接口（Light 线不需要它）"
 readme = "README.md"
 requires-python = ">=3.10"
