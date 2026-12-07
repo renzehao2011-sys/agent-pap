@@ -16,6 +16,7 @@ venv/
 # 要长期留档就显式 `git add -f reviews/R###.md`。
 reviews/
 app.db
+demo.db
 demo_ws/
 inbox.html
 .agent/

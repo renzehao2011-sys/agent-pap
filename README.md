@@ -28,6 +28,12 @@
 
 ## 两条线：轻需求 / 重需求
 
+> **Light 线**（`pap/` + `golden/` + `tools/`）：手机能跑，零 GPU，零第三方依赖。
+> **Heavy 线**（`heavy/`）：离线调参、批量评测、训练接口。**可选，删掉不影响 Light。**
+>
+> 可独立安装：`pip install ./heavy`（核心依赖为空）。
+> 实现说明见 [`docs/HEAVY.md`](./docs/HEAVY.md)。
+
 这个项目分两条线，**互不拖累**：
 
 | | **Light 线**（主线） | **Heavy 线**（可选） |

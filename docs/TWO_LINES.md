@@ -21,7 +21,7 @@
 | 干什么 | 跑任务：编译 → 路由 → 执行 → 验证 → 记账 | 离线产出：参数搜索、模型训练、大规模评测 |
 | 用户 | 绝大多数部署者 | 项目维护者 / 想自己调优的高级用户 |
 | 需要 GPU | **不需要** | 需要（3B QLoRA 单张 24G 起） |
-| 现在状态 | 已完整 | 只有边界与契约，代码待写 |
+| 现在状态 | 已完整（317 测试） | `contract`/`eval`/`search` 可用；`train` 只有接口 |
 
 **关键**：Light 线永远不 import Heavy 线。这条由测试强制（见 §5）。
 
@@ -104,11 +104,11 @@ Heavy 线搜出的参数以纯 JSON 交付，Light 线读取时**不依赖 Heavy
 |---|---|---|---|
 | **S1** | 定边界 + 加边界测试 + 建 `heavy/` 骨架 | 否 | **现在做** |
 | **S2** | `config/params.json` 加载机制 | 否 | 现在做 |
-| **S3** | `heavy/eval/` 批量评测（千条集） | 否（CPU 并发） | 需要先造千条金标 |
-| **S4** | `heavy/search/` TPE-BO | 否（CPU 就够，评估走 API） | 等 S3 |
+| **S3** | `heavy/eval/` 批量评测（千条集） | 否（CPU 并发） | **骨架已可用**（26 条），千条集待造 |
+| **S4** | `heavy/search/` 参数搜索 | 否（CPU 就够，评估走 API） | **ablation 已可用**；TPE-BO 待 S3 |
 | **S5** | `heavy/search/` NSGA-II / Shapley | 否（CPU） | 等 S3 |
 | **S6** | `heavy/train/` 3B QLoRA GRPO | **是**（单张 24G） | 等轨迹库 |
-| **S7** | 发布流程：模型 + 参数打包 | 否 | 等 S6 |
+| **S7** | 发布流程：模型 + 参数打包 | 否 | 参数打包已可用（`heavy/contract`）；模型待 S6 |
 
 **注意 S4/S5 不需要 GPU**：TPE-BO 和 NSGA-II 本身是 CPU 算法，
 昂贵的是「每次评估要调 API」。所以**参数搜索可以在 Light 机器上做**，
@@ -378,7 +378,9 @@ LIGHT_FALLBACK = {
 CI 检查（`tests/test_heavy_fallback.py`）：`heavy/` 下每个模块必须有
 `LIGHT_FALLBACK`，且 `semantics` 字段合法。
 
-**当前 `heavy/` 是空的，所以这条检查先建骨架，等有模块时自动生效。**
+**现状（v1.6.0）**：`eval/batch.py` 与 `search/grid.py` 都已声明，
+`semantics` 都是 `equivalent`。`train/` 的语义是 `none`（训练出的模型在 Light 下确实不存在），
+但它是包而非模块，不在这条检查的范围内 —— 它的降级写在 `train/STATUS` 里。
 
 ---
 

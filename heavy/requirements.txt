@@ -1,19 +1,24 @@
-# Heavy 线专用依赖。Light 线不需要这些。
-# 装了这些才需要 GPU 部分（train/）。
+# Heavy 线可选依赖。
+# 核心功能（contract / eval / search 的网格与消融）只用标准库 —— 这里全是可选的。
+#
+# 推荐：用 pyproject 的 extras 而不是本文件
+#   pip install "./heavy[search]"     参数搜索的贝叶斯优化加速
+#   pip install "./heavy[train]"      训练（需要 GPU）
+#
+# 本文件保留给不装包、直接跑脚本的人。
 
-# 参数搜索（CPU）
-optuna>=3.0            # TPE-BO、约束 BO
-pymoo>=0.6             # NSGA-II 多目标
-# shap>=0.44           # Shapley（若需）
+# ── 参数搜索的贝叶斯优化（可选；默认的 ablation 策略不需要）──
+optuna>=3.0
+pymoo>=0.6
 
-# 训练（需要 GPU）
+# ── 训练（需要 GPU，且 heavy/train 尚未实现）──
 # torch>=2.1
 # transformers>=4.40
-# trl>=0.9             # GRPO
-# peft>=0.7            # LoRA / QLoRA
-# vllm>=0.4            # 推理与 rollout 加速
+# trl>=0.9
+# peft>=0.7
+# vllm>=0.4
 # accelerate>=0.25
-# bitsandbytes>=0.42   # 4bit 量化
+# bitsandbytes>=0.42
 
-# 评测
-# 无需额外依赖，标准库 multiprocessing 足够
+# ── 评测 ──
+# 标准库 multiprocessing 足够，无额外依赖

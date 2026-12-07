@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pap-heavy"
+version = "1.6.0"
+description = "PAP Heavy 线：离线参数搜索、批量评测、训练接口（Light 线不需要它）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "renzehao2011-sys" }]
+keywords = ["agent", "protocol", "evaluation", "hyperparameter-search"]
+
+# 核心依赖为空：contract/eval/search 全部用标准库。
+# 这是故意的 —— 装上 Heavy 也不该拖进一堆东西。
+dependencies = []
+
+[project.optional-dependencies]
+# 参数搜索的可选加速（默认实现的网格/随机/消融不需要）
+search = ["optuna>=3.0", "pymoo>=0.6"]
+# 训练需要 GPU，且未实现（见 heavy/train/__init__.py）
+train = ["torch>=2.1", "transformers>=4.40", "trl>=0.9", "peft>=0.7"]
+
+[project.urls]
+Homepage = "https://github.com/renzehao2011-sys/agent-pap"
+Source = "https://github.com/renzehao2011-sys/agent-pap/tree/main/heavy"
+
+[tool.setuptools]
+packages = ["heavy", "heavy.contract", "heavy.eval", "heavy.search", "heavy.train"]
