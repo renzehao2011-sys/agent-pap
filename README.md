@@ -42,7 +42,7 @@
 | 依赖 | 标准库 + pytest | torch / transformers / optuna / vllm |
 | 干什么 | 跑任务：编译 → 路由 → 执行 → 验证 → 记账 | 离线产出：参数搜索、模型训练、大规模评测 |
 | 需要 GPU | **不需要** | 3B QLoRA 单张 24G 起 |
-| 现在状态 | 已完整（252 测试） | 只有边界与契约，代码待写 |
+| 现在状态 | 已完整（344 测试） | `contract`/`eval`/`search` 可用，`train` 只有接口 |
 
 **核心原则：算力可以集中，成果可以分发。**
 
@@ -510,12 +510,12 @@ v1.4 做的是**把它显式化**，让「我在哪一档」不再是隐含假�
 ## 快速开始
 
 ```bash
-# 15 道门禁（约 125 秒）
+# 16 道门禁（约 130 秒）
 bash run.sh
 
 # 单独跑
-python3 -m pytest tests -q              # 218 条测试
-python3 golden/run.py                   # 23 条金标（确定性，无模型调用）
+python3 -m pytest tests -q              # 344 条测试
+python3 golden/run.py                   # 26 条金标（确定性，无模型调用）
 python3 tools/mutation_check.py --sample 3   # 变异测试
 
 # 接真模型
@@ -527,7 +527,7 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 
 ---
 
-## 15 道门禁
+## 16 道门禁
 
 | 道 | 检查 | 防什么 |
 |---|---|---|
@@ -538,14 +538,15 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 | 5 | `tools/check_base_state.py` | 金标起始即通过 |
 | 6 | `tools/lint_numbers.py` | 结论不带口径 / 否定结论不说样本 |
 | 7 | `tools/lint_todo.py` | TODO 两种视图状态不一致（同一编号一处勾一处没勾） |
-| 8 | `tools/check_ledger_honesty.py` | 记账代码形状：token 只能来自 `Result` |
-| 9 | `tools/check_ledger_tokens.py` | 记账实际数据：调模型的 kind 不许 token 全 0 |
-| 10 | `tools/check_db_side_effect.py` | 跑门禁动了生产库（ERR-024） |
-| 11 | `tools/profile_check.py` | 越档或触红线 |
-| 12 | `tools/check_experiments.py` | 有判据的实验不落盘 |
-| 13 | `tools/chain_audit.py` | 值传丢了但过程正常 |
-| 14 | `tools/mutation_check.py` | 断言是摆设 |
-| 15 | `pytest tests -q` | 一切回归 |
+| 8 | `tools/lint_counts.py` | 文档里的测试数/金标数/门禁数与实际不符 |
+| 9 | `tools/check_ledger_honesty.py` | 记账代码形状：token 只能来自 `Result` |
+| 10 | `tools/check_ledger_tokens.py` | 记账实际数据：调模型的 kind 不许 token 全 0 |
+| 11 | `tools/check_db_side_effect.py` | 跑门禁动了生产库（ERR-024） |
+| 12 | `tools/profile_check.py` | 越档或触红线 |
+| 13 | `tools/check_experiments.py` | 有判据的实验不落盘 |
+| 14 | `tools/chain_audit.py` | 值传丢了但过程正常 |
+| 15 | `tools/mutation_check.py` | 断言是摆设 |
+| 16 | `pytest tests -q` | 一切回归 |
 
 > 这张表的道数与 `run.sh` 里的命令条数由 `tools/lint_numbers.py` 对账，
 > 不一致就红——防的是 ERR-019（写了「十一项」实际十道）。
@@ -568,9 +569,9 @@ agent-pap/
 │   ├── store.py            L3  原子计数
 │   ├── claims.py           L3  证据账本（hash 变即 STALE）
 │   └── pipeline.py         L5  全链路编排
-├── golden/                 23 条金标（3 条 ≥150 行）+ 重复度量                  ← 六
+├── golden/                 26 条金标（6 条 ≥150 行）+ 重复度量                  ← 六
 ├── tools/                  门禁脚本（lint / 变异 / 依赖图）      ← 六
-├── tests/                  218 条测试
+├── tests/                  344 条测试
 ├── docs/                   架构、待办、参数敏感性、检查清单
 │   └── archive/            历史计划（PLAN / STATE，已作废）
 ├── dsh/                    dsh-go 适配（v0.0.2 引入）
