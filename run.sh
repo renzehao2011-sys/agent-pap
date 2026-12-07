@@ -14,6 +14,7 @@ python3 experiments/audit_fp.py > /dev/null
 python3 tools/check_base_state.py
 # 数字口径：README 里的通过率/命中率必须带采样次数。防的是 e02/e03 那类错误第四次发生。
 python3 tools/lint_numbers.py
+python3 tools/lint_todo.py
 # 记账诚实性（D19 / ERR-023）：调模型的 run 必须记真 token，不能是字面量或模型自述
 python3 tools/check_ledger_honesty.py
 python3 tools/check_ledger_tokens.py
