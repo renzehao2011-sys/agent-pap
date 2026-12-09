@@ -20,7 +20,11 @@ CREATE TABLE IF NOT EXISTS runs(
 CREATE TABLE IF NOT EXISTS tests(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   ts INTEGER NOT NULL, node TEXT, verdict TEXT,
-  informative INTEGER DEFAULT 0, step INTEGER DEFAULT 0, run_id INTEGER
+  informative INTEGER DEFAULT 0, step INTEGER DEFAULT 0, run_id INTEGER,
+  -- T18：测试时目标文件的 hash。没有它，ROI 低分不清两种相反原因：
+  --   代码在改但测试没反应（测试无效，该报警）
+  --   代码没改，重复测同一个东西（正常，不该报警）
+  code_hash TEXT
 );
 
 CREATE TABLE IF NOT EXISTS ledger_moves(
@@ -60,7 +64,28 @@ def connect(path: str | pathlib.Path = "app.db") -> sqlite3.Connection:
     conn = sqlite3.connect(str(path))
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    _migrate(conn)
     return conn
+
+
+#: 老库缺的列 → 建表语句里已加，但已存在的库要靠 ALTER 补
+MIGRATIONS = (
+    ("tests", "code_hash", "TEXT"),
+)
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """给已存在的库补列。`CREATE TABLE IF NOT EXISTS` 不会改已有表。
+
+    SQLite 加列是 O(1) 的元数据操作，不需要重建表。
+    旧行的 code_hash 是 NULL —— 那正好表示「这行没有记录 hash」，
+    不能拿 NULL 当「hash 没变」（那是两回事，见 ledger.code_changing）。
+    """
+    for table, col, typ in MIGRATIONS:
+        cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+        if col not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+    conn.commit()
 
 
 def step(conn: sqlite3.Connection) -> int:

@@ -15,9 +15,17 @@ from pap import store
 PRICE = {"hit": 0.02, "miss": 0.2, "out": 2.0}  # 元 / 百万 token
 
 
-def record_test(conn, node: str, verdict: str, informative: bool, run_id: int = 0) -> None:
-    conn.execute("INSERT INTO tests(ts,node,verdict,informative,step,run_id) VALUES(?,?,?,?,?,?)",
-                 (int(time.time()), node, verdict, int(bool(informative)), store.step(conn), run_id))
+def record_test(conn, node: str, verdict: str, informative: bool, run_id: int = 0,
+                code_hash: str | None = None) -> None:
+    """记一次测试结果。
+
+    `code_hash` 是**测试时目标文件的 hash**（T18）。它让 ROI 低变得可分辨：
+    代码在变但测试没反应 → 测试无效；代码没变 → 重复测同一个东西，正常。
+    """
+    conn.execute("INSERT INTO tests(ts,node,verdict,informative,step,run_id,code_hash)"
+                 " VALUES(?,?,?,?,?,?,?)",
+                 (int(time.time()), node, verdict, int(bool(informative)),
+                  store.step(conn), run_id, code_hash))
     conn.commit()
 
 
@@ -50,6 +58,30 @@ def test_roi(conn, window: int | None = None) -> float | None:
     if not row["total"]:
         return None
     return row["inf"] / row["total"]
+
+
+def code_changing(conn, window: int | None = None) -> bool | None:
+    """最近 window 步内，被测代码是否真的变过（T18）。
+
+    返回 `None` 表示**没有足够证据**（最近的行都没有 code_hash，是老数据）。
+    这个区别很重要：`None` 不能当成 False 用，那会把「不知道」当成「没变」，
+    于是 ROI 低的真问题被静默放过 —— ERR-023 的形状。
+
+    判据：最近 window 步内出现过 **2 个以上不同的 code_hash**。
+    只有一个值 = 重复测同一份代码；全是 NULL = 老数据，判不了。
+    """
+    if window is None:
+        from pap import config as _cfg
+        window = int(_cfg.get("test_roi_window", 10))
+    st = store.step(conn)
+    rows = conn.execute(
+        "SELECT code_hash FROM tests WHERE step > ? AND code_hash IS NOT NULL",
+        (st - window,)).fetchall()
+    if len(rows) < 2:
+        # 少于两次测量就说不了「变没变」。一次测量返回 False 是过度推断 ——
+        # 那等于宣称「代码没变」，而我们只看过一眼。
+        return None
+    return len({r["code_hash"] for r in rows}) >= 2
 
 
 def freeze(conn) -> None:

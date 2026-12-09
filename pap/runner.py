@@ -63,6 +63,11 @@ class Result:
     # 而 tokens_out 是整任务累加（实测 559~18101）。拿累加值算「撞限率」
     # 会把 8 轮任务误判成严重超限 —— 口径错，结论就全错。
     turn_tokens: list[int] = field(default_factory=list)
+    # T18：本次运行**改过的文件**的内容 hash。让 ROI 低变得可分辨 ——
+    # 代码在变而测试没反应，才是「测试无效」；代码没变是重复验证，正常。
+    # 用被改文件的合并 hash 而不是「有没有 mutations」，因为同样的改动
+    # 跑两遍（同配置复现）应该是同一个 hash —— 那正是「重复验证」的定义。
+    code_hash: str = ""
 
     @property
     def ok(self) -> bool:
@@ -257,11 +262,11 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                     res.aborted = bad
                     res.verify = f"FAIL({bad})"
                     res.turns.append(Turn(n, "fmt_error", detail=f"重试仍违规 {bad}"))
-                    return res
+                    return _finish(root, res)
             else:
                 res.aborted = bad
                 res.verify = f"FAIL({bad})"
-                return res
+                return _finish(root, res)
 
         needs = parse_need(text)
         if needs and not extract_code(text):
@@ -282,7 +287,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 if same > 2 * _obs_cap:
                     res.aborted = "E_OBSERVE_LOOP"
                     res.verify = "FAIL(E_OBSERVE_LOOP)"
-                    return res
+                    return _finish(root, res)
                 empty_streak += 1
                 continue
             for target in needs:
@@ -310,7 +315,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             if empty_streak >= 3:
                 res.aborted = "E_EMPTY_DELTA"
                 res.verify = "FAIL(E_EMPTY_DELTA)"
-                return res
+                return _finish(root, res)
             continue
 
         cfg_muts = [(p_, ptr, v) for p_, ptr, v in muts
@@ -329,7 +334,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             if empty_streak >= 3:
                 res.aborted = "E_UNSUPPORTED"
                 res.verify = "FAIL(E_UNSUPPORTED)"
-                return res
+                return _finish(root, res)
             continue
 
         applied_any = False
@@ -345,7 +350,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             if empty_streak >= 4:
                 res.aborted = "E_BIG_REWRITE"
                 res.verify = "FAIL(E_BIG_REWRITE)"
-                return res
+                return _finish(root, res)
             continue
         if code and not py_muts:
             # 有 py_muts 时，代码块是**那个函数的源码**，不是整份文件 —— 交给 replace_function
@@ -358,7 +363,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 res.turns.append(Turn(n, "denied", detail=f"{path} 不在 allowlist"))
                 res.aborted = "E_NOT_ALLOWED"
                 res.verify = "FAIL(E_NOT_ALLOWED)"
-                return res
+                return _finish(root, res)
         for path, pointer, value in py_muts:
             fname = pointer.lstrip("/").split("/")[0]
             src = code or ""
@@ -434,7 +439,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 res.turns.append(Turn(n, "denied", detail=f"{path} 不在 allowlist"))
                 res.aborted = "E_NOT_ALLOWED"
                 res.verify = "FAIL(E_NOT_ALLOWED)"
-                return res
+                return _finish(root, res)
             except KeyError as exc:
                 res.turns.append(Turn(n, "no_such_func",
                                       detail=f"{path} 里没有 {fname}：{str(exc)[:60]}"))
@@ -453,7 +458,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 if bad_retry > max_bad_retry():
                     res.aborted = "E_BAD_SOURCE"
                     res.verify = "FAIL(E_BAD_SOURCE)"
-                    return res
+                    return _finish(root, res)
                 continue
             except FileNotFoundError as exc:
                 # 路径打错（实测出现过 src/coupons.py）—— 报回去让它改，别让整条闭环崩掉
@@ -469,18 +474,19 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                     res.turns.append(Turn(n, "bad_json", detail=f"{path} 不是合法 JSON"))
                     res.aborted = "E_BAD_JSON"
                     res.verify = "FAIL(E_BAD_JSON)"
-                    return res
+                    return _finish(root, res)
         verdict, detail = worker.verify(test_path)
         res.verify = verdict
         last_verify = {"verdict": verdict, "detail": detail}
         empty_streak = 0
         res.turns.append(Turn(n, "mutate", verify=verdict, detail=detail, applied=applied_any))
         if verdict.startswith("PASS"):
-            return res
+            return _finish(root, res)
 
     if not res.aborted:
         res.aborted = "E_MAX_TURNS"
-    return res
+    res.code_hash = _code_hash(root, res.mutations)
+    return _finish(root, res)
 
 
 BIG_FILE_LINES = 150
@@ -494,6 +500,41 @@ def _c(key: str, default):
 def max_bad_retry() -> int:
     """当前生效的越界容忍次数。config 覆盖 > 环境变量 > 常量。"""
     return int(_c("MAX_BAD_RETRY", MAX_BAD_RETRY))
+
+
+def _finish(root: Path, res: "Result") -> "Result":
+    """收尾：算 code_hash 再返回。
+
+    **不能只在函数末尾算** —— `drive` 有 10 处提前 return（PASS、各种 abort）。
+    第一版只改了末尾，结果真跑一次 PASS 之后 code_hash 是空的，
+    tests 表落了个 NULL，T18 的判断直接失效。实测踩到。
+    """
+    res.code_hash = _code_hash(root, res.mutations)
+    return res
+
+
+def _code_hash(root: Path, mutations: list[dict]) -> str:
+    """本次运行改过的文件 → 合并 hash。没改任何文件时返回空串。
+
+    用内容 hash 而不是「改了几次」：同样的改动跑两遍应该同 hash，
+    那正是「重复验证」的定义；内容不同 hash 就不同。
+    """
+    import hashlib
+    targets: set[str] = set()
+    for m in mutations:
+        for t in m.get("targets") or []:
+            targets.add(str(t).split("#")[0])
+    if not targets:
+        return ""
+    h = hashlib.sha256()
+    for rel in sorted(targets):
+        p = root / rel
+        h.update(rel.encode())
+        try:
+            h.update(p.read_bytes() if p.is_file() else b"<missing>")
+        except OSError:
+            h.update(b"<unreadable>")
+    return h.hexdigest()[:16]
 
 
 def _diff_lines(diff: str) -> int:

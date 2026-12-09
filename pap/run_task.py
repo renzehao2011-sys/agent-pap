@@ -142,7 +142,8 @@ def main(argv: list[str] | None = None) -> int:
     prev = conn.execute("SELECT verdict FROM tests WHERE node=? ORDER BY id DESC LIMIT 1",
                         (node,)).fetchone()
     ledger.record_test(conn, node, res.verify,
-                       informative=prev is None or prev["verdict"] != res.verify)
+                       informative=prev is None or prev["verdict"] != res.verify,
+                       code_hash=res.code_hash)
     store.bump(conn)
 
     # 4b. 独立审查（T14）：只读证据，不看模型自陈。

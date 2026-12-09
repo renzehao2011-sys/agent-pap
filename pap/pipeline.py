@@ -168,7 +168,8 @@ def run_once(quiet: bool = False, model: str | None = None) -> int:
             f"fmt_errors={res.fmt_errors} obs_rounds={res.obs_rounds} aborted={res.aborted}")
         act = {"applied": res.verify.startswith("PASS"), "stat": "", "hash": None}
         verdict, detail = res.verify, (res.turns[-1].detail if res.turns else "")
-        ledger.record_test(conn, "tests/test_coupon.py", verdict, informative=True)
+        ledger.record_test(conn, "tests/test_coupon.py", verdict, informative=True,
+                       code_hash=res.code_hash)
         log(f"[4d] verify {verdict} | {str(detail)[:80]}")
     else:
         env_stub = llm.call("deepseek_v4_1_flash", asm["system"], asm["user"],
@@ -178,13 +179,18 @@ def run_once(quiet: bool = False, model: str | None = None) -> int:
                                                         delta=["- mut: src/coupon.py#/stack set max(0,price-sum)"],
                                                         note="规则改为不低于 0，待跑测试。")))
         first = w.verify("tests/test_coupon.py")
-        ledger.record_test(conn, "tests/test_coupon.py", first[0], informative=False)
+        # 基线那次还没改代码，没有 hash 可记 —— 空串表示「此时无改动」，
+        # 和「改了但没记」不同（后者会是 NULL）。
+        ledger.record_test(conn, "tests/test_coupon.py", first[0], informative=False,
+                       code_hash="")
         log(f"[4b] 基线 verify {first[0]} | {first[1]}")
 
         act = w.act("src/coupon.py", FIXED, dry_run=False)
         log(f"[4c] act applied={act['applied']} {act['stat']} hash={act.get('hash')}")
         verdict, detail = w.verify("tests/test_coupon.py")
-        ledger.record_test(conn, "tests/test_coupon.py", verdict, informative=(first[0] != verdict))
+        ledger.record_test(conn, "tests/test_coupon.py", verdict,
+                       informative=(first[0] != verdict),
+                       code_hash=act.get("hash") or "")
         log(f"[4d] verify {verdict} | {detail}")
 
     # 5. 断言账本：hash 绑定，重跑不再需要

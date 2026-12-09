@@ -110,7 +110,8 @@ def run() -> int:
             prog.add_done(cid, path, (conn.execute("SELECT hash FROM claims WHERE id=?",
                                                    (cid,)).fetchone()["hash"]))
         units = len(res.turns) if not DUAL else len(res.steps)
-        ledger.record_test(conn, f"tests/test_{spec['file']}", res.verify, informative=res.ok)
+        ledger.record_test(conn, f"tests/test_{spec['file']}", res.verify, informative=res.ok,
+                       code_hash=res.code_hash)
         # token 用真值。原来写 1200*units / 600*units，是按单位猜的假数——
         # 假数比 0 更危险：0 明显是「没有」，假数看起来像真的（ERR-023）。
         ledger.record_run(conn, intent=ir["intent"], mandate_id=mandate.get("id", ""),

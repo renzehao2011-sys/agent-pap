@@ -98,12 +98,30 @@ def self_audit(progress_text: str, conn, diff_stat: str, mandate: dict | None = 
         reasons.append(f"并行幻觉 NOW×{active}")
 
     # C6 测试 ROI（读 LEDGER）
+    #
+    # T18：ROI 低有两种**相反**原因，单一阈值分不开 ——
+    #   ① 代码在改但测试没反应 → 测试无效，必须报警
+    #   ② 代码没改，重复测同一个东西 → 正常，不该报警
+    # 所以低 ROI 还要看「代码是否在变」。分三种情况：
+    #   code_changing() = True     代码在变 → ANXIETY（真问题）
+    #   code_changing() = False    代码没变 → PASS（重复验证）
+    #   code_changing() = None     老数据没记 hash → 退回旧行为并标注（判不了不等于没变）
     roi = ledger.test_roi(conn, A["window_steps"])
     if roi is None:
         checks["C6_test_roi"] = "N/A"
     elif roi < A["roi_anxiety"]:
-        checks["C6_test_roi"] = "ANXIETY"
-        reasons.append(f"roi={roi:.2f} 熔断 3 步")
+        changing = ledger.code_changing(conn, A["window_steps"])
+        if changing is True:
+            checks["C6_test_roi"] = "ANXIETY"
+            reasons.append(f"roi={roi:.2f} 且代码在变 —— 测试没抓住改动，熔断 3 步")
+        elif changing is False:
+            checks["C6_test_roi"] = "PASS"
+            reasons.append(f"roi={roi:.2f} 但代码没变（重复验证，不算问题）")
+        else:
+            # 判不了：老数据没有 code_hash。按旧行为报警，但把原因写清楚，
+            # 免得下次有人以为这是「测试无效」的确证。
+            checks["C6_test_roi"] = "ANXIETY"
+            reasons.append(f"roi={roi:.2f} 熔断 3 步（无 code_hash，判不了代码是否在变）")
     elif roi > A["roi_reckless"]:
         checks["C6_test_roi"] = "RECKLESS"
         reasons.append(f"roi={roi:.2f} 强制补测")
