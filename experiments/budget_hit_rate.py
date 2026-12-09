@@ -114,6 +114,13 @@ def main() -> None:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    # S3：写一行实验日志（commit / eval_version 自动带，seed 如实标 none）
+    try:
+        from tools.exp_log import record as _rec
+        _rec(profile="light", layer="L1", param={}, seed=None,
+             metric={"keys": len(data) if isinstance(data, dict) else 0}, note="缓存命中率与预算")
+    except Exception as _e:
+        print(f"  ⚠ 实验日志未写入：{_e}")
     print(f"\n结果：{OUT}")
 
 

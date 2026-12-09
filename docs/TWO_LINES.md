@@ -24,7 +24,7 @@
 | 干什么 | 跑任务：编译 → 路由 → 执行 → 验证 → 记账 | 离线产出：参数搜索、模型训练、大规模评测 |
 | 用户 | 绝大多数部署者 | 项目维护者 / 想自己调优的高级用户 |
 | 需要 GPU | **不需要** | 需要（3B QLoRA 单张 24G 起） |
-| 现在状态 | 已完整（344 测试） | `contract`/`eval`/`search` 可用；`train` 只有接口 |
+| 现在状态 | 已完整（367 测试） | `contract`/`eval`/`search` 可用；`train` 只有接口 |
 
 **关键**：Light 线永远不 import Heavy 线。这条由测试强制（见 §5）。
 
@@ -38,7 +38,7 @@
 pap/          L0–L5 全部模块
 protocol/     协议定义
 golden/       金标（26 条，纯 JSON）
-tests/        344 个测试
+tests/        367 个测试
 tools/        门禁与自检
 experiments/  实验脚本（纯离线 + 少量 API 调用）
 ```
@@ -152,7 +152,7 @@ def test_light_runs_without_config():
 
 ```bash
 git clone <repo> && cd agent-pap
-python3 -m pytest tests -q          # 344 个测试，无需任何第三方
+python3 -m pytest tests -q          # 367 个测试，无需任何第三方
 export PAP_API_KEY=... PAP_BASE_URL=... PAP_OFFLINE=0
 python3 -m pap.pipeline --demo
 ```
@@ -440,7 +440,9 @@ eval_version, seed, metric_json, note
 新增 `experiments/out/log.tsv`（追加写），字段用 tab 分隔。
 `functions` 写在 `tools/local_metrics.py` 旁边，共用同一套字段定义。
 
-**这条还没做**，列为 S3。当前 `out/*.json` 保留，但新实验要带 commit 和 seed。
+**已落地（2026-12-09）**：`tools/exp_log.py` 提供 `record()`，9 个写 `out/` 的实验全部接线，
+`tools/check_exp_log.py` 是第 13 道门禁（检查格式 + 接线）。
+`out/*.json` 保留为明细，`log.tsv` 是索引。
 
 ---
 
@@ -471,6 +473,6 @@ eval_version, seed, metric_json, note
 | 八层 ↔ 六层 映射 | ✅ §10 |
 | `light_fallback` 契约 | ✅ 规范已定（§11），代码待 `heavy/` 有模块时落地 |
 | 共享层 owner 机制 | ✅ §12 |
-| 实验日志规范 | ✅ 规范已定（§13），`out/log.tsv` 待做（S3） |
+| 实验日志规范 | ✅ 已落地（§13）：`tools/exp_log.py` + 第 13 道门禁 |
 | 千条评测集 | ⏳ 需要造（P0） |
 | 训练层 | ⏳ 需要 GPU + 轨迹库（P7） |

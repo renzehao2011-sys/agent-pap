@@ -1,5 +1,5 @@
 #!/bin/sh
-# 16 项：快照 → 全链路 → 裁判体检 → 假阳性 → 金标体检 → 数字口径 → TODO 一致 → 记账诚实 → 记账数据 → 副作用 → 档位自检 → 实验落盘 → 链路审计 → 变异测试 → 全量测试
+# 17 项：快照 → 全链路 → 裁判体检 → 假阳性 → 金标体检 → 数字口径 → TODO 一致 → 硬数字 → 记账诚实 → 记账数据 → 副作用 → 档位自检 → 实验日志 → 实验落盘 → 链路审计 → 变异测试 → 全量测试
 set -e
 # demo 走独立库：原来直接跑 pipeline --demo，而 run_once 启动即 unlink(app.db)，
 # 导致**每跑一次门禁就清空生产库**（实测把 42 次金标攒的 step=42 清成 step=6，见 ERR-024）。
@@ -25,6 +25,9 @@ python3 tools/check_db_side_effect.py
 python3 tools/profile_check.py
 # 实验落盘：有判据就必须写 out/*.json。防的是 ERR-021——
 # c4_retention 打完结论就走人，README 里那个 0.658 至今查不到原始读数。
+# 实验日志（S3）：字段齐全 + 没有「假装完整」的记录。
+# 防的是「代码写对了但没人用」——13 个 out/*.json 里带 commit 的 0 个。
+python3 tools/check_exp_log.py
 python3 tools/check_experiments.py
 # 链路审计：找「值传丢了但过程正常」的写法（ERR-007/008/009/015 的形状）。
 python3 tools/chain_audit.py

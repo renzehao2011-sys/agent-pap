@@ -16,7 +16,7 @@ def test_actual_counts_sane():
     """三个实际值都该是正数且量级合理。"""
     assert lint_counts._pytest_count() > 300
     assert lint_counts._golden_count() == 26
-    assert lint_counts._gate_count() == 16
+    assert lint_counts._gate_count() == 17
 
 
 def test_history_rows_skipped():

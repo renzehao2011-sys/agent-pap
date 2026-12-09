@@ -196,6 +196,14 @@ def main() -> None:
         data = run_model()
         (OUT / "section_sweep.json").write_text(
             json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # S3：写一行实验日志（commit / eval_version 自动带，seed 如实标 none）
+    try:
+        from tools.exp_log import record as _rec
+        _rec(profile="light", layer="L0", param={}, seed=None,
+             metric={"rows": len(data.get("results", []))}, note="system 段组合扫描")
+    except Exception as _e:
+        print(f"  ⚠ 实验日志未写入：{_e}")
         print(f"\n结果：{OUT / 'section_sweep.json'}")
 
 

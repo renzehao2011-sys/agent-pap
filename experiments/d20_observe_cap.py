@@ -157,6 +157,14 @@ def main() -> None:
     OUT.write_text(json.dumps({"caps": list(CAPS), "reps": reps,
                                "summary": {str(k): v for k, v in summary.items()},
                                "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # S3：写一行实验日志（commit / eval_version 自动带，seed 如实标 none）
+    try:
+        from tools.exp_log import record as _rec
+        _rec(profile="light", layer="L2", param={}, seed=None,
+             metric={"caps": len(CAPS), "reps": reps}, note="observe_repeat 标定")
+    except Exception as _e:
+        print(f"  ⚠ 实验日志未写入：{_e}")
     print(f"\n结果：{OUT}")
 
 

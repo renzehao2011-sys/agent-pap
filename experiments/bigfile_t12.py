@@ -201,6 +201,21 @@ def main() -> None:
     OUT.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n结果：{OUT}")
 
+    # S3：同时写一行实验日志。JSON 是明细，tsv 是索引 ——
+    # 前者给人看，后者给「这个结果属于哪版代码」用。
+    try:
+        from tools.exp_log import record
+        record(profile="light", layer="L2",
+               param={"model": MODEL},
+               # 真模型调用没有种子可言，如实写 none 而不是编个 0
+               seed=None,
+               metric={"cases": len({r["id"] for r in rows}),
+                       "runs": len(rows),
+                       "pass": sum(r["pass"] for r in rows)},
+               note="bigfile_t12 大文件金标")
+    except Exception as exc:      # 日志写不进去不该让实验本身失败
+        print(f"  ⚠ 实验日志未写入：{exc}")
+
 
 if __name__ == "__main__":
     main()

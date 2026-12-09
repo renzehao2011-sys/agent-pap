@@ -1,0 +1,4 @@
+timestamp	commit	profile	layer	param_json	eval_version	seed	metric_json	note
+2026-12-09T22:37:48	8372675	light	L2	{"guard_budget_base":6}	1ee183d4	1234	{"n":3,"pass":2}	S3 自测
+2026-12-09T22:37:48	8372675	light	L2	{}	1ee183d4	none	{"n":1,"pass":1}	不设种子的实验 | seed=none（未设定种子，不是种子 0）
+2026-12-09T22:38:27	8372675	light	L2	{"model":"deepseek-flash"}	1ee183d4	none	{"cases":1,"pass":1,"runs":1}	bigfile_t12 大文件金标 | seed=none（未设定种子，不是种子 0）

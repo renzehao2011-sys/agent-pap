@@ -156,6 +156,16 @@ def main() -> int:
     print("-" * 68)
     print(f"合计 {tot_ok}/{tot_n} = {tot_ok/tot_n*100:.0f}%（{time.time()-t0:.0f}s）")
     print(f"结果：{OUT}")
+
+    # S3：写一行实验日志。baseline 用原子写（save），日志用追加写，两者独立 ——
+    # 日志写失败不影响 baseline 结果本身。
+    try:
+        from tools.exp_log import record as _rec
+        _rec(profile="light", layer="L2", param={}, seed=None,
+             metric={"pass": tot_ok, "n": tot_n},
+             note="baseline_v11 金标基线")
+    except Exception as _e:
+        print(f"  ⚠ 实验日志未写入：{_e}")
     return 0
 
 

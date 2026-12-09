@@ -134,6 +134,15 @@ def main() -> None:
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n结果：{OUT}")
 
+    # S3：写一行实验日志（commit / eval_version 自动带，seed 如实标 none）
+    try:
+        from tools.exp_log import record as _rec
+        _rec(profile="light", layer="L3", param={}, seed=None,
+             metric={"mechanism_ok": bool(mech), "problems": len(problems)},
+             note="claims ttl_steps 机制验证")
+    except Exception as _e:
+        print(f"  ⚠ 实验日志未写入：{_e}")
+
 
 if __name__ == "__main__":
     main()
