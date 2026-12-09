@@ -18,7 +18,7 @@
 [L2]
   code_anchors         ← executor
   executor             ← pipeline, runner, runner_dual, step_run
-  llm                  ← pipeline, regress
+  llm                  ← pipeline, regress, step_run
   runner               ← pipeline, runner_dual, step_run
   runner_dual          ← step_run
 
@@ -29,7 +29,7 @@
   ledger               ← audit, handoff, notify, pipeline, router, step_run
   notify               ← handoff, pipeline
   progress             ← audit, pipeline, step_run
-  reviews              ← （入口，无人依赖）
+  reviews              ← pipeline, step_run
   reviews_query        ← （入口，无人依赖）
   store                ← audit, claims, handoff, ledger, notify, pipeline, router, step_run
 
@@ -119,6 +119,7 @@ graph TD
     llm --> pipeline
     notify --> pipeline
     progress --> pipeline
+    reviews --> pipeline
     router --> pipeline
     runner --> pipeline
     store --> pipeline
@@ -146,7 +147,9 @@ graph TD
     envelope --> step_run
     executor --> step_run
     ledger --> step_run
+    llm --> step_run
     progress --> step_run
+    reviews --> step_run
     router --> step_run
     runner --> step_run
     runner_dual --> step_run

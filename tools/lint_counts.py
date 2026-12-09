@@ -41,7 +41,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 #: 要扫的文档
 DOCS = ["README.md", "README.en.md", "run.sh",
-        "docs/TWO_LINES.md", "docs/HEAVY.md", "docs/PLANNING.md"]
+        "docs/TWO_LINES.md", "docs/HEAVY.md", "docs/PLANNING.md",
+        "docs/HANDOFF.md"]
 
 #: 历史版本段落，里面的数字是当时的真值，不查
 HISTORY = re.compile(r"^#{2,3}\s*\[?v[01]\.\d", re.M)
