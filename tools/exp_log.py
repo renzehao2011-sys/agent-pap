@@ -75,7 +75,7 @@ LOG = ROOT / "experiments" / "out" / "log.tsv"
 
 #: 字段顺序固定 —— 追加写的 tsv 不能改列序，否则旧行全错位
 FIELDS = ("timestamp", "commit", "profile", "layer", "param_json",
-          "eval_version", "seed", "metric_json", "note")
+          "eval_version", "seed", "metric_json", "note", "script_hash")
 
 #: 合法的 profile
 PROFILES = {"light", "heavy"}
@@ -90,6 +90,32 @@ def _commit() -> str:
         h = out.stdout.strip()
         return h if out.returncode == 0 and h else "unknown"
     except (FileNotFoundError, subprocess.TimeoutExpired):
+        return "unknown"
+
+
+def script_hash() -> str:
+    """**产生这条记录的脚本**的内容 hash（ERR-011）。
+
+    为什么需要：`commit` 记的是「哪版代码」，但实验脚本改了之后，
+    同一 commit 下重跑会得到不同结果，而 commit 并没变。
+    ERR-011 就是这么来的 —— 脚本依赖变了（conftest 没注入），
+    它之前攒的 14 次结果全作废，但**结果文件里查不出脚本变过**。
+
+    取 `sys.argv[0]`：那是被执行的脚本。在 REPL / 测试里执行时取不到，
+    返回 `unknown` 而不是编一个值。
+    """
+    import sys
+    argv0 = (sys.argv[0] or "").strip()
+    if not argv0 or argv0 in ("-c", "-m", ""):
+        return "unknown"
+    p = pathlib.Path(argv0)
+    if not p.is_absolute():
+        p = pathlib.Path.cwd() / p
+    if not p.is_file():
+        return "unknown"
+    try:
+        return hashlib.sha256(p.read_bytes()).hexdigest()[:12]
+    except OSError:
         return "unknown"
 
 
@@ -142,6 +168,7 @@ def record(profile: str, layer: str, param: dict, seed: int | None,
         "seed": "none" if seed is None else str(seed),
         "metric_json": _json(metric),
         "note": " | ".join(notes).replace("\t", " ").replace("\n", " "),
+        "script_hash": script_hash(),
     }
 
     log = log or LOG
@@ -163,14 +190,22 @@ def read(log: pathlib.Path | None = None) -> list[dict]:
     if not lines:
         return []
     head = lines[0].split("\t")
-    if tuple(head) != FIELDS:
+    # 兼容旧表头（9 列，没有 script_hash）：历史行照读，新行才有这列。
+    # 不能因为加了一列就让之前的日志全部作废 —— 那等于把 ERR-011 的教训反着犯。
+    if tuple(head) == FIELDS:
+        cols = FIELDS
+    elif tuple(head) == FIELDS[:-1]:
+        cols = FIELDS[:-1]
+    else:
         raise ValueError(f"表头不符：{head} != {list(FIELDS)}")
     out = []
     for i, ln in enumerate(lines[1:], 2):
         parts = ln.split("\t")
-        if len(parts) != len(FIELDS):
-            raise ValueError(f"第 {i} 行有 {len(parts)} 列，应为 {len(FIELDS)}")
-        out.append(dict(zip(FIELDS, parts)))
+        if len(parts) != len(cols):
+            raise ValueError(f"第 {i} 行有 {len(parts)} 列，应为 {len(cols)}")
+        row = dict(zip(cols, parts))
+        row.setdefault("script_hash", "")      # 旧行没有这列
+        out.append(row)
     return out
 
 

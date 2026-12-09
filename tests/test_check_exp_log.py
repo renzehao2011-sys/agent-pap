@@ -17,8 +17,9 @@ def _write(rows: list[list[str]]) -> pathlib.Path:
     return p
 
 
-def _row(commit="abc1234", seed="42", eval_v="deadbeef", ts="2026-12-09T00:00:00"):
-    return [ts, commit, "light", "L2", "{}", eval_v, seed, '{"pass":1}', "n"]
+def _row(commit="abc1234", seed="42", eval_v="deadbeef", ts="2026-12-09T00:00:00",
+         script_h="abc123def456"):
+    return [ts, commit, "light", "L2", "{}", eval_v, seed, '{"pass":1}', "n", script_h]
 
 
 def test_missing_log_passes():
@@ -102,3 +103,14 @@ def test_wiring_ignores_scripts_without_out(tmp_path, monkeypatch):
     (fake_root / "experiments" / "pure.py").write_text("print(1)\n", encoding="utf-8")
     monkeypatch.setattr(check_exp_log, "ROOT", fake_root)
     assert check_exp_log.check_wiring() == []
+
+
+def test_unknown_script_hash_fails():
+    """ERR-011：script_hash=unknown 说明取不到脚本，旧结果无法失效。"""
+    bad = check_exp_log.check(_write([_row(script_h="unknown")]))
+    assert any("script_hash=unknown" in b for b in bad)
+
+
+def test_empty_script_hash_tolerated():
+    """旧行没有这列（空串）不该报 —— 只有「新行明确 unknown」才是问题。"""
+    assert check_exp_log.check(_write([_row(script_h="")])) == []

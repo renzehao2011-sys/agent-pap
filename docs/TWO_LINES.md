@@ -24,7 +24,7 @@
 | 干什么 | 跑任务：编译 → 路由 → 执行 → 验证 → 记账 | 离线产出：参数搜索、模型训练、大规模评测 |
 | 用户 | 绝大多数部署者 | 项目维护者 / 想自己调优的高级用户 |
 | 需要 GPU | **不需要** | 需要（3B QLoRA 单张 24G 起） |
-| 现在状态 | 已完整（367 测试） | `contract`/`eval`/`search` 可用；`train` 只有接口 |
+| 现在状态 | 已完整（391 测试） | `contract`/`eval`/`search` 可用；`train` 只有接口 |
 
 **关键**：Light 线永远不 import Heavy 线。这条由测试强制（见 §5）。
 
@@ -38,7 +38,7 @@
 pap/          L0–L5 全部模块
 protocol/     协议定义
 golden/       金标（26 条，纯 JSON）
-tests/        367 个测试
+tests/        391 个测试
 tools/        门禁与自检
 experiments/  实验脚本（纯离线 + 少量 API 调用）
 ```
@@ -152,7 +152,7 @@ def test_light_runs_without_config():
 
 ```bash
 git clone <repo> && cd agent-pap
-python3 -m pytest tests -q          # 367 个测试，无需任何第三方
+python3 -m pytest tests -q          # 391 个测试，无需任何第三方
 export PAP_API_KEY=... PAP_BASE_URL=... PAP_OFFLINE=0
 python3 -m pap.pipeline --demo
 ```

@@ -59,6 +59,12 @@ def check(log: pathlib.Path | None = None) -> list[str]:
             bad.append(f"第 {i} 行 seed={r['seed']!r} 既不是数字也不是 none")
         if not r["eval_version"]:
             bad.append(f"第 {i} 行 eval_version 为空")
+        # script_hash 可以空（旧行没这列），但**新行**不该是 unknown ——
+        # 那说明取不到脚本路径，ERR-011 的「脚本变了旧结果失效」就无从判断。
+        sh = r.get("script_hash", "")
+        if sh == "unknown":
+            bad.append(f"第 {i} 行 script_hash=unknown —— 取不到脚本路径，"
+                       f"脚本改了旧结果不会失效（ERR-011）")
 
     if rows and unknown * 2 > len(rows):
         bad.append(

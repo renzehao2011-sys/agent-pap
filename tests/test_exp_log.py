@@ -107,3 +107,48 @@ def test_empty_metric_is_noted():
     """metric 为空要留下说明 —— 空指标等于没量出东西。"""
     row = exp_log.record("light", "L2", {}, 1, {}, log=_tmp())
     assert "metric 为空" in row["note"]
+
+
+# ── ERR-011：脚本变了，旧结果要能自动失效 ──
+
+def test_script_hash_for_real_script(tmp_path, monkeypatch):
+    """从真实脚本文件能算出 hash，不是 unknown。"""
+    f = tmp_path / "exp.py"
+    f.write_text("print(1)\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [str(f)])
+    h = exp_log.script_hash()
+    assert h != "unknown" and len(h) == 12
+
+
+def test_script_hash_changes_with_content(tmp_path, monkeypatch):
+    """这是 ERR-011 的核心：脚本改了，hash 必须变 —— 旧结果才能失效。"""
+    f = tmp_path / "exp.py"
+    f.write_text("print(1)\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [str(f)])
+    a = exp_log.script_hash()
+    f.write_text("print(2)\n", encoding="utf-8")
+    b = exp_log.script_hash()
+    assert a != b
+
+
+def test_script_hash_unknown_when_no_script(monkeypatch):
+    """REPL / -c / -m 时取不到脚本，返回 unknown 而不是编一个。"""
+    monkeypatch.setattr(sys, "argv", ["-c"])
+    assert exp_log.script_hash() == "unknown"
+
+
+def test_old_log_without_script_hash_still_reads():
+    """加列不能把历史日志作废 —— 那等于反着犯 ERR-011。"""
+    import json
+    log = _tmp()
+    # 手写一个 9 列旧表头
+    old_fields = exp_log.FIELDS[:-1]
+    log.write_text(
+        "\t".join(old_fields) + "\n" +
+        "\t".join(["2026-12-01T00:00:00", "abc1234", "light", "L2", "{}",
+                   "deadbeef", "42", json.dumps({"pass": 1}), "旧记录"]) + "\n",
+        encoding="utf-8")
+    rows = exp_log.read(log)
+    assert len(rows) == 1
+    assert rows[0]["script_hash"] == ""      # 旧行没有这列，读成空串
+    assert rows[0]["note"] == "旧记录"
