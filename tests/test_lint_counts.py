@@ -13,10 +13,15 @@ def test_current_docs_consistent():
 
 
 def test_actual_counts_sane():
-    """三个实际值都该是正数且量级合理。"""
+    """三个实际值都该是正数且量级合理。
+
+    这里**故意不写精确值**：每加一道门禁就要改一次测试，
+    而精确一致本来由 test_current_docs_consistent 负责（文档必须等于实际）。
+    这条只守「有人在维护」——数量突然掉到个位数说明被误删了。
+    """
     assert lint_counts._pytest_count() > 300
-    assert lint_counts._golden_count() == 26
-    assert lint_counts._gate_count() == 17
+    assert lint_counts._golden_count() >= 20
+    assert lint_counts._gate_count() >= 10
 
 
 def test_history_rows_skipped():

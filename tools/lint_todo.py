@@ -29,7 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TODO = ROOT / "docs" / "TODO.md"
 
 #: `| **D19** ... |` 或 `| **D19 ✅** ... |`
-ROW = re.compile(r"^\|\s*\*\*([DTS]\d+[a-z]?)\*?\*?\s*([^|]*)\|")
+ROW = re.compile(r"^\|\s*\*\*([DTS]\d+[a-z]?|H\d+)\*?\*?\s*([^|]*)\|")
 
 
 def collect(text: str) -> dict[str, list[bool]]:

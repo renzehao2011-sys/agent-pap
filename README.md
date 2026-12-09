@@ -510,7 +510,7 @@ v1.4 做的是**把它显式化**，让「我在哪一档」不再是隐含假�
 ## 快速开始
 
 ```bash
-# 17 道门禁（约 135 秒）
+# 18 道门禁（约 150 秒）
 bash run.sh
 
 # 单独跑
@@ -527,7 +527,7 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 
 ---
 
-## 17 道门禁
+## 18 道门禁
 
 | 道 | 检查 | 防什么 |
 |---|---|---|
@@ -545,9 +545,10 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 | 12 | `tools/profile_check.py` | 越档或触红线 |
 | 13 | `tools/check_exp_log.py` | 实验日志缺 commit/seed，或 commit=unknown 过半 |
 | 14 | `tools/check_experiments.py` | 有判据的实验不落盘 |
-| 15 | `tools/chain_audit.py` | 值传丢了但过程正常 |
-| 16 | `tools/mutation_check.py` | 断言是摆设 |
-| 17 | `pytest tests -q` | 一切回归 |
+| 15 | `experiments/concurrency_check.py` | 并发写丢数据 / kill -9 后库不可用 |
+| 16 | `tools/chain_audit.py` | 值传丢了但过程正常 |
+| 17 | `tools/mutation_check.py` | 断言是摆设 |
+| 18 | `pytest tests -q` | 一切回归 |
 
 > 这张表的道数与 `run.sh` 里的命令条数由 `tools/lint_numbers.py` 对账，
 > 不一致就红——防的是 ERR-019（写了「十一项」实际十道）。
@@ -641,7 +642,7 @@ system 段还能按段拆开看——`build_system(sections=, overrides=)`，
 
 ## 相关仓库
 
-- [error-dataset](https://github.com/renzehao2011-sys/error-dataset) — 错误档案（28 ERR + 6 AI-PAT + 3 ADR）
+- [error-dataset](https://github.com/renzehao2011-sys/error-dataset) — 错误档案（29 ERR + 5 AI-PAT + 3 ADR）
 - [AgentCacheBoost](https://github.com/renzehao2011-sys/AgentCacheBoost) — 早期母仓库（本项目从这里独立）
 
 ## License

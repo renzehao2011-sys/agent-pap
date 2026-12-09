@@ -31,7 +31,8 @@ from pap import store
 WORKER = '''
 import sys, pathlib, time
 sys.path.insert(0, {root!r})
-import claims as C, store
+from pap import claims as C
+from pap import store
 db = pathlib.Path({db!r})
 root = pathlib.Path({ws!r})
 conn = store.connect(db)
@@ -73,7 +74,8 @@ def check_kill9(root: pathlib.Path) -> dict:
     ws = _ws()
     db = ws / "kill.db"
     code = ('import sys, pathlib; sys.path.insert(0, %r)\n'
-            'import claims as C, store\n'
+            'from pap import claims as C\n'
+            'from pap import store\n'
             'conn = store.connect(pathlib.Path(%r))\n'
             'for i in range(500):\n'
             '    store.bump(conn)\n'
@@ -84,7 +86,10 @@ def check_kill9(root: pathlib.Path) -> dict:
     time.sleep(1.2)
     p.send_signal(signal.SIGKILL)
     p.wait()
-    conn = sqlite3.connect(str(db))
+    # 必须走 store.connect：裸 sqlite3.connect 不建表，
+    # 而 worker 可能在建表前就被 kill —— 那时库里连 claims 表都没有。
+    # 直接 SELECT 会 OperationalError: no such table。
+    conn = store.connect(db)
     integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
     n = conn.execute("SELECT COUNT(*) FROM claims").fetchone()[0]
     conn.close()
@@ -99,7 +104,8 @@ def check_kill9(root: pathlib.Path) -> dict:
 
 
 def main() -> int:
-    root = pathlib.Path(__file__).resolve().parent
+    # 项目根，不是 experiments/ —— 子进程要能 import pap
+    root = pathlib.Path(__file__).resolve().parent.parent
     par = check_parallel(root)
     kill = check_kill9(root)
     print(f"[1] {par['name']}: rc={par['returns']} claims={par['claims']}/40 "

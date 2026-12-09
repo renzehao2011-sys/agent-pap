@@ -92,8 +92,6 @@ def append(conn: sqlite3.Connection, claim: str, kind: str = "behavior",
         from pap import config as _cfg
         ttl_steps = int(_cfg.get("claims_ttl_steps", 8))
     st = store.step(conn)
-    cur = conn.execute("SELECT COUNT(*) c FROM claims").fetchone()["c"]
-    cid = f"c_{cur + 1:03d}"
     h = evidence_hash(root, ev.files) if ev and ev.files else None
     if status is None:
         status = BACKED if h else UNBACKED
@@ -102,15 +100,30 @@ def append(conn: sqlite3.Connection, claim: str, kind: str = "behavior",
         if expanded != sorted(ev.files):
             ev = Evidence(ev.type, expanded, ev.node, ev.count)
             h = evidence_hash(root, ev.files)
-    conn.execute(
-        "INSERT INTO claims(id,ts,step,kind,claim,evidence,files,hash,ttl_steps,status,last_verified)"
-        " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-        (cid, int(time.time()), st, kind, claim,
-         ev.as_json() if ev else None,
-         json.dumps(sorted(ev.files)) if ev else None,
-         h, ttl_steps, status, int(time.time()) if h else None))
-    conn.commit()
-    return cid
+
+    # id 用 `SELECT COUNT(*) + 1` 生成，是 read-then-write 竞态：
+    # 两个进程同时读到 20 就都生成 c_021，后写的主键冲突。
+    # 实测两进程各 append 20 次：只进去 20 条，另一个进程 IntegrityError 全丢，
+    # 而**没有任何报错传到上层** —— 静默丢一半（同 ERR-012 的 store.bump 形状）。
+    # 修法：撞了重读重试。次数给够，撞到这个数说明有别的 bug。
+    for _ in range(8):
+        cur = conn.execute("SELECT COUNT(*) c FROM claims").fetchone()["c"]
+        cid = f"c_{cur + 1:03d}"
+        try:
+            conn.execute(
+                "INSERT INTO claims(id,ts,step,kind,claim,evidence,files,hash,"
+                "ttl_steps,status,last_verified) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (cid, int(time.time()), st, kind, claim,
+                 ev.as_json() if ev else None,
+                 json.dumps(sorted(ev.files)) if ev else None,
+                 h, ttl_steps, status, int(time.time()) if h else None))
+            conn.commit()
+            return cid
+        except sqlite3.IntegrityError:
+            # 号被别的进程抢了，重读再试
+            conn.rollback()
+            continue
+    raise RuntimeError("claims.append: 连续 8 次主键冲突，可能有不只并发的问题")
 
 
 def verify(conn: sqlite3.Connection, cid: str, root: str | pathlib.Path = ".") -> str:

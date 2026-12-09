@@ -1,5 +1,5 @@
 #!/bin/sh
-# 17 项：快照 → 全链路 → 裁判体检 → 假阳性 → 金标体检 → 数字口径 → TODO 一致 → 硬数字 → 记账诚实 → 记账数据 → 副作用 → 档位自检 → 实验日志 → 实验落盘 → 链路审计 → 变异测试 → 全量测试
+# 18 项：快照 → 全链路 → 裁判体检 → 假阳性 → 金标体检 → 数字口径 → TODO 一致 → 硬数字 → 记账诚实 → 记账数据 → 副作用 → 档位自检 → 实验日志 → 实验落盘 → 并发 → 链路审计 → 变异测试 → 全量测试
 set -e
 # demo 走独立库：原来直接跑 pipeline --demo，而 run_once 启动即 unlink(app.db)，
 # 导致**每跑一次门禁就清空生产库**（实测把 42 次金标攒的 step=42 清成 step=6，见 ERR-024）。
@@ -30,6 +30,9 @@ python3 tools/profile_check.py
 python3 tools/check_exp_log.py
 python3 tools/check_experiments.py
 # 链路审计：找「值传丢了但过程正常」的写法（ERR-007/008/009/015 的形状）。
+# 并发与崩溃恢复（ERR-012 的预防，之前标了 [x] 但从没接入任何门禁 ——
+# 实测 claims.append 有 read-then-write 竞态，40 条丢 20 条且静默）。
+python3 experiments/concurrency_check.py > /dev/null
 python3 tools/chain_audit.py
 # 变异测试：把金标 base 故意改坏，看断言会不会变红。
 # 金标 PASS 只说明模型写对了，不说明测试能抓住「写错」。防的是 ERR-015（恒真断言）。
