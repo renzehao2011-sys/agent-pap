@@ -33,13 +33,21 @@ ROW = re.compile(r"^\|\s*\*\*([DTS]\d+[a-z]?|H\d+)\*?\*?\s*([^|]*)\|")
 
 
 def collect(text: str) -> dict[str, list[bool]]:
-    """编号 → 每次出现是否带 ✅。"""
+    """编号 → 每次出现是否带 ✅。
+
+    **只看表格的第一格**（编号+状态列）。
+    第一版查整行有没有 ✅ —— 于是 `**D16** ◐` 那一行因为描述里写着
+    「2026-12-06 撤回 ✅」被当成已完成，假的一致就这么混过去了。
+    状态是「那一格里的记号」，不是「这一行出现过 ✅」。
+    """
     out: dict[str, list[bool]] = {}
     for ln in text.splitlines():
         m = ROW.match(ln)
         if not m:
             continue
-        out.setdefault(m.group(1), []).append("✅" in ln)
+        # ROW 的 group(2) 是第一格中编号之后到 | 之前的剩余文本
+        status_cell = m.group(2) or ""
+        out.setdefault(m.group(1), []).append("✅" in status_cell)
     return out
 
 

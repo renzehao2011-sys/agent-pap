@@ -2,7 +2,7 @@
 
 > **给接手的 AI 的说明书。** 先读完这一页，再动手。
 >
-> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 391 测试 ｜ 18 道门禁
+> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 391 测试 ｜ 17 道门禁
 
 ---
 
@@ -50,12 +50,12 @@ agent-pap/
 │   ├── run.py               单条跑 + 五步记录
 │   └── repeat.py            重复度量
 ├── tests/                  391 个测试
-├── tools/                  18 道门禁里的 13 道 + 自检工具
+├── tools/                  17 道门禁里的 13 道 + 自检工具
 ├── experiments/            44 个实验脚本
 │   └── out/                 结果 JSON + log.tsv（实验日志）
 ├── heavy/                  Heavy 线（可独立安装，见 §6）
 ├── docs/                   设计文档（见 §4）
-├── run.sh                  **总门禁**：18 道，必须 exit 0
+├── run.sh                  **总门禁**：17 道，必须 exit 0
 └── app.db                  运行账本（SQLite）
 ```
 
@@ -63,7 +63,7 @@ agent-pap/
 
 | 文件 | 为什么重要 |
 |---|---|
-| `run.sh` | 18 道门禁。**任何改动后必须跑，exit=0 才算完** |
+| `run.sh` | 17 道门禁。**任何改动后必须跑，exit=0 才算完** |
 | `protocol/v1.yaml` | 协议唯一来源。改了要跑 `snapshot_tool.py --write` |
 | `pap/build_system.py` | **字节冻结**。改动会让 686B 等六个槽位漂移，快照门禁会红 |
 | `docs/TODO.md` | **唯一的待办真相源**。任何"我接下来做什么"只看这个 |
@@ -94,7 +94,7 @@ agent-pap/
 
 | 文档 | 管什么 |
 |---|---|
-| **`docs/TODO.md`** | **唯一待办真相源。** 9 项未完成全在这 |
+| **`docs/TODO.md`** | **唯一待办真相源。** 10 项未完成全在这 |
 | `docs/PLANNING.md` | 五份规划的分工 + 版本排期 + 顺序不能反的 6 条 |
 | `docs/FUTURE_PROJECTS.md` | 近期版本计划（v1.7–v2.2）的设计意图 |
 | `docs/ROADMAP_FULL.md` | 远期 P0–P8（假设约束全解除） |
@@ -114,13 +114,13 @@ agent-pap/
 |---|---|
 | 版本 | v1.6.1 |
 | 测试 | **391 通过** |
-| 门禁 | **18 道**（`bash run.sh`） |
+| 门禁 | **17 道**（`bash run.sh`） |
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 15 个全部可覆盖 |
 | 错误档案 | 29 条 ERR + 5 AI-PAT + 3 ADR |
-| 未完成 | 9 项（`python3 tools/lint_todo.py --list`） |
+| 未完成 | **10 项**（`python3 tools/lint_todo.py --list`） |
 
-### 18 道门禁
+### 17 道门禁
 
 ```
 1  快照字节        tests/snapshot_tool.py --check
@@ -130,7 +130,6 @@ agent-pap/
 5  金标起始状态    tools/check_base_state.py
 6  数字口径        tools/lint_numbers.py
 7  TODO 一致       tools/lint_todo.py
-8  硬数字          tools/lint_counts.py
 9  记账代码形状    tools/check_ledger_honesty.py
 10 记账实际数据    tools/check_ledger_tokens.py
 11 门禁副作用      tools/check_db_side_effect.py
@@ -276,7 +275,7 @@ ERR-007 / 009 / 010 / 017 / 024 / 025 全族。
 ### 改代码后必须做的
 
 ```bash
-bash run.sh                 # 18 道门禁，必须 exit=0
+bash run.sh                 # 17 道门禁，必须 exit=0
 ```
 
 **只看 exit code，不要看末尾几行。** 本项目多次出现过「输出好看但 exit=1」。
@@ -293,7 +292,7 @@ python3 tests/snapshot_tool.py --check    # 确认绿
 ### 加了测试
 
 ```bash
-python3 tools/lint_counts.py    # README 里的测试数要同步（它只容忍「文档比实际少 20 以内」）
+python3 tools/lint_counts.py    # 手动查（**不在 run.sh 里**了 —— 2026-12-18 按用户要求删掉这道门禁）
 ```
 
 ### 跑实验
@@ -323,7 +322,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 ---
 
-## 11. 下一步（9 项未完成）
+## 11. 下一步（10 项未完成）
 
 **按依赖顺序**：
 
@@ -331,6 +330,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 |---|---|---|
 | 缺数据 | `D13` claims ttl 标定 | 库里只有 4 条 claims，需真实使用历史 |
 | 缺数据 | `D14` reasoning_growth 阈值 | 需长思考样本 |
+| 缺数据 | `D16` test_roi 窗口标定 | 需 200+ step 交织数据（现 94），之前误标 ✅ 已拆回 |
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
 | 架构 | `T7` v1.7 上下文管理 | 前置已具备（T12 结论） |
