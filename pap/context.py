@@ -58,6 +58,29 @@ class ObservationLevels:
     full: str
 
 
+@dataclass
+class RetentionSignals:
+    """外部状态层给的保留调整（claims / progress / audit）。
+
+    类型放在 L2，runner 才可以在不 import L4 的情况下接收它。
+    """
+
+    pin: set[str] = field(default_factory=set)
+    boost: dict[str, int] = field(default_factory=dict)
+    cut_terms: set[str] = field(default_factory=set)
+    protect_tokens: int | None = None
+    dedupe: bool = True
+
+
+@dataclass(frozen=True)
+class EntrySelection:
+    """一段渲染窗口的条目选择结果；omitted 必须非静默。"""
+
+    included: tuple[int, ...]
+    omitted: tuple[int, ...]
+    protected: tuple[int, ...]
+
+
 def observation_levels(pointer: str, src: str) -> ObservationLevels:
     """为一段源码生成四级视图；不在这里改归档状态。"""
     try:
@@ -147,6 +170,15 @@ class ContextArchive:
             ids.append(eid)
         return ids
 
+    def resolve_entry(self, ref) -> int:
+        """指针/整数 → 条目 id；只接受条目指针。"""
+        kind, eid = _parse_ref(ref)
+        if kind != "E":
+            raise ValueError(f"不是条目指针：{ref!r}")
+        if eid not in self._entries:
+            raise KeyError(eid)
+        return eid
+
     def boost(self, refs, delta: int) -> None:
         """按外部信号（claim/审计）调整重要度；不改变原文。"""
         for ref in refs:
@@ -154,6 +186,65 @@ class ContextArchive:
             if kind != "E":
                 raise ValueError("boost 只接受条目指针（§E<n>§）")
             self._entries[eid].importance += int(delta)
+
+    def apply_signals(self, signals: RetentionSignals) -> None:
+        """把保留信号应用到当前条目；只改 pin/importance/state，不改原文。"""
+        if signals.protect_tokens is not None:
+            self.protected_tokens = max(0, int(signals.protect_tokens))
+        for entry in self.entries():
+            if entry.state != "live" or not entry.key:
+                continue
+            if entry.key in signals.pin:
+                self.pin([entry.id])
+            delta = signals.boost.get(entry.key)
+            if delta:
+                self.boost([entry.id], delta)
+            if any(term in entry.key for term in signals.cut_terms):
+                self.boost([entry.id], -10)
+        if signals.dedupe:
+            self.drop_duplicates()
+
+    def select_window(self, ids, *, budget_tokens: int,
+                      force_ids=()) -> EntrySelection:
+        """在 token 预算内选择条目。
+
+        pinned 与 force 条目一定保留；保护窗口内的条目也保留；其余按
+        importance 高优先、同重要度新的优先。放不下进 omitted。
+        """
+        force = {self.resolve_entry(ref) for ref in force_ids}
+        picked: list[ContextEntry] = []
+        seen: set[int] = set()
+        for ref in ids:
+            eid = self.resolve_entry(ref)
+            if eid in seen:
+                continue
+            seen.add(eid)
+            e = self._entries[eid]
+            if e.state == "live" or e.id in force:
+                picked.append(e)
+        if not picked:
+            return EntrySelection((), (), ())
+        included = {e.id for e in picked if e.pinned or e.id in force}
+        used = sum(e.tokens for e in picked if e.id in included)
+        protected: set[int] = set()
+        used_protected = 0
+        rest = sorted((e for e in picked if not e.pinned and e.id not in force),
+                      key=lambda e: e.id, reverse=True)
+        for i, entry in enumerate(rest):
+            if i > 0 and used_protected + entry.tokens > self.protected_tokens:
+                break
+            protected.add(entry.id)
+            used_protected += entry.tokens
+        included |= protected
+        used += used_protected
+        for entry in sorted((e for e in rest if e.id not in protected),
+                             key=lambda e: (e.importance, e.id), reverse=True):
+            if used + entry.tokens <= max(0, budget_tokens):
+                included.add(entry.id)
+                used += entry.tokens
+        included_ids = tuple(sorted(included))
+        omitted = tuple(sorted(e.id for e in picked if e.id not in included))
+        return EntrySelection(included_ids, omitted, tuple(sorted(protected)))
 
     # ---- protection and reclaim -----------------------------------------
     def protected_ids(self, budget_tokens: int | None = None) -> set[int]:

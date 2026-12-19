@@ -14,30 +14,14 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
 from typing import Any
 
 from pap import claims as C
 from pap import progress as P
-from pap.context import ContextArchive, DEFAULT_PROTECTED_TOKENS
+from pap.context import ContextArchive, DEFAULT_PROTECTED_TOKENS, RetentionSignals
 
 _CLAIM_ID = re.compile(r"c_\d{3}")
 _NON_FINDING = ("PASS", "OK", "N/A")
-
-
-@dataclass
-class RetentionSignals:
-    """给 ContextArchive 的保留调整。
-
-    pin/boost 的 key 由调用方在 add(..., key=...) 时写入（路径 / claim id）。
-    cut_terms 是 progress.CUT 里的路径片段，按子串降低优先级。
-    """
-
-    pin: set[str] = field(default_factory=set)
-    boost: dict[str, int] = field(default_factory=dict)
-    cut_terms: set[str] = field(default_factory=set)
-    protect_tokens: int | None = None
-    dedupe: bool = True
 
 
 def _files(row: Any) -> list[str]:
@@ -117,18 +101,5 @@ def signals_from(conn, progress_text: str, verdict: Any = None, *,
 
 
 def apply_signals(archive: ContextArchive, signals: RetentionSignals) -> None:
-    """把信号应用到 archive；只改 pin/importance/状态，不改原文。"""
-    if signals.protect_tokens is not None:
-        archive.protected_tokens = max(0, int(signals.protect_tokens))
-    for entry in archive.entries():
-        if entry.state != "live" or not entry.key:
-            continue
-        if entry.key in signals.pin:
-            archive.pin([entry.id])
-        delta = signals.boost.get(entry.key)
-        if delta:
-            archive.boost([entry.id], delta)
-        if any(term in entry.key for term in signals.cut_terms):
-            archive.boost([entry.id], -10)
-    if signals.dedupe:
-        archive.drop_duplicates()
+    """兼容旧调用：实际逻辑在 L2 的 ContextArchive.apply_signals。"""
+    archive.apply_signals(signals)

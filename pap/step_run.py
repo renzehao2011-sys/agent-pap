@@ -19,6 +19,8 @@ from pap import audit
 from pap import reviews as rev
 from pap import build_system as bs
 from pap import claims as C
+from pap import context as ctxmod
+from pap import context_policy as CP
 from pap import llm
 from pap import compiler
 from pap import envelope as E
@@ -97,10 +99,15 @@ def run() -> int:
                                     test_path=f"tests/test_{spec['file']}", model=MODEL,
                                     budget=int(_cfg.get("step_run_budget", BUDGET)))
         else:
+            retention = CP.signals_from(
+                conn, P.render(prog).decode(),
+                base_protected_tokens=int(_cfg.get(
+                    "context_protected_tokens", ctxmod.DEFAULT_PROTECTED_TOKENS)))
             res = runner.drive(root=WS, task=spec["task"], ir=ir, mandate=mandate,
                                slot=SLOT, call=lambda s_, u_, b_: llm.call(MODEL, s_.encode(), u_, b_),
                                test_path=f"tests/test_{spec['file']}", model=MODEL,
-                               budget=int(_cfg.get("step_run_budget", BUDGET)), dry_run=False)
+                               budget=int(_cfg.get("step_run_budget", BUDGET)), dry_run=False,
+                               retention=retention)
 
         cid = ""
         if res.ok:

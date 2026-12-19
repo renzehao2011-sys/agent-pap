@@ -49,6 +49,8 @@ OVERRIDABLE: dict[str, str] = {
     "MAX_DETAIL_BYTES": "executor.MAX_DETAIL_BYTES",
     "BIG_FILE_LINES": "runner.BIG_FILE_LINES",
     "MAX_BAD_RETRY": "runner.MAX_BAD_RETRY",
+    "context_budget_tokens": "runner L3 展开预算（T7）",
+    "context_protected_tokens": "ContextArchive 保护窗口（T7）",
     "guard_budget_base": "runner.guard_budget(base)",
     "progress_max_bytes": "progress.MAX_BYTES",
     "progress_max_lines": "progress.MAX_LINES",

@@ -3,7 +3,7 @@
 ## 为什么是「生成静态页」而不是「起个服务」
 
 - 手机上没有常驻服务的习惯，起服务还得管端口和进程
-- 参数一共 13 个，静态表单完全够用
+- 参数数量由 SPEC 自动列出（当前 17 个），静态表单完全够用
 - 页面在本地打开，改完点「导出」把 JSON 贴进 `config/params.json` 就行
 
 ## 用法
@@ -40,6 +40,11 @@ SPEC: dict[str, tuple[object, str, str]] = {
                        "超过这个行数禁止整份重写", "80 – 300"),
     "MAX_BAD_RETRY": (runner.MAX_BAD_RETRY,
                       "同一轮内最多容忍几次越界改动", "2 – 10"),
+    "context_budget_tokens": (runner.CONTEXT_BUDGET_TOKENS,
+                              "每轮最多注入多少归档原文 token（超出进 omitted）",
+                              "8000 – 64000"),
+    "context_protected_tokens": (runner.CONTEXT_PROTECTED_TOKENS,
+                                 "最近多少 token 的归档条目标为受保护", "2000 – 32000"),
     "guard_budget_base": (6,
                           "轮次预算基数（需检查时 +2）", "4 – 20"),
     "progress_max_bytes": (progress.MAX_BYTES,

@@ -17,7 +17,7 @@
 
 [L2]
   code_anchors         ← context, executor
-  context              ← context_policy
+  context              ← context_policy, runner, step_run
   executor             ← pipeline, runner, runner_dual, step_run
   llm                  ← pipeline, regress, step_run
   runner               ← pipeline, runner_dual, step_run
@@ -35,7 +35,7 @@
   store                ← audit, claims, handoff, ledger, notify, pipeline, router, step_run
 
 [L4]
-  context_policy       ← （入口，无人依赖）
+  context_policy       ← step_run
   reasoning_growth     ← （入口，无人依赖）
   select_tools         ← （入口，无人依赖）
   skel_quality         ← （入口，无人依赖）
@@ -142,6 +142,7 @@ graph TD
     ledger --> router
     store --> router
     build_system --> runner
+    context --> runner
     envelope --> runner
     executor --> runner
     build_system --> runner_dual
@@ -152,6 +153,8 @@ graph TD
     build_system --> step_run
     claims --> step_run
     compiler --> step_run
+    context --> step_run
+    context_policy --> step_run
     envelope --> step_run
     executor --> step_run
     ledger --> step_run

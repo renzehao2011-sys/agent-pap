@@ -131,3 +131,26 @@ def test_duplicates_are_dropped_but_raw_remains():
     assert dropped == [e1]
     assert a.expand(e1) == "same"
     assert a.entry(e2).state == "live"
+
+
+def test_select_window_pin_protection_and_omitted():
+    a = ContextArchive(protected_tokens=2)
+    e1 = a.add("x", "A" * 8)       # 2 tokens
+    e2 = a.add("x", "B" * 8)
+    e3 = a.add("x", "C" * 8)
+    a.pin([e1])
+    sel = a.select_window([e1, e2, e3], budget_tokens=2)
+    assert e1 in sel.included, "pinned 必须保留"
+    assert e3 in sel.included, "最新一条受保护窗口保护"
+    assert sel.omitted == (e2,), "放不下的条目必须显式 omitted"
+    assert e2 not in sel.protected
+
+
+def test_select_window_force_includes_dropped_entry():
+    a = ContextArchive(protected_tokens=0)
+    e1 = a.add("x", "old")
+    a.drop([e1], protect=False)
+    assert a.expand(e1) == "old"
+    sel = a.select_window([e1], budget_tokens=0, force_ids=[e1])
+    assert sel.included == (e1,)
+    assert sel.omitted == ()

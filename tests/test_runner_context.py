@@ -1,0 +1,109 @@
+"""T7 runner 接入：tag / summary / omitted / tag 展开 / retention pin。"""
+from __future__ import annotations
+
+import json
+import pathlib
+
+from pap import runner
+from pap.context import RetentionSignals
+
+
+IR = {"intent": "mutate", "scope": {"paths": ["src/a.py", "src/b.py"]},
+      "mandate": {"id": "mnt_t", "intent": "mutate", "risk": "L1", "ttl": 900,
+                  "scope": {"paths": ["src/a.py", "src/b.py"]}}}
+
+
+def _ws(tmp_path: pathlib.Path) -> pathlib.Path:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/a.py").write_text("def a():\n    return 'AAA'\n", encoding="utf-8")
+    (tmp_path / "src/b.py").write_text("def b():\n    return 'BBB'\n", encoding="utf-8")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests/test_a.py").write_text("def test_t():\n    assert True\n",
+                                              encoding="utf-8")
+    return tmp_path
+
+
+def _need(*targets: str) -> str:
+    lines = ["=== META ===", "s: need", "conf: 0.5", "next: ME", "intent: mutate",
+             "tokens_used: 1 / 400", "verify: NOT_RUN(0)", "artifacts: []",
+             "=== DELTA ==="]
+    lines += [f"- need: observe {t}" for t in targets]
+    lines += ["=== NOTE ===", "看"]
+    return "\n".join(lines)
+
+
+def _line(user: str, key: str) -> str:
+    return next(line for line in user.splitlines() if line.startswith(key + "="))
+
+
+def _obs(user: str) -> dict:
+    return json.loads(_line(user, "obs")[len("obs="):])
+
+
+def test_obs_exposes_tag_and_l1_summary(tmp_path):
+    root = _ws(tmp_path)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        return {"text": _need("src/a.py")}
+
+    runner.drive(root=root, task="看 src/a.py", ir=IR, mandate=IR["mandate"],
+                 slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=2)
+    entry = _obs(seen[1])["src/a.py"]
+    assert entry["tag"].startswith("§E") and entry["tag"].endswith("§")
+    assert "函数" in entry["summary"]
+    assert "def a" not in json.dumps(entry, ensure_ascii=False)
+
+
+def test_same_sha_keeps_same_tag_and_summary(tmp_path):
+    """文件没变时 tag/summary 必须同字节，前缀缓存才不会被自己打穿。"""
+    root = _ws(tmp_path)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        return {"text": _need("src/a.py")}
+
+    runner.drive(root=root, task="看 src/a.py", ir=IR, mandate=IR["mandate"],
+                 slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=3)
+    first = _obs(seen[1])["src/a.py"]
+    second = _obs(seen[2])["src/a.py"]
+    assert first == second
+
+
+def test_budget_omits_then_tag_expands(tmp_path):
+    root = _ws(tmp_path)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        if len(seen) == 1:
+            return {"text": _need("src/a.py", "src/b.py")}
+        if len(seen) == 2:
+            return {"text": _need(_obs(u)["src/a.py"]["tag"])}
+        return {"text": _need("src/a.py")}
+
+    runner.drive(root=root, task="看两个文件", ir=IR, mandate=IR["mandate"],
+                 slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=3,
+                 context_budget=1, context_protected=0)
+    omitted = _line(seen[1], "omitted")
+    assert "§E1§" in omitted
+    assert "def a" not in _line(seen[1], "delta")
+    assert "def a" in _line(seen[2], "delta"), "显式 tag expand 必须绕过预算"
+
+
+def test_retention_pin_keeps_older_entry(tmp_path):
+    root = _ws(tmp_path)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        return {"text": _need("src/a.py", "src/b.py")}
+
+    signals = RetentionSignals(pin={"src/a.py"})
+    runner.drive(root=root, task="看两个文件", ir=IR, mandate=IR["mandate"],
+                 slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=2,
+                 context_budget=1, context_protected=0, retention=signals)
+    assert "def a" in _line(seen[1], "delta")
+    assert not any(line.startswith("omitted=") for line in seen[1].splitlines())

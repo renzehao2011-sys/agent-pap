@@ -71,7 +71,25 @@
 > **待办不写在这里。** 执行清单见 [`docs/TODO.md`](./docs/TODO.md)，
 > 路线设计见 [`docs/FUTURE_PROJECTS.md`](./docs/FUTURE_PROJECTS.md)。
 
-v1.7 留给上下文管理（T7）与长任务（T15），尚未开工。
+v1.7 留给上下文管理（T7）与长任务（T15）。
+
+### T7 v1.7.0：可回溯上下文底座（进行中，未发版）
+
+- `ContextArchive` 原文只追加、id/§E 指针可精确 expand；baseline 预算按
+  importance/新旧选择、omitted 显式；保护窗口按 token。
+- runner 观察接归档：obs 暴露 L0 tag / L1 summary，L2 锚点 / L3 全文沿用
+  两段式；每轮按 `context_budget_tokens` 选 L3，预算外的进 `omitted`；
+  `need: observe §E<n>§` 显式取回，且不会被预算挡住。
+- `context_policy` 的 claims/progress/audit 信号注入 archive（pin/boost/保护窗口），
+  新增 `context_budget_tokens`、`context_protected_tokens` 两个参数。
+- 不做 LLM 压缩；historian 留给 v1.7.1。
+
+### T22：会话交接 v1
+
+- TODO 大步骤边界支持 `<!-- handoff ... -->` 注释；`tools/handoff_summary.py`
+  生成当前进度 / 决策与原因 / 为什么这么解 / 踩坑 / 下一步隐含约束。
+- 工作区 `AGENTS.md` 在对话收尾时强制落盘迁移摘要；DSH 技能名修正为
+  `dsh-context-handoff`（kebab-case 才会被加载）。
 
 ---
 

@@ -249,6 +249,9 @@ def build_user(ir: dict, ctx_delta: dict | None = None) -> str:
     if ctx.get("obs"):
         # 执行体代跑观察后回填：只回结构化事实，不回文件全文（回全文会锚定旧接口）
         lines.append("obs=" + _sorted_json(ctx["obs"]))
+    if ctx.get("omitted"):
+        # T7：预算放不下的归档条目，显式给指针；不静默丢
+        lines.append("omitted=" + _sorted_json(sorted(ctx["omitted"])))
     if ctx.get("verify"):
         # 上一轮 verify 的结论与证据：失败时模型需要知道哪条断言挂了，不是只知道「失败了」
         lines.append("verify=" + _sorted_json(ctx["verify"]))

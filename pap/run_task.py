@@ -25,6 +25,9 @@ import sys
 import time
 
 from pap import claims as C
+from pap import config as _cfg
+from pap import context as ctxmod
+from pap import context_policy as CP
 from pap import compiler, inspect as insp, ledger, llm, runner, store
 from pap import build_system as bs
 
@@ -124,9 +127,14 @@ def main(argv: list[str] | None = None) -> int:
 
     # 4. 执行
     turns = args.turns or runner.guard_budget(args.task)
+    retention = CP.signals_from(
+        conn, "",
+        base_protected_tokens=int(_cfg.get(
+            "context_protected_tokens", ctxmod.DEFAULT_PROTECTED_TOKENS)))
     res = runner.drive(root=root, task=args.task, ir=ir, mandate=mandate, slot=args.slot,
                        call=lambda s, u, m: llm.call(args.model, s.encode(), u + HINT, m),
-                       test_path=test_path, model=args.model, max_turns=turns, dry_run=False)
+                       test_path=test_path, model=args.model, max_turns=turns, dry_run=False,
+                       retention=retention)
     kinds = ",".join(t.kind for t in res.turns) or "-"
     log(f"[3] turns={len(res.turns)}/{turns} [{kinds}] fmt_err={res.fmt_errors} "
         f"abort={res.aborted or '-'}")

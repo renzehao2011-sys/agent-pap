@@ -4,8 +4,8 @@
 > 不一次性搬 magic-context；按版本推进，每个版本只增加一个轴，并且都必须保住「原文可达」。
 > 参考实现：`@elvisw/dsh-magic-context` **0.18.16**（MIT）。只迁 `core` 逻辑，不迁 DSH 宿主接缝。
 >
-> **2026-12-19 进展**：v1.7.0 的内核已落 `pap/context.py` + `pap/context_policy.py`；
-> runner/长程 driver 的实际接入还没做（T7 仍是 ◐）。
+> **2026-12-19 进展**：v1.7.0 已落 `pap/context.py` + `pap/context_policy.py`，
+> 并接入 runner 的观察/预算/tag 展开；下一步 v1.7.1 historian（T7 仍是 ◐）。
 
 ## 0. 先修参考实现的两个丢点
 

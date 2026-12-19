@@ -45,6 +45,12 @@ SPEC: dict[str, dict[str, Any]] = {
     "MAX_BAD_RETRY": {
         "type": int, "min": 1, "max": 20,
         "unit": "次", "doc": "同一轮内最多容忍几次越界改动"},
+    "context_budget_tokens": {
+        "type": int, "min": 8000, "max": 64000,
+        "unit": "token", "doc": "每轮最多注入多少归档原文，超出进 omitted"},
+    "context_protected_tokens": {
+        "type": int, "min": 2000, "max": 32000,
+        "unit": "token", "doc": "最近多少 token 的归档条目标为受保护"},
     "guard_budget_base": {
         "type": int, "min": 2, "max": 30,
         "unit": "轮", "doc": "任务的基础轮次预算"},

@@ -24,8 +24,10 @@ from pathlib import Path
 from pap import build_system as bs
 from pap import envelope as E
 from pap import executor
+from pap import context as ctxmod
 
 OBS_RE = re.compile(r"^\s*-\s*need:\s*observe\s+(\S+)\s*$", re.M)
+POINTER_RE = re.compile(r"^§([EC])\d+§$")
 MUT_SET_RE = re.compile(r"^\s*-\s*mut:\s*(\S+?)#(\S+)\s+set\s+(\{.*\})\s*$", re.M)
 # .py 的函数替换不写 set {}：源码来自 NOTE 后的代码块，pointer 就是函数名
 # 不要求行尾：模型常顺手写成 `- mut: src/x.py#/func set {...}`（照搬配置文件的格式），
@@ -167,7 +169,9 @@ def set_json_pointer(path: Path, pointer: str, value) -> None:
 
 def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
           call, test_path: str, model: str = "deepseek-flash", max_turns: int = 6,
-          budget: int | None = None, dry_run: bool = False) -> Result:
+          budget: int | None = None, dry_run: bool = False,
+          context_budget: int | None = None, context_protected: int | None = None,
+          retention=None) -> Result:
     """跑一轮完整闭环。call(system, user, max_tokens) -> {"text": ...} 由调用方注入（便于离线测）。
 
     `budget` 默认从 `mandate.budget.tokens_out` 取 —— 原先硬编码 5000，
@@ -176,6 +180,10 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
     """
     if budget is None:
         budget = int((mandate.get("budget") or {}).get("tokens_out") or 1500)
+    if context_budget is None:
+        context_budget = int(_c("context_budget_tokens", CONTEXT_BUDGET_TOKENS))
+    if context_protected is None:
+        context_protected = int(_c("context_protected_tokens", CONTEXT_PROTECTED_TOKENS))
     root = Path(root)
     worker = executor.Worker(root, mandate)
     system = bs.build_system(slot).decode("utf-8")
@@ -183,7 +191,10 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
     retries = int(quirk.get("retry_on_format_error", 1))
     res = Result()
     obs_ctx: dict = {}
-    expand: dict = {}          # target -> 展开正文，每轮只保留最新一次
+    archive = ctxmod.ContextArchive(protected_tokens=max(0, context_protected))
+    target_entry: dict[str, int] = {}      # 当前 target 对应的归档条目
+    expanded_ids: set[int] = set()         # 当前可按 L3 发送的条目
+    forced_ids: set[int] = set()           # 模型用 tag 明确索取的条目（预算不挡）
     last_verify: dict = {}
     empty_streak = 0
     used_retry = 0
@@ -207,12 +218,21 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             ctx_delta["obs"] = ctx
         if last_verify:
             ctx_delta["verify"] = last_verify      # 上一轮测挂了什么，比「你错了」有用
-        if expand:
-            # 展开正文放段尾，不占 obs 的位置。
-            # 注意：必须取 expand 的**值**。原写法 list(expand) 只给出键（路径名），
-            # 模型永远收不到正文 —— 实测 g12 第 7 轮自述「obs 只有 exists/lines/sha」，
-            # 于是它只能猜分支名，把 amount/threshold 写成 flat/ship。
-            ctx_delta["delta"] = [expand[k] for k in expand]
+        if expanded_ids or forced_ids:
+            # T7：观察原文进 ContextArchive；每轮按 token 预算挑 L3 正文，
+            # 被预算挡住的条目放进 omitted（不静默丢）。
+            selected = archive.select_window(
+                expanded_ids | forced_ids, budget_tokens=context_budget,
+                force_ids=forced_ids)
+            if selected.included:
+                ctx_delta["delta"] = [
+                    {"tag": archive.pointer(eid), "path": archive.entry(eid).key,
+                     "text": archive.entry(eid).raw}
+                    for eid in selected.included
+                ]
+            if selected.omitted:
+                ctx_delta["omitted"] = [
+                    archive.pointer(eid) for eid in selected.omitted]
         if obs_ctx.get("__refuse__"):
             ctx_delta["refuse"] = obs_ctx.pop("__refuse__")
         if obs_ctx.get("__error__"):
@@ -231,6 +251,10 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             if blocked:
                 user += ("\n# 约束\n已观察过 " + ", ".join(blocked) +
                          "：本轮禁止再写 need: observe，必须给出 mut 或完整代码块。")
+        if archive.entries():
+            user += ("\n# 上下文指针\nobs 里的 tag（如 §E1§）指向归档原文；"
+                     "需要被省略的原文或旧版本时写 `need: observe §E1§`。"
+                     "omitted 是预算暂未放入的指针，不是内容丢失。\n")
         out = call(system, user, budget)
         _ti, _to = int(out.get("tokens_in", 0) or 0), int(out.get("tokens_out", 0) or 0)
         res.tokens_in += _ti
@@ -291,10 +315,47 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 empty_streak += 1
                 continue
             for target in needs:
+                kind = _pointer_kind(target)
+                if kind is not None:
+                    try:
+                        archive.expand(target)
+                    except (KeyError, ValueError):
+                        obs_ctx["__error__"] = f"上下文指针不可用：{target}"
+                        continue
+                    if kind != "E":
+                        obs_ctx["__error__"] = (
+                            f"{target} 是 compartment 指针，runner 在 v1.7.1 才接；"
+                            f"当前只支持 §E<n>§")
+                        continue
+                    forced_ids.add(archive.resolve_entry(target))
+                    continue
+                previous = obs_ctx.get(target) or {}
+                prev_id = target_entry.get(target)
                 o = worker.observe(target, detail=_should_detail(obs_ctx, target))
-                obs_ctx[target] = _obs_ctx(o, root / target)
+                source = _archive_source(o, root / target)
+                if source is None:
+                    obs_ctx[target] = _obs_ctx(o, root / target)
+                    old_id = target_entry.pop(target, None)
+                    if old_id is not None:
+                        expanded_ids.discard(old_id)
+                    continue
+                if (prev_id is not None and previous.get("sha") == o.sha
+                        and archive.entry(prev_id).raw == source):
+                    eid = prev_id
+                else:
+                    eid = archive.add("observation", source, key=target)
+                    if prev_id is not None and prev_id != eid:
+                        expanded_ids.discard(prev_id)
+                levels = ctxmod.observation_levels(archive.pointer(eid), source)
+                entry_ctx = _obs_ctx(o, root / target)
+                entry_ctx["tag"] = levels.pointer
+                entry_ctx["summary"] = levels.summary
+                obs_ctx[target] = entry_ctx
+                target_entry[target] = eid
                 if o.text:
-                    expand[target] = o.text
+                    expanded_ids.add(eid)
+            if retention is not None:
+                archive.apply_signals(retention)
             res.obs_rounds += 1
             empty_streak = 0
             res.turns.append(Turn(n, "observe", obs=dict(obs_ctx)))
@@ -491,6 +552,8 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
 
 BIG_FILE_LINES = 150
 MAX_BAD_RETRY = int(os.environ.get("PAP_MAX_BAD_RETRY") or 5)  # 默认；实际取值走 config
+CONTEXT_BUDGET_TOKENS = 32000
+CONTEXT_PROTECTED_TOKENS = ctxmod.DEFAULT_PROTECTED_TOKENS
 from pap import config as _cfg  # noqa: E402
 
 def _c(key: str, default):
@@ -577,6 +640,23 @@ def _should_detail(obs_ctx: dict, target: str) -> bool:
     只给锚点、不给展开时实测闭环 0/3：模型反复 observe 同一张表，最后改错路径。
     """
     return target in obs_ctx
+
+
+def _pointer_kind(token: str) -> str | None:
+    m = POINTER_RE.match(token)
+    return m.group(1) if m else None
+
+
+def _archive_source(o, p: Path) -> str | None:
+    """观察的原文进入归档；目录/缺失/二进制返回 None。"""
+    if o.text:
+        return o.text
+    try:
+        if p.is_file():
+            return p.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    return None
 
 
 def _obs_ctx(o, p: Path) -> dict:
