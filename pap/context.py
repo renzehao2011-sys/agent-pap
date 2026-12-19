@@ -116,6 +116,7 @@ class ContextArchive:
         self.protected_tokens = max(0, int(protected_tokens))
         self._entries: dict[int, ContextEntry] = {}
         self._compartments: dict[int, Compartment] = {}
+        self._pending_reclaim: set[int] = set()
         self._next_entry = 1
         self._next_compartment = 1
 
@@ -270,7 +271,38 @@ class ContextArchive:
             used += entry.tokens
         return out
 
-    def drop(self, refs, *, protect: bool = True) -> list[int]:
+    @property
+    def pending_reclaim(self) -> tuple[int, ...]:
+        return tuple(sorted(self._pending_reclaim))
+
+    def replace_reclaim_queue(self, refs) -> tuple[int, ...]:
+        """整队替换为当前待回收集合；只留下 live 的条目。"""
+        ids: set[int] = set()
+        for ref in refs:
+            eid = self.resolve_entry(ref)
+            if self._entries[eid].state == "live":
+                ids.add(eid)
+        self._pending_reclaim = ids
+        return tuple(sorted(ids))
+
+    def land_reclaim(self, *, protected_count: int = 1) -> list[int]:
+        """在允许的回收带里真正 drop 队列；保护窗口内/已固定条目留在队列外。
+
+        返回本轮 dropped 的 id。保护窗口内仍 live 的条目留在队列里，等
+        保护窗口移开再处理；pinned/已非 live 的条目从队列移除。
+        """
+        ids = set(self._pending_reclaim)
+        if not ids:
+            return []
+        dropped = self.drop(ids, protect=True, protected_count=protected_count)
+        for eid in ids:
+            e = self._entries.get(eid)
+            if e is None or e.state != "live" or e.pinned:
+                self._pending_reclaim.discard(eid)
+        return dropped
+
+    def drop(self, refs, *, protect: bool = True,
+             protected_count: int = 1) -> list[int]:
         """标记为 dropped（只改状态，原文仍在）。保护窗口内的不动。
 
         未知 id 直接报错；已经 dropped/compacted 的跳过。
@@ -278,7 +310,7 @@ class ContextArchive:
         ids = [_parse_ref(r)[1] if _parse_ref(r)[0] == "E" else None for r in refs]
         if any(i is None for i in ids):
             raise ValueError("drop 只接受条目指针（§E<n>§）")
-        protected = self.protected_ids() if protect else set()
+        protected = self.protected_ids(min_count=protected_count) if protect else set()
         dropped: list[int] = []
         for eid in ids:
             if eid not in self._entries:
@@ -287,6 +319,7 @@ class ContextArchive:
             if e.state != "live" or eid in protected:
                 continue
             e.state = "dropped"
+            self._pending_reclaim.discard(eid)
             dropped.append(eid)
         return dropped
 
@@ -309,6 +342,7 @@ class ContextArchive:
                 if entry.id == keep.id or entry.pinned:
                     continue
                 entry.state = "dropped"
+                self._pending_reclaim.discard(entry.id)
                 dropped.append(entry.id)
         return dropped
 
@@ -335,6 +369,7 @@ class ContextArchive:
             events=tuple(str(x) for x in events))
         for eid in ids:
             self._entries[eid].state = "compacted"
+            self._pending_reclaim.discard(eid)
         return cid
 
     def compartments(self) -> list[Compartment]:
@@ -356,6 +391,7 @@ class ContextArchive:
                 "facts": [[k, v] for k, v in c.facts],
                 "events": list(c.events),
             } for c in self.compartments()],
+            "pending_reclaim": sorted(self._pending_reclaim),
         }
 
     @classmethod
@@ -386,6 +422,10 @@ class ContextArchive:
                 facts=tuple((str(k), str(v)) for k, v in row.get("facts", [])),
                 events=tuple(str(x) for x in row.get("events", [])))
             out._next_compartment = max(out._next_compartment, cid + 1)
+        for eid in data.get("pending_reclaim", []):
+            eid = int(eid)
+            if eid in out._entries and out._entries[eid].state == "live":
+                out._pending_reclaim.add(eid)
         return out
 
 

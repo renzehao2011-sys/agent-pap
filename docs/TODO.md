@@ -13,7 +13,7 @@ python3 tools/lint_todo.py --list    # 真正未完成的是哪几项
 python3 -m pytest tests -q           # 测试数
 ```
 
-**当前真实状态**（2026-12-19 核对）：461 测试、19 道门禁全绿、v1.6.1，
+**当前真实状态**（2026-12-19 核对）：464 测试、19 道门禁全绿、v1.6.1，
 未完成 **8 项** —— D13 D14 **D16** **D17** H1 H2 T7 T9。
 已迁出 **3 项**：T10 / T15 / T19 → [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
@@ -49,11 +49,11 @@ T9 v2.0 澄清状态机已落；剩 planner questioner 与 D13 值）。
 2026-12-19：`pap/context.py`（archive/budget/tiers）、`pap/context_policy.py`
 （claims/progress/audit 保留信号）已落并带测试，**runner 观察/预算/tag 展开已接入**；
 **v1.7.1 historian（p1–p4、一次 repair、fail-closed、§C 原文可达）已落**；
-v1.7.2 压力核心 + runner L3 预算带已落；队列/force 持久 drop 待做。
+v1.7.2 压力核心 + runner L3 预算带 + 回收队列/force 持久 drop 已落；cache prefix/崩溃恢复待做。
 
 <!-- handoff
 step: T7-v1.7.2-pressure-core
-progress: v1.7.0 runner 接入 + v1.7.1 historian 已落；v1.7.2 压力核心 + runner L3 预算带已落（压力带、假定窗口、保护窗口 clamp、protected_ids 计数下限、execute 预算减半/force 归零、omitted 显式）；队列/force 持久 drop 待做。
+progress: v1.7.0 runner 接入 + v1.7.1 historian 已落；v1.7.2 压力核心 + runner L3 预算带 + 回收队列/force 持久 drop 已落（execute 落队列、force drop 保护窗口外 live expanded、旧指针仍可 expand）；cache prefix 稳定性记录与 runner 崩溃恢复待做。
 decision: 上下文核心放 L2，跨模块信号适配放 L4；信号通过 pin/boost/protect 注入。
 decision: 自审查只调整压缩力度，不掌握事实来源或删除权。
 decision: runner 每轮按 context_budget_tokens 选 L3；保护窗口/pinned 保留，其余进 omitted；tag 强制展开不受预算挡。
@@ -63,7 +63,9 @@ decision: 失败 fail-closed：两次都无合法 JSON 就不改 archive；trans
 decision: runner 可接收外部 ContextArchive；§C 与 §E 一样用 need: observe <tag> 取回（§C 返回原始 transcript）。
 decision: 压力读数用 token/window 判 defer/execute/force；窗口未知用 assumed_window，保护窗口 clamp(window×5%, 8k, 64k)。
 decision: protected_ids 支持至少保护最新 N 条；计数下限与 token 窗口同时生效。
-decision: runner 用上次 call 的 tokens_in 判带；execute 将 L3 渲染预算减半、force 归零；只影响渲染，条目状态不改。
+decision: runner 用上次 call 的 tokens_in 判带；execute 将 L3 渲染预算减半并落 pending 队列，force 再把保护窗口外 live expanded 条目 drop。
+decision: pending_reclaim 随 ContextArchive 序列化；被 drop 的条目只改状态，§E 仍可精确 expand。
+decision: 渲染省略的条目进入 pending_reclaim，下一轮 execute/force 才 land；defer 只排队不 drop。
 why: 低层不能 import 高层；原文可达和保守回收优先于压缩率。
 why: 摘要只在契约验证成功后替换渲染，失败时不留下半成品 compartment。
 why: 压力只决定何时允许回收；原文仍可 expand，保护窗口内不回收。
@@ -76,7 +78,7 @@ constraint: context 禁止 import claims/audit；所有信号必须在入口层�
 constraint: pinned 永不 drop；drop/compact 只改状态，expand 永远返回原文。
 constraint: runner 只 import context（L2）；context_policy（L4）由 step_run/run_task 组装后经 retention 传入。
 constraint: historian 只通过注入 call 调用模型；门禁测试用 stub，不调真模型。
-constraint: 当前 pressure 接入是渲染级预算收缩，不是持久回收队列；不要声称 force 已持久 drop。
+constraint: 当前回收队列已能持久 drop，但 runner 仍不持久化 archive；cache prefix 稳定性记录与崩溃恢复未做。
 -->
 
 ### T22 会话交接 · v1
@@ -187,7 +189,7 @@ MVP 跑通后，D/T 的优先级变了：**参数标定的业务价值已验证�
 |---|---|
 | **D13** 值 | claims 数据攒不起来（`run_once` 删库 + subs 去重走 direct），需真实使用历史 |
 | **D16** 值 | 需 200+ step 交织数据，约 2 小时 × 多轮 |
-| **T7 ◐** | v1.7 上下文管理（可回溯压缩）：v1.7.0 runner 接入 + v1.7.1 historian 已落；v1.7.2 压力核心 + runner L3 预算带已落，队列/force 持久 drop 待做；分版见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
+| **T7 ◐** | v1.7 上下文管理（可回溯压缩）：v1.7.0 runner 接入 + v1.7.1 historian 已落；v1.7.2 压力核心 + 回收队列/force drop 已落，cache prefix/崩溃恢复待做；分版见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | **T9 ◐** | v2.0 引导提问：v1 answer 锚点 + v2.0 clarify 状态机已落；剩 planner questioner + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 | **P0–P8** | 见 `ROADMAP_FULL.md`，含 GPU 训练层 |
 
@@ -398,7 +400,7 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 | # | 任务 | 阻塞在哪 |
 |---|---|---|
 | **T12** ✅ | ~~大文件完成率~~ **已测：大文件不是问题**（2026-12-06） | 3 条 ≥150 行 × 3 次 = 7/9（78%）vs 中小文件 8/9（89%），**差 11 个百分点 < 40% 判据**。g21 是特例（`after_coupon` 出现 10 次 + 精确单行任务）→ 转 D20 |
-| **T7 ◐** | v1.7 上下文管理（可回溯压缩） | T12 已结论：大文件不是瓶颈。**上下文管理现在的依据是「observe 撞上限」**（D20 已答：维持 2）；v1.7.0 runner 接入 + v1.7.1 historian 已落，v1.7.2 压力核心 + runner L3 预算带已落，队列/force 持久 drop 待做；见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
+| **T7 ◐** | v1.7 上下文管理（可回溯压缩） | T12 已结论：大文件不是瓶颈。**上下文管理现在的依据是「observe 撞上限」**（D20 已答：维持 2）；v1.7.0 runner 接入 + v1.7.1 historian 已落，v1.7.2 压力核心 + 回收队列/force drop 已落，cache prefix/崩溃恢复待做；见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | **T11 ✅** | 动态调参页面（已进 `FUTURE_PROJECTS` 版本外基础设施表） | 可独立做（T6 已完成） |
 | **T13** ✅ | 审查归档：`pap/reviews.py`（只写）+ `pap/reviews_query.py`（读）+ `reviews/R###.md` + `INDEX.md`<br>**已完成**见第五节 | — |
 | **T14 ✅** | **独立审查（用户定义的「自审查」）**：① `conf` 三档合成 ② 审查子 agent ③ 关键决策前 1/k 抽检<br>**验收含**：审查者必须读原始证据（diff / 测试结果 / hash），不读被审者自陈的 `PROGRESS.md` | 等 T13：没历史记录，k 只能靠估——正是 v1.5 治过的病。**现在只有「结构化自陈」，生成与审核没隔离** |

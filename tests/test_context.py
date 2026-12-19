@@ -154,3 +154,17 @@ def test_select_window_force_includes_dropped_entry():
     sel = a.select_window([e1], budget_tokens=0, force_ids=[e1])
     assert sel.included == (e1,)
     assert sel.omitted == ()
+
+
+def test_reclaim_queue_keeps_protected_and_round_trips():
+    a = ContextArchive(protected_tokens=0)
+    e1 = a.add("x", "old")
+    e2 = a.add("x", "newest")
+    assert a.replace_reclaim_queue([e1, e2]) == (e1, e2)
+    assert a.land_reclaim(protected_count=1) == [e1]
+    assert a.entry(e1).state == "dropped"
+    assert a.entry(e2).state == "live"
+    assert a.pending_reclaim == (e2,)
+    b = ContextArchive.from_dict(a.to_dict())
+    assert b.pending_reclaim == (e2,)
+    assert b.expand(e1) == "old"

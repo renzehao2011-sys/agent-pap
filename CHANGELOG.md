@@ -120,8 +120,10 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
   已知窗口时再叠加 token 保护窗口。
 - runner 已接压力读数：execute 将 L3 渲染预算减半，force 归零，omitted
   仍显式；保护窗口/保护计数用于回收保护，不影响普通预算选择。
-- 仍未做：持久回收队列 / force 持久 drop、cache prefix 稳定性记录、写入与
-  崩溃恢复；当前自动回收只是渲染级预算收缩。
+- `ContextArchive.pending_reclaim` 回收队列：defer 排队，execute/force 才 land；
+  force 再 drop 保护窗口外 live expanded 条目；队列随档案序列化，旧指针可 expand。
+- 仍未做：cache prefix 稳定性记录、runner 的写入与崩溃恢复（archive 可序列化，
+  但 runner 还未持久化它）。
 
 ---
 

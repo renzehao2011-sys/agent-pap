@@ -64,6 +64,7 @@ class Result:
     tokens_out: int = 0
     context_pressure: list[float] = field(default_factory=list)
     context_bands: list[str] = field(default_factory=list)
+    context_reclaimed: list[int] = field(default_factory=list)
     # **每次** LLM 调用的输出 token。必须按轮记：BUDGET=5000 是单步预算，
     # 而 tokens_out 是整任务累加（实测 559~18101）。拿累加值算「撞限率」
     # 会把 8 轮任务误判成严重超限 —— 口径错，结论就全错。
@@ -224,6 +225,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
     expanded_ids: set[int] = set()         # 当前可按 L3 发送的条目
     forced_ids: set[int] = set()           # 模型用 tag 明确索取的条目（预算不挡）
     forced_compartments: set[str] = set()   # 模型用 §C 明确索取的 compartment
+    reclaimed_ids: set[int] = set()
     last_verify: dict = {}
     last_tokens_in: int | None = None
     empty_streak = 0
@@ -251,6 +253,18 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             budget_for_turn = max(0, context_budget // 2)
         elif reading.band == "force":
             budget_for_turn = 0
+        if reading.band in ("execute", "force"):
+            dropped = archive.land_reclaim(
+                protected_count=pressure_policy.protected_count)
+            if reading.band == "force":
+                live_expanded = [eid for eid in expanded_ids
+                                 if archive.entry(eid).state == "live"]
+                dropped.extend(archive.drop(
+                    live_expanded, protect=True,
+                    protected_count=pressure_policy.protected_count))
+            if dropped:
+                reclaimed_ids.update(dropped)
+                res.context_reclaimed.extend(sorted(dropped))
         ctx_delta: dict = {}
         if ctx:
             ctx_delta["obs"] = ctx
@@ -277,9 +291,13 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 })
             if delta_items:
                 ctx_delta["delta"] = delta_items
-            if selected.omitted:
+            archive.replace_reclaim_queue(selected.omitted)
+            omitted_ids = set(selected.omitted)
+            omitted_ids.update(eid for eid in reclaimed_ids
+                               if eid not in selected.included)
+            if omitted_ids:
                 ctx_delta["omitted"] = [
-                    archive.pointer(eid) for eid in selected.omitted]
+                    archive.pointer(eid) for eid in sorted(omitted_ids)]
         if obs_ctx.get("__refuse__"):
             ctx_delta["refuse"] = obs_ctx.pop("__refuse__")
         if obs_ctx.get("__error__"):

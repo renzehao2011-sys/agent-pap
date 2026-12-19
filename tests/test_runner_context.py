@@ -169,3 +169,48 @@ def test_pressure_defer_keeps_both_expansions(tmp_path):
     )
     assert "omitted=" not in seen[1]
     assert "def a" in _line(seen[1], "delta") and "def b" in _line(seen[1], "delta")
+
+
+def test_pressure_execute_lands_queued_drop_and_reports_pointer(tmp_path):
+    root = _ws(tmp_path)
+    archive = ContextArchive(protected_tokens=0)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        if len(seen) == 1:
+            return {"text": _need("src/a.py", "src/b.py"), "tokens_in": 0}
+        return {"text": _need("src/a.py"), "tokens_in": 90_000}
+
+    res = runner.drive(
+        root=root, task="看两个文件", ir=IR, mandate=IR["mandate"],
+        slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=3,
+        context_budget=1, context_protected=0, context_window=128_000,
+        pressure_policy=PressurePolicy(protected_count=1),
+        context_archive=archive,
+    )
+    assert archive.entry(1).state == "dropped"
+    assert 1 in res.context_reclaimed
+    assert "§E1§" in _line(seen[2], "omitted")
+    assert archive.expand(1) == "def a():\n    return 'AAA'\n"
+
+
+def test_pressure_force_drops_unprotected_expanded_entries(tmp_path):
+    root = _ws(tmp_path)
+    archive = ContextArchive(protected_tokens=0)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        return {"text": _need("src/a.py", "src/b.py"), "tokens_in": 120_000}
+
+    res = runner.drive(
+        root=root, task="看两个文件", ir=IR, mandate=IR["mandate"],
+        slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=2,
+        context_budget=32_000, context_protected=0, context_window=128_000,
+        pressure_policy=PressurePolicy(protected_count=1),
+        context_archive=archive,
+    )
+    assert archive.entry(1).state == "dropped"
+    assert archive.entry(2).state == "live"
+    assert 1 in res.context_reclaimed
