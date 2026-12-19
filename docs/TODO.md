@@ -13,8 +13,8 @@ python3 tools/lint_todo.py --list    # 真正未完成的是哪几项
 python3 -m pytest tests -q           # 测试数
 ```
 
-**当前真实状态**（2026-12-19 核对）：466 测试、19 道门禁全绿、v1.6.1，
-未完成 **8 项** —— D13 D14 **D16** **D17** H1 H2 T7 T9。
+**当前真实状态**（2026-12-19 核对）：470 测试、19 道门禁全绿、v1.6.1，
+未完成 **8 项** —— D13 D14 **D16** **D17** H1 H2 T9 T23。
 已迁出 **3 项**：T10 / T15 / T19 → [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
 > **D16 曾被我误标 ✅**：2026-12-07 的「补 ✅」脚本按「整行有没有 ✅」判定，
@@ -22,7 +22,7 @@ python3 -m pytest tests -q           # 测试数
 > 2026-12-18 修：状态只看第一格。
 
 **这 8 项没有一项是「纯代码、不依赖数据、不改架构」的。**
-T20 / T21 / T22 已完成（2026-12-19），上一批能做的（S3 / T18 / D19 / D23）也都已完成。
+T7 / T20 / T21 / T22 已完成（2026-12-19），上一批能做的（S3 / T18 / D19 / D23）也都已完成。
 
 按依赖顺序：
 
@@ -30,7 +30,8 @@ T20 / T21 / T22 已完成（2026-12-19），上一批能做的（S3 / T18 / D19 
 |---|---|---|
 | 缺数据 | D13 / D14 | 真实使用历史、长思考样本 |
 | 要跑实验 | H1 / H2 | ~25 次真模型调用，判据在 `HYPOTHESES_GRAIN.md` |
-| 架构 | T7 → T9 | 本仓核心；长程编排层已迁 `pap-longrun` |
+| 架构 | T9 | 依赖 D13；T7 已完成 |
+| 宿主 | T23 | 需要 DSH 插件/会话钩子（T7 只在 agent-pap runner 生效） |
 
 ### T7 上下文管理 · 分版
 
@@ -50,11 +51,11 @@ T9 v2.0 澄清状态机已落；剩 planner questioner 与 D13 值）。
 （claims/progress/audit 保留信号）已落并带测试，**runner 观察/预算/tag 展开已接入**；
 **v1.7.1 historian（p1–p4、一次 repair、fail-closed、§C 原文可达）已落**；
 v1.7.2 压力、runner L3 预算带、回收队列/force drop、archive 原子存取、cache prefix 记录已落；
-v1.7.3 按需检索待做。
+v1.7.3 关键词检索与 runner `need: search` 已落；T7 完成。
 
 <!-- handoff
-step: T7-v1.7.2-pressure-core
-progress: v1.7.0 runner 接入 + v1.7.1 historian 已落；v1.7.2 压力、L3 预算带、回收队列/force drop、archive.save/load 原子存取、prefix hash 记录已落；旧 §E/§C 仍可 expand。
+step: T7-v1.7.3-search
+progress: v1.7.0 runner 接入 + v1.7.1 historian + v1.7.2 压力/回收/存取 + v1.7.3 关键词检索与 `need: search` 全部已落；旧 §E/§C 仍可 expand；T7 完成。
 decision: 上下文核心放 L2，跨模块信号适配放 L4；信号通过 pin/boost/protect 注入。
 decision: 自审查只调整压缩力度，不掌握事实来源或删除权。
 decision: runner 每轮按 context_budget_tokens 选 L3；保护窗口/pinned 保留，其余进 omitted；tag 强制展开不受预算挡。
@@ -69,19 +70,24 @@ decision: pending_reclaim 随 ContextArchive 序列化；被 drop 的条目只�
 decision: 渲染省略的条目进入 pending_reclaim，下一轮 execute/force 才 land；defer 只排队不 drop。
 decision: ContextArchive 用 to_dict/from_dict + 临时文件 replace 做原子存取；坏文件/未知 schema fail-loud。
 decision: Result 记录每次模型调用的 prefix hash 与是否复用；runner 自己不自动写 archive。
+decision: 检索先用短词/关键词匹配 entry 与 compartment，不向量；返回 snippet + 指针，预算放不下进 omitted。
+decision: runner 的 `need: search <query>` 结果进 user 的 `search=`，模型再用 observe 指针按需 expand。
 why: 低层不能 import 高层；原文可达和保守回收优先于压缩率。
 why: 摘要只在契约验证成功后替换渲染，失败时不留下半成品 compartment。
 why: 压力只决定何时允许回收；原文仍可 expand，保护窗口内不回收。
+why: 模型不需要全量历史；按需检索能把上下文留给当前决策。
 pitfall: 参考实现 baseline 按旧到新遍历，预算不够时会静默丢弃新摘要。
 pitfall: 压缩占位符依赖内部 seq 才能 expand，模型只看得到 §C 指针。
 pitfall: tag 索取若仍受预算约束会“请求了却看不到”，所以强制展开优先于 budget。
 pitfall: 压缩占位符必须走 §C 原文 transcript，不能要求模型知道内部日志 seq；§C expand 不依赖 seq。
 pitfall: 没有 usage 时必须 defer；窗口未知不能假装有精确保护窗口，只能先假定窗口判级、保护窗口退回计数下限。
+pitfall: 搜索只回 snippet 时必须保留指针和 total；没有命中要明确 total=0，不能假装搜不到就是没有。
 constraint: context 禁止 import claims/audit；所有信号必须在入口层计算后传入。
 constraint: pinned 永不 drop；drop/compact 只改状态，expand 永远返回原文。
 constraint: runner 只 import context（L2）；context_policy（L4）由 step_run/run_task 组装后经 retention 传入。
 constraint: historian 只通过注入 call 调用模型；门禁测试用 stub，不调真模型。
 constraint: archive 能原子存取，但 runner 不自动落盘；T15 若需崩溃恢复，负责保存/加载 archive。
+constraint: 检索只做关键词匹配，不引入向量/embedding；DSH 对话宿主适配是独立的 T23。
 -->
 
 ### T22 会话交接 · v1
@@ -192,8 +198,9 @@ MVP 跑通后，D/T 的优先级变了：**参数标定的业务价值已验证�
 |---|---|
 | **D13** 值 | claims 数据攒不起来（`run_once` 删库 + subs 去重走 direct），需真实使用历史 |
 | **D16** 值 | 需 200+ step 交织数据，约 2 小时 × 多轮 |
-| **T7 ◐** | v1.7 上下文管理（可回溯压缩）：v1.7.0 runner 接入 + v1.7.1 historian + v1.7.2 压力/回收已落；**v1.7.3 按需检索待做**；分版见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
+| **T7 ✅** | ~~v1.7 上下文管理（可回溯压缩）~~ **已完成**（2026-12-19）：v1.7.0 接入 → v1.7.1 historian → v1.7.2 压力/回收/存取 → v1.7.3 关键词检索；DSH 宿主适配另立 T23；见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | **T9 ◐** | v2.0 引导提问：v1 answer 锚点 + v2.0 clarify 状态机已落；剩 planner questioner + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
+| **T23** | DSH 对话上下文宿主适配：把 T7 接到当前 DSH 会话的 pre-step/compaction/窗口；T7 目前只在 agent-pap runner 自动生效 |
 | **P0–P8** | 见 `ROADMAP_FULL.md`，含 GPU 训练层 |
 
 > T15 / T19 / T10 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）。本仓不再有这三项待办。
@@ -403,11 +410,12 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 | # | 任务 | 阻塞在哪 |
 |---|---|---|
 | **T12** ✅ | ~~大文件完成率~~ **已测：大文件不是问题**（2026-12-06） | 3 条 ≥150 行 × 3 次 = 7/9（78%）vs 中小文件 8/9（89%），**差 11 个百分点 < 40% 判据**。g21 是特例（`after_coupon` 出现 10 次 + 精确单行任务）→ 转 D20 |
-| **T7 ◐** | v1.7 上下文管理（可回溯压缩） | T12 已结论：大文件不是瓶颈。**上下文管理现在的依据是「observe 撞上限」**（D20 已答：维持 2）；v1.7.0 runner 接入 + v1.7.1 historian + v1.7.2 压力/回收已落，v1.7.3 按需检索待做；见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
+| **T7 ✅** | ~~v1.7 上下文管理（可回溯压缩）~~ **已完成**（2026-12-19）：v1.7.0 runner 接入 + v1.7.1 historian + v1.7.2 压力/回收/存取 + v1.7.3 关键词检索；DSH 宿主适配另立 T23 | 见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | **T11 ✅** | 动态调参页面（已进 `FUTURE_PROJECTS` 版本外基础设施表） | 可独立做（T6 已完成） |
 | **T13** ✅ | 审查归档：`pap/reviews.py`（只写）+ `pap/reviews_query.py`（读）+ `reviews/R###.md` + `INDEX.md`<br>**已完成**见第五节 | — |
 | **T14 ✅** | **独立审查（用户定义的「自审查」）**：① `conf` 三档合成 ② 审查子 agent ③ 关键决策前 1/k 抽检<br>**验收含**：审查者必须读原始证据（diff / 测试结果 / hash），不读被审者自陈的 `PROGRESS.md` | 等 T13：没历史记录，k 只能靠估——正是 v1.5 治过的病。**现在只有「结构化自陈」，生成与审核没隔离** |
-| **T9 ◐** | v2.0 引导提问（`ask` 类任务 + `REQUIREMENTS.md` 编号 + `claims` 的 `answer` 证据）<br>**v1/v2.0 已落**：答案绑段、clarify 状态机、need 门、headless ASSUME；**剩** planner questioner + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | 等 T7 已满足；D13 值仍待 |
+| **T9 ◐** | v2.0 引导提问（`ask` 类任务 + `REQUIREMENTS.md` 编号 + `claims` 的 `answer` 证据）<br>**v1/v2.0 已落**：答案绑段、clarify 状态机、need 门、headless ASSUME；**剩** planner questioner + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T7 已完成；D13 值仍待 |
+| **T23** | DSH 对话上下文宿主适配：把 T7 接到当前 DSH 会话的 pre-step/compaction/窗口 | T7 只在 agent-pap runner 生效；需要 DSH 插件/会话钩子 |
 
 > T15 / T10（以及 T19）已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 

@@ -7,7 +7,8 @@
 > **2026-12-19 进展**：v1.7.0 runner 接入已落；v1.7.1 historian
 > （`pap/historian.py`，p1–p4 / 一次 repair / fail-closed / §C 原文可达）已落；
 > v1.7.2 压力、runner L3 预算带、回收队列/force drop、archive 原子存取与
-> cache prefix 记录已落；下一步 v1.7.3 按需检索（T7 仍是 ◐）。
+> cache prefix 记录已落；v1.7.3 关键词检索与 `need: search` 已落（T7 ✅）。
+> DSH 对话宿主适配不在本计划内，记 T23。
 
 ## 0. 先修参考实现的两个丢点
 
@@ -117,6 +118,14 @@ pinned 条目永远不 drop；任何信号都不能改原文；重复项去重�
   fail-loud；加载后队列、drop 状态与原文都保留。
 - runner 记录每次调用的 `context_prefix_hashes / context_prefix_reused`；
   runner 自己不自动落盘 archive，持久化由上层（T15）保存/恢复。
+
+## v1.7.3 实施清单（已落）
+
+- `ContextArchive.search(query, limit, budget_tokens)`：短词/关键词匹配 entry 与
+  compartment（tiers/facts/events）；只回 snippet + 指针，不返回全文，不向量。
+- 搜索结果按分数排序；预算放不下的候选进 `omitted` 指针，`total` 记录命中数。
+- runner 支持 `need: search <关键词>`；结果进 user 的 `search=`，模型再用
+  `need: observe §E/§C` 按需 expand。
 
 **版本迭代规则**：
 

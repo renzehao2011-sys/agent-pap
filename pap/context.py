@@ -23,6 +23,7 @@ SCHEMA_VERSION = 1
 DEFAULT_PROTECTED_TOKENS = 8000
 TIERS = ("p1", "p2", "p3", "p4")
 _REF_RE = re.compile(r"^§([EC])(\d+)§$")
+_TERM_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|\d+|[\u4e00-\u9fff]+")
 
 
 def estimate_tokens(text: str) -> int:
@@ -86,6 +87,22 @@ class EntrySelection:
     protected: tuple[int, ...]
 
 
+@dataclass(frozen=True)
+class SearchHit:
+    pointer: str
+    kind: str
+    score: int
+    snippet: str
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    query: str
+    hits: tuple[SearchHit, ...]
+    omitted: tuple[str, ...]
+    total: int
+
+
 def observation_levels(pointer: str, src: str) -> ObservationLevels:
     """为一段源码生成四级视图；不在这里改归档状态。"""
     try:
@@ -107,6 +124,39 @@ def _parse_ref(ref) -> tuple[str, int]:
     if len(s) > 1 and s[0] in "EC" and s[1:].isdigit():
         return s[0], int(s[1:])
     raise ValueError(f"不认识上下文指针：{ref!r}")
+
+
+def search_terms(query: str) -> list[str]:
+    out: list[str] = []
+    for match in _TERM_RE.finditer(query or ""):
+        term = match.group(0).lower()
+        if term not in out:
+            out.append(term)
+    return out
+
+
+def _score(text: str, terms: list[str]) -> int:
+    low = text.lower()
+    total = 0
+    for term in terms:
+        count = low.count(term)
+        if count == 0:
+            return 0
+        total += count
+    return total
+
+
+def _snippet(text: str, terms: list[str], width: int = 120) -> str:
+    low = text.lower()
+    spots = [low.find(term) for term in terms]
+    spots = [pos for pos in spots if pos >= 0]
+    if not spots:
+        return " ".join(text[:width].split())
+    pos = min(spots)
+    start = max(0, pos - 40)
+    end = min(len(text), pos + width)
+    body = " ".join(text[start:end].split())
+    return ("…" if start > 0 else "") + body + ("…" if end < len(text) else "")
 
 
 class ContextArchive:
@@ -377,6 +427,41 @@ class ContextArchive:
 
     def compartments(self) -> list[Compartment]:
         return [self._compartments[k] for k in sorted(self._compartments)]
+
+    def search(self, query: str, *, limit: int = 8,
+               budget_tokens: int = 2000) -> SearchResult:
+        """短词/关键词检索（不向量、不依赖宿主 FTS）；结果只给 snippet 指针。"""
+        terms = search_terms(query)
+        if not terms:
+            raise ValueError("search query 至少要有可检索词")
+        raw: list[tuple[int, str, str, str]] = []
+        for entry in self.entries():
+            hay = f"{entry.key}\n{entry.kind}\n{entry.raw}"
+            score = _score(hay, terms)
+            if score:
+                raw.append((score, self.pointer(entry.id), "entry",
+                            _snippet(hay, terms)))
+        for comp in self.compartments():
+            keys = " ".join(self._entries[eid].key for eid in comp.covered)
+            hay = "\n".join(list(comp.tiers.values()) + [keys,
+                *[f"{k} {v}" for k, v in comp.facts], *comp.events])
+            score = _score(hay, terms)
+            if score:
+                raw.append((score, self.compartment_pointer(comp.id), "compartment",
+                            _snippet(hay, terms)))
+        raw.sort(key=lambda item: (-item[0], item[1]))
+        chosen = raw[:max(0, int(limit))]
+        hits: list[SearchHit] = []
+        omitted: list[str] = []
+        used = 0
+        for score, pointer, kind, snippet in chosen:
+            cost = estimate_tokens(f"{pointer} {kind} {snippet}")
+            if used + cost <= max(0, int(budget_tokens)):
+                hits.append(SearchHit(pointer, kind, score, snippet))
+                used += cost
+            else:
+                omitted.append(pointer)
+        return SearchResult(query, tuple(hits), tuple(omitted), len(raw))
 
     # ---- serialization ---------------------------------------------------
     def to_dict(self) -> dict:

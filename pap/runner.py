@@ -29,6 +29,7 @@ from pap import context as ctxmod
 from pap import pressure as pressure_mod
 
 OBS_RE = re.compile(r"^\s*-\s*need:\s*observe\s+(\S+)\s*$", re.M)
+SEARCH_RE = re.compile(r"^\s*-\s*need:\s*search\s+(.+?)\s*$", re.M)
 POINTER_RE = re.compile(r"^§([EC])\d+§$")
 MUT_SET_RE = re.compile(r"^\s*-\s*mut:\s*(\S+?)#(\S+)\s+set\s+(\{.*\})\s*$", re.M)
 # .py 的函数替换不写 set {}：源码来自 NOTE 后的代码块，pointer 就是函数名
@@ -68,6 +69,7 @@ class Result:
     context_reclaimed: list[int] = field(default_factory=list)
     context_prefix_hashes: list[str] = field(default_factory=list)
     context_prefix_reused: list[bool] = field(default_factory=list)
+    search_rounds: int = 0
     # **每次** LLM 调用的输出 token。必须按轮记：BUDGET=5000 是单步预算，
     # 而 tokens_out 是整任务累加（实测 559~18101）。拿累加值算「撞限率」
     # 会把 8 轮任务误判成严重超限 —— 口径错，结论就全错。
@@ -94,6 +96,13 @@ def parse_need(text: str) -> list[str]:
     if env:
         return [m.group(1) for m in OBS_RE.finditer("\n".join(env.delta))]
     return [m.group(1) for m in OBS_RE.finditer(text)]
+
+
+def parse_search(text: str) -> list[str]:
+    env = _safe_env(text)
+    body = "\n".join(env.delta) if env else text
+    return [m.group(1).strip() for m in SEARCH_RE.finditer(body)
+            if m.group(1).strip()]
 
 
 def _clean_func(name: str) -> str:
@@ -229,6 +238,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
     forced_ids: set[int] = set()           # 模型用 tag 明确索取的条目（预算不挡）
     forced_compartments: set[str] = set()   # 模型用 §C 明确索取的 compartment
     reclaimed_ids: set[int] = set()
+    search_state: list[dict] | None = None
     last_verify: dict = {}
     last_tokens_in: int | None = None
     prefix_state = {"prev": ""}
@@ -281,6 +291,9 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             ctx_delta["obs"] = ctx
         if last_verify:
             ctx_delta["verify"] = last_verify      # 上一轮测挂了什么，比「你错了」有用
+        if search_state is not None:
+            ctx_delta["search"] = search_state
+            search_state = None
         if expanded_ids or forced_ids or forced_compartments:
             # T7：观察原文进 ContextArchive；每轮按 token 预算挑 L3 正文，
             # 被预算挡住的条目放进 omitted（不静默丢）。
@@ -331,6 +344,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             user += ("\n# 上下文指针\nobs 里的 tag（如 §E1§）指向归档原文；"
                      "需要被省略的原文或旧版本时写 `need: observe §E1§`；"
                      "compartment 指针 §C<n>§ 走同一个 observe 语法。"
+                     "检索归档/压缩段时写 `need: search <关键词>`。"
                      "omitted 是预算暂未放入的指针，不是内容丢失。\n")
         _record_prefix(user)
         out = call(system, user, budget)
@@ -375,6 +389,26 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 return _finish(root, res)
 
         needs = parse_need(text)
+        searches = parse_search(text)
+        if searches and not extract_code(text):
+            payload = []
+            for query in searches:
+                result = archive.search(
+                    query, limit=SEARCH_HIT_LIMIT, budget_tokens=SEARCH_BUDGET_TOKENS)
+                payload.append({
+                    "query": query,
+                    "total": result.total,
+                    "hits": [{"pointer": h.pointer, "kind": h.kind,
+                              "score": h.score, "snippet": h.snippet}
+                             for h in result.hits],
+                    "omitted": list(result.omitted),
+                })
+            search_state = payload
+            res.search_rounds += 1
+            res.turns.append(Turn(n, "search", detail=" | ".join(searches)))
+            empty_streak = 0
+            if not needs:
+                continue
         if needs and not extract_code(text):
             same = obs_ctx.get("__same__", {}).get(needs[0], 0) + 1
             obs_ctx.setdefault("__same__", {})[needs[0]] = same
@@ -634,6 +668,8 @@ BIG_FILE_LINES = 150
 MAX_BAD_RETRY = int(os.environ.get("PAP_MAX_BAD_RETRY") or 5)  # 默认；实际取值走 config
 CONTEXT_BUDGET_TOKENS = 32000
 CONTEXT_PROTECTED_TOKENS = ctxmod.DEFAULT_PROTECTED_TOKENS
+SEARCH_HIT_LIMIT = 8
+SEARCH_BUDGET_TOKENS = 2000
 from pap import config as _cfg  # noqa: E402
 
 def _c(key: str, default):

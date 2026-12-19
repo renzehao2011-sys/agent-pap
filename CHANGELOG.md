@@ -126,6 +126,14 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
   drop 状态保留。`Result` 记录每次模型调用的 prefix hash/复用。
 - runner 本身不自动落盘 archive；需要崩溃恢复的上层（T15）负责保存/加载。
 
+### T7 v1.7.3：按需检索（实现已落，未发版）
+
+- `ContextArchive.search`：关键词匹配 entry 与 compartment（p1–p4 / facts / events），
+  只返回 snippet + 指针，不向量；预算放不下的命中进 `omitted`。
+- runner 支持 `need: search <关键词>`，结果进入 user 的 `search=`；模型再用
+  `need: observe §E/§C` 按需 expand。
+- T7 的 v1.7.0–v1.7.3 轴全部落完；DSH 对话宿主适配另记 T23，不在 T7 内核内。
+
 ---
 
 ## [v1.6.0] - 2026-12-07

@@ -33,6 +33,14 @@ def _need(*targets: str) -> str:
     return "\n".join(lines)
 
 
+def _search(query: str) -> str:
+    return "\n".join([
+        "=== META ===", "s: need", "conf: 0.5", "next: ME", "intent: mutate",
+        "tokens_used: 1 / 400", "verify: NOT_RUN(0)", "artifacts: []",
+        "=== DELTA ===", f"- need: search {query}", "=== NOTE ===", "搜",
+    ])
+
+
 def _line(user: str, key: str) -> str:
     return next(line for line in user.splitlines() if line.startswith(key + "="))
 
@@ -232,3 +240,30 @@ def test_runner_records_prefix_hash_per_model_call(tmp_path):
     assert len(res.context_prefix_reused) == len(seen)
     assert res.context_prefix_reused[0] is False
     assert all(len(h) == 12 for h in res.context_prefix_hashes)
+
+
+def test_need_search_returns_snippet_and_tag_expands(tmp_path):
+    root = _ws(tmp_path)
+    archive = ContextArchive()
+    archive.add("observation", "needle coupon", key="src/a.py")
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        if len(seen) == 1:
+            return {"text": _search("needle")}
+        if len(seen) == 2:
+            return {"text": _need("§E1§")}
+        return {"text": _need("src/a.py")}
+
+    res = runner.drive(
+        root=root, task="搜一下", ir=IR, mandate=IR["mandate"],
+        slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=3,
+        context_archive=archive,
+    )
+    payload = json.loads(_line(seen[1], "search")[len("search="):])
+    assert payload[0]["query"] == "needle"
+    assert payload[0]["hits"][0]["pointer"] == "§E1§"
+    assert "needle" in payload[0]["hits"][0]["snippet"]
+    assert "needle coupon" in _line(seen[2], "delta")
+    assert res.search_rounds == 1
