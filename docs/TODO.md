@@ -28,7 +28,7 @@ T7 / T20 / T21 / T22 / T23 已完成（2026-12-19），上一批能做的（S3 /
 
 | 顺序 | 项 | 说明 |
 |---|---|---|
-| 1 | T9 → T15 接线 | questioner/clarify 与 pap-longrun O6 DecisionGate 协议已落；接 T15 driver 的 planner→gap check→再问→执行循环；D13 值仍等真实数据 |
+| 1 | T9 → T15 接线 | questioner/clarify、O6 DecisionGate 与 T15 初始规划循环（真实 T9 集成测试）已落；继续 T15 driver 的 plan.md/DAG/门禁/审查/执行；D13 值仍等真实数据 |
 | 2 | T23 可选增强（插空） | pending 持久化、自动 search hint；不阻塞主干 |
 | 3 | T15 / T19（pap-longrun） | 等 T9；T7/T23 已具备，再做长程联调 |
 | 数据 | D13 / D14 / D16 | 真实使用历史、长思考样本、200+ step 交织数据；边跑边攒 |
@@ -256,7 +256,7 @@ constraint: 复查前不改 v_lean、预算等已冻结默认值；如结果推�
 | **D13** 值 | claims 数据攒不起来（`run_once` 删库 + subs 去重走 direct），需真实使用历史 |
 | **D16** 值 | 需 200+ step 交织数据，约 2 小时 × 多轮 |
 | **T7 ✅** | ~~v1.7 上下文管理（可回溯压缩）~~ **已完成**（2026-12-19）：v1.7.0 接入 → v1.7.1 historian → v1.7.2 压力/回收/存取 → v1.7.3 关键词检索；DSH 宿主适配另立 T23；见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
-| **T9 ◐** | v2.0 引导提问：v1 answer 锚点 + v2.0 clarify + v3 planner questioner 模块已落（支持 plan/gaps 多轮）；剩 T15 接线 + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
+| **T9 ◐** | v2.0 引导提问：v1 answer 锚点 + v2.0 clarify + v3 planner questioner 模块已落（支持 plan/gaps 多轮）；T15 初始规划接线已落，剩 T15 driver/执行前置 + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 | **T23 ✅** | ~~DSH 对话上下文宿主适配~~ **已完成（用户验收：每个对话可用）**：profile-wide 插件已装，`t7_context` 与自动 force 可用；historian/自动 hint 等为可选后续 |
 | **P0–P8** | 见 `ROADMAP_FULL.md`，含 GPU 训练层 |
 
@@ -471,7 +471,7 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 | **T11 ✅** | 动态调参页面（已进 `FUTURE_PROJECTS` 版本外基础设施表） | 可独立做（T6 已完成） |
 | **T13** ✅ | 审查归档：`pap/reviews.py`（只写）+ `pap/reviews_query.py`（读）+ `reviews/R###.md` + `INDEX.md`<br>**已完成**见第五节 | — |
 | **T14 ✅** | **独立审查（用户定义的「自审查」）**：① `conf` 三档合成 ② 审查子 agent ③ 关键决策前 1/k 抽检<br>**验收含**：审查者必须读原始证据（diff / 测试结果 / hash），不读被审者自陈的 `PROGRESS.md` | 等 T13：没历史记录，k 只能靠估——正是 v1.5 治过的病。**现在只有「结构化自陈」，生成与审核没隔离** |
-| **T9 ◐** | v2.0 引导提问（`ask` 类任务 + `REQUIREMENTS.md` 编号 + `claims` 的 `answer` 证据）<br>**v1/v2.0/v3 questioner 已落**：答案绑段、clarify 状态机、need 门、headless ASSUME、questioner 模块；**剩** T15 接线 + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T7 已完成；D13 值仍待 |
+| **T9 ◐** | v2.0 引导提问（`ask` 类任务 + `REQUIREMENTS.md` 编号 + `claims` 的 `answer` 证据）<br>**v1/v2.0/v3 questioner 已落**：答案绑段、clarify 状态机、need 门、headless ASSUME、questioner 模块；**T15 初始规划 front-end 已接**；剩 T15 driver/执行前置 + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T7 已完成；D13 值仍待 |
 | **T23 ✅** | ~~DSH 对话上下文宿主适配~~ **已完成（每个对话可用）** | 见 [`T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) |
 
 > T15 / T10（以及 T19）已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。

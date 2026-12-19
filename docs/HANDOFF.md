@@ -345,7 +345,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
 | 要跑实验 | `H3` 前期负结论复查（R1–R7） | 清单见 [`EARLY_NEGATIVE_RECHECK.md`](./EARLY_NEGATIVE_RECHECK.md)；每条先在当前错误集/门禁下预注册，旧 JSON 不能直接当结论 |
-| 架构 | `T9` v2.0 引导提问（◐ v1/v2.0/v3 questioner 已落） | `answer` 锚点 + clarify/need/runner guard/headless + questioner 模块已落；剩 T15 接线 + **D13 值**；计划见 [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
+| 架构 | `T9` v2.0 引导提问（◐ v1/v2.0/v3 questioner 已落） | `answer` 锚点 + clarify/need/runner guard/headless + questioner 模块已落；T15 初始规划 front-end 已接；剩 T15 driver/执行前置 + **D13 值**；计划见 [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。
 

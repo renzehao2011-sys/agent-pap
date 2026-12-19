@@ -60,8 +60,8 @@ D13 的「值」等真实使用历史，但 `answer` 证据链的**机制**可�
 
 ## 仍未做
 
-- T15 把 clarify 状态机接进 driver；`need` 作为计划任务的依赖检查。
-- T15/planner 调用 `questioner.propose_ambiguity` 的接线（模块已提供 API）。
+- T15 初始规划循环已接（pap-longrun `planning_loop.py`）；T15 driver 尚未把 clarify 状态机接进执行，`need` 作为计划任务的依赖检查也未做。
+- T15/planner 调用 `questioner.propose_ambiguity` 的 plan/gaps 多轮接线已通过真实 agent-pap 集成测试；执行阶段 planner 仍未实现。
 - D13 的 `claims.ttl_steps` 数值标定。
 
 ## v3 questioner 模块（已落）
