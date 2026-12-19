@@ -25,6 +25,7 @@ from pap import build_system as bs
 from pap import envelope as E
 from pap import executor
 from pap import context as ctxmod
+from pap import pressure as pressure_mod
 
 OBS_RE = re.compile(r"^\s*-\s*need:\s*observe\s+(\S+)\s*$", re.M)
 POINTER_RE = re.compile(r"^§([EC])\d+§$")
@@ -61,6 +62,8 @@ class Result:
     # 「BUDGET=5000 撞限率」这类参数永远没有数据可标定（D15）。
     tokens_in: int = 0
     tokens_out: int = 0
+    context_pressure: list[float] = field(default_factory=list)
+    context_bands: list[str] = field(default_factory=list)
     # **每次** LLM 调用的输出 token。必须按轮记：BUDGET=5000 是单步预算，
     # 而 tokens_out 是整任务累加（实测 559~18101）。拿累加值算「撞限率」
     # 会把 8 轮任务误判成严重超限 —— 口径错，结论就全错。
@@ -171,7 +174,8 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
           call, test_path: str, model: str = "deepseek-flash", max_turns: int = 6,
           budget: int | None = None, dry_run: bool = False,
           context_budget: int | None = None, context_protected: int | None = None,
-          retention=None, context_archive=None) -> Result:
+          retention=None, context_archive=None,
+          context_window: int | None = None, pressure_policy=None) -> Result:
     """跑一轮完整闭环。call(system, user, max_tokens) -> {"text": ...} 由调用方注入（便于离线测）。
 
     `budget` 默认从 `mandate.budget.tokens_out` 取 —— 原先硬编码 5000，
@@ -182,8 +186,14 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
         budget = int((mandate.get("budget") or {}).get("tokens_out") or 1500)
     if context_budget is None:
         context_budget = int(_c("context_budget_tokens", CONTEXT_BUDGET_TOKENS))
+    if pressure_policy is None:
+        pressure_policy = pressure_mod.DEFAULT_POLICY
     if context_protected is None:
-        context_protected = int(_c("context_protected_tokens", CONTEXT_PROTECTED_TOKENS))
+        if context_window is not None:
+            derived = pressure_mod.protection_window_tokens(context_window, pressure_policy)
+            context_protected = derived if derived is not None else 0
+        else:
+            context_protected = int(_c("context_protected_tokens", CONTEXT_PROTECTED_TOKENS))
     root = Path(root)
     res = Result()
     if ir.get("ambiguity"):
@@ -215,6 +225,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
     forced_ids: set[int] = set()           # 模型用 tag 明确索取的条目（预算不挡）
     forced_compartments: set[str] = set()   # 模型用 §C 明确索取的 compartment
     last_verify: dict = {}
+    last_tokens_in: int | None = None
     empty_streak = 0
     used_retry = 0
 
@@ -232,6 +243,14 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
         # （__same__ 计数、__error__ 回填、__refuse__ 标记）。
         # 原写法只排除 __same__，其余内部键会被当成 target 一起发给模型。
         ctx = {k: v for k, v in obs_ctx.items() if not k.startswith("__")}
+        reading = pressure_mod.pressure(last_tokens_in, context_window, pressure_policy)
+        res.context_pressure.append(reading.percent)
+        res.context_bands.append(reading.band)
+        budget_for_turn = context_budget
+        if reading.band == "execute":
+            budget_for_turn = max(0, context_budget // 2)
+        elif reading.band == "force":
+            budget_for_turn = 0
         ctx_delta: dict = {}
         if ctx:
             ctx_delta["obs"] = ctx
@@ -241,8 +260,11 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             # T7：观察原文进 ContextArchive；每轮按 token 预算挑 L3 正文，
             # 被预算挡住的条目放进 omitted（不静默丢）。
             selected = archive.select_window(
-                expanded_ids | forced_ids, budget_tokens=context_budget,
-                force_ids=forced_ids)
+                expanded_ids | forced_ids, budget_tokens=budget_for_turn,
+                force_ids=forced_ids,
+                # 保护窗口里的“至少 N 条”是回收保护；渲染的 token 预算
+                # 仍只按预算选，否则 8 条以内永远不会省略。
+                protected_count=1)
             delta_items = [
                 {"tag": archive.pointer(eid), "path": archive.entry(eid).key,
                  "text": archive.entry(eid).raw}
@@ -283,6 +305,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                      "omitted 是预算暂未放入的指针，不是内容丢失。\n")
         out = call(system, user, budget)
         _ti, _to = int(out.get("tokens_in", 0) or 0), int(out.get("tokens_out", 0) or 0)
+        last_tokens_in = _ti
         res.tokens_in += _ti
         res.tokens_out += _to
         res.turn_tokens.append(_to)
@@ -303,6 +326,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                 res.turns.append(Turn(n, "fmt_error", detail=bad))
                 out = call(system, user + "\n# 上一轮违规\n" + hints[bad], budget)
                 _ti, _to = int(out.get("tokens_in", 0) or 0), int(out.get("tokens_out", 0) or 0)
+                last_tokens_in = _ti
                 res.tokens_in += _ti
                 res.tokens_out += _to
                 res.turn_tokens.append(_to)

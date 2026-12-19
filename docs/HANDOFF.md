@@ -2,7 +2,7 @@
 
 > **给接手的 AI 的说明书。** 先读完这一页，再动手。
 >
-> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 459 测试 ｜ 19 道门禁
+> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 461 测试 ｜ 19 道门禁
 
 ---
 
@@ -49,7 +49,7 @@ agent-pap/
 │   ├── cases/*.json         26 条金标任务
 │   ├── run.py               单条跑 + 五步记录
 │   └── repeat.py            重复度量
-├── tests/                  459 个测试
+├── tests/                  461 个测试
 ├── tools/                  19 道门禁里的 13 道 + 自检工具
 ├── experiments/            44 个实验脚本
 │   └── out/                 结果 JSON + log.tsv（实验日志）
@@ -115,7 +115,7 @@ agent-pap/
 | 项 | 值 |
 |---|---|
 | 版本 | v1.6.1 |
-| 测试 | **459 通过** |
+| 测试 | **461 通过** |
 | 门禁 | **19 道**（`bash run.sh`） |
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 17 个全部可覆盖 |
@@ -340,7 +340,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 要跑实验 | `D17` T8b 重测（◐） | `guard_budget` 已重测；`MAX_BAD_RETRY` 仍需 ≥5 条金标 × n≥6 |
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
-| 架构 | `T7` v1.7 上下文管理（◐ v1.7.0/v1.7.1 已落） | runner 已接入 + historian 已落；v1.7.2 压力核心已落，runner 自动回收带待做；分版见 [`docs/T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
+| 架构 | `T7` v1.7 上下文管理（◐ v1.7.0/v1.7.1 已落） | runner 已接入 + historian 已落；v1.7.2 压力核心 + runner L3 预算带已落，队列/force 持久 drop 待做；分版见 [`docs/T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | 架构 | `T9` v2.0 引导提问（◐ v1/v2.0 已落） | `answer` 锚点 + clarify/need/runner guard/headless 已落；剩 planner questioner + **D13 值**；计划见 [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。

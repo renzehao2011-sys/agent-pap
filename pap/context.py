@@ -207,7 +207,7 @@ class ContextArchive:
             self.drop_duplicates()
 
     def select_window(self, ids, *, budget_tokens: int,
-                      force_ids=()) -> EntrySelection:
+                      force_ids=(), protected_count: int = 1) -> EntrySelection:
         """在 token 预算内选择条目。
 
         pinned 与 force 条目一定保留；保护窗口内的条目也保留；其余按
@@ -232,8 +232,9 @@ class ContextArchive:
         used_protected = 0
         rest = sorted((e for e in picked if not e.pinned and e.id not in force),
                       key=lambda e: e.id, reverse=True)
+        protected_count = max(1, int(protected_count))
         for i, entry in enumerate(rest):
-            if i > 0 and used_protected + entry.tokens > self.protected_tokens:
+            if i >= protected_count and used_protected + entry.tokens > self.protected_tokens:
                 break
             protected.add(entry.id)
             used_protected += entry.tokens

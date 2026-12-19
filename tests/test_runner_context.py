@@ -5,7 +5,8 @@ import json
 import pathlib
 
 from pap import runner
-from pap.context import ContextArchive, RetentionSignals, TIERS
+from pap.context import ContextArchive, RetentionSignals, TIERS, estimate_tokens
+from pap.pressure import PressurePolicy
 
 
 IR = {"intent": "mutate", "scope": {"paths": ["src/a.py", "src/b.py"]},
@@ -127,3 +128,44 @@ def test_compartment_pointer_expands_raw_transcript(tmp_path):
                  context_archive=archive)
     delta = _line(seen[1], "delta")
     assert "§C1§" in delta and "RAW-A" in delta and "RAW-B" in delta
+
+
+def test_pressure_execute_band_shrinks_l3_budget(tmp_path):
+    root = _ws(tmp_path)
+    src_a = (root / "src/a.py").read_text(encoding="utf-8")
+    src_b = (root / "src/b.py").read_text(encoding="utf-8")
+    budget = estimate_tokens(src_a) + estimate_tokens(src_b)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        return {"text": _need("src/a.py", "src/b.py"), "tokens_in": 90_000}
+
+    runner.drive(
+        root=root, task="看两个文件", ir=IR, mandate=IR["mandate"],
+        slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=2,
+        context_budget=budget, context_protected=0, context_window=128_000,
+        pressure_policy=PressurePolicy(protected_count=1),
+    )
+    assert "omitted=" in seen[1], "execute 带必须压低 L3 预算并显式 omitted"
+
+
+def test_pressure_defer_keeps_both_expansions(tmp_path):
+    root = _ws(tmp_path)
+    src_a = (root / "src/a.py").read_text(encoding="utf-8")
+    src_b = (root / "src/b.py").read_text(encoding="utf-8")
+    budget = estimate_tokens(src_a) + estimate_tokens(src_b)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        return {"text": _need("src/a.py", "src/b.py"), "tokens_in": 1_000}
+
+    runner.drive(
+        root=root, task="看两个文件", ir=IR, mandate=IR["mandate"],
+        slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=2,
+        context_budget=budget, context_protected=0, context_window=128_000,
+        pressure_policy=PressurePolicy(protected_count=1),
+    )
+    assert "omitted=" not in seen[1]
+    assert "def a" in _line(seen[1], "delta") and "def b" in _line(seen[1], "delta")

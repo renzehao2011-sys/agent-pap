@@ -118,8 +118,10 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
   假定窗口、`clamp(window × 5%, 8k, 64k)` 保护窗口。
 - `ContextArchive.protected_ids` 增加 `min_count`，支持至少保护最新 N 条；
   已知窗口时再叠加 token 保护窗口。
-- 本轮只有纯逻辑；runner 的 execute/force 自动改写带、队列与崩溃恢复
-  留给下一轮，不能把“压力核心已落”说成“自动回收已生效”。
+- runner 已接压力读数：execute 将 L3 渲染预算减半，force 归零，omitted
+  仍显式；保护窗口/保护计数用于回收保护，不影响普通预算选择。
+- 仍未做：持久回收队列 / force 持久 drop、cache prefix 稳定性记录、写入与
+  崩溃恢复；当前自动回收只是渲染级预算收缩。
 
 ---
 
