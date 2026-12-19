@@ -34,7 +34,8 @@ Prompt / 输出 / 上下文管理 / 工具剪枝 / 缓存命中 / 自审查。
 
 **实测结论**（不要重新发明）：
 - system 段从 2100B 缩到 686B，通过率从 2/3 升到 3/3（`docs/PARAM_SENSITIVITY.md`）
-- 工具剪枝是负收益：12 工具 30/30 → 1 工具 26/30（同前）
+- 工具剪枝早期负结果（单次、且 observe/verify 被一起砍，待复核）：
+  12 工具 30/30 → 1 工具 26/30（同前）
 - 缓存有结构上限 `(blocks-1)/blocks`，`v_lean` 已到 0.674/0.667（同前）
 
 ---
@@ -99,10 +100,11 @@ agent-pap/
 | `docs/FUTURE_PROJECTS.md` | 近期版本计划（v1.7–v2.2）的设计意图 |
 | `docs/ROADMAP_FULL.md` | 远期 P0–P8（假设约束全解除） |
 | `docs/TWO_LINES.md` | **轻重线**：Light（手机能跑）/ Heavy（离线调参） |
-| `docs/OPTIMIZATION_ROADMAP.md` | 方法论评估：哪些算法已证伪 |
+| `docs/OPTIMIZATION_ROADMAP.md` | 方法论评估：哪些算法能用/不适用、哪些早期结果待复核 |
 | [`docs/SESSION_HANDOFF_PLAN.md`](./SESSION_HANDOFF_PLAN.md) | 会话交接：TODO `handoff` 注释 + 迁移摘要生成器；工作区 `AGENTS.md` 放收尾规则 |
 | [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T9 引导提问分版：v1 answer 锚点 + v2.0 clarify + v3 questioner 模块已落；T15 接线 / D13 值待做 |
 | [`docs/T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) | T23 DSH 宿主适配 ✅（每个对话可用）：profile-wide 插件已装；historian/自动 hint 为可选后续 |
+| [`docs/TOOL_PRUNING_RECHECK.md`](./TOOL_PRUNING_RECHECK.md) | 工具剪枝早期负结果的证据核对、混杂因素与复现设计；当前待复核 |
 
 **容易搞混的三点**：
 1. `TODO.md` 有两种视图（按分类 L/X/H、按来源 A–H），同一编号出现两次。**状态以 ✅ 为准，两处必须一致**，由 `tools/lint_todo.py` 强制

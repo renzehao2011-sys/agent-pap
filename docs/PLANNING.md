@@ -14,7 +14,7 @@
 | **[`TODO.md`](./TODO.md)** | **唯一的待办真相源**。现在做什么、卡在哪、怎么验 | 动手时只看这份 |
 | **[`FUTURE_PROJECTS.md`](./FUTURE_PROJECTS.md)** | **近期版本计划**：v1.7 / v2.0 / v2.1 / v2.2 各自的设计意图与判据 | 想知道「下个版本是什么样」 |
 | **[`ROADMAP_FULL.md`](./ROADMAP_FULL.md)** | **远期完整路线**：P0–P8，假设约束全部解除 | 想知道「条件齐了能做多大」 |
-| **[`OPTIMIZATION_ROADMAP.md`](./OPTIMIZATION_ROADMAP.md)** | **方法论评估**：哪些算法能用、不适用、已证伪 | 想引入新优化方法时先查这份 |
+| **[`OPTIMIZATION_ROADMAP.md`](./OPTIMIZATION_ROADMAP.md)** | **方法论评估**：哪些算法能用、不适用、哪些早期结果待复核 | 想引入新优化方法时先查这份 |
 | **[`TWO_LINES.md`](./TWO_LINES.md)** | **轻重线**：Light（手机能跑）/ Heavy（离线调参）怎么分、交界契约 | 改架构、加依赖之前 |
 
 **还有两份是限制条件，不是计划**：
@@ -52,7 +52,7 @@
 - 要知道「现在干什么」→ 只看 `TODO.md`
 - 要知道「下个版本长什么样」→ `FUTURE_PROJECTS.md`
 - 要知道「远期还能做什么」→ `ROADMAP_FULL.md`
-- 要引入一个新算法 → 先查 `OPTIMIZATION_ROADMAP.md` 是否已证伪
+- 要引入一个新算法 → 先查 `OPTIMIZATION_ROADMAP.md` 的适用性与证据强度
 - 要加依赖 / 改架构 → 先查 `TWO_LINES.md` 属于哪条线
 
 ---

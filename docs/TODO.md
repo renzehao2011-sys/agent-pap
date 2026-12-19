@@ -38,7 +38,10 @@ T7 / T20 / T21 / T22 / T23 已完成（2026-12-19），上一批能做的（S3 /
 > `MIPROv2 / OPRO / TextGrad / ProTeGi / Shapley / NSGA-II / GRPO / HSIC`。
 > 当前 Heavy 只实现 `grid/random/ablation`，`heavy/train` 只有接口，无
 > `config/params.json` 产物。前四个被 system 段冻结/前提不成立挡住；
-> Shapley/NSGA-II 用在工具剪枝已被证伪；GRPO 等 GPU + 轨迹库；HSIC 等长上下文数据。
+> Shapley/NSGA-II 的工具剪枝只有早期单次负结果（30/30→26/30，且实际把
+> observe/verify 也砍了），**尚未在错误集/门禁体系下复核，不能叫已证伪**；
+> GRPO 等 GPU + 轨迹库；HSIC 等长上下文数据。详见
+> [`TOOL_PRUNING_RECHECK.md`](./TOOL_PRUNING_RECHECK.md)。
 > 它们是路线图候选，不是现在可以开工的 7 项之一。
 
 ### T7 上下文管理 · 分版

@@ -1,0 +1,61 @@
+# 工具剪枝负结果复核（待考究）
+
+> 2026-12-20。用户指出：早期「工具剪枝已证伪」是错误集/门禁体系建立前的
+> AI 自述，不能直接当定论。这里核对原始证据，并记录复现时要改什么。
+
+## 1. 先给结论
+
+**不能再说“已证伪”，只能叫“早期单次实验的负结果，待复核”。**
+
+原始实验不是完全没落盘：`experiments/results/tool_prune.json` 存在，包含
+6 个任务 × 5 次的 60 行记录；全量 12 工具 30/30，选中工具 26/30。
+但它是早期 Sprint 2a 的单次实验，**没有在当前错误集/门禁体系下复跑**，
+也没有独立复核。
+
+## 2. 这个实验实际测了什么
+
+看 `experiments/tool_prune.py`：
+
+- 条件是「全量 12 个工具」对「`select_or_all(probe, TOOLS)` 选出的工具」；
+- 结果文件里 `picked == ["act"]`；
+- 也就是说，“选中”条件把 `observe` 和 `verify` 也一起砍掉了，不只是砍
+  9 个无关工具；
+- 因此它更接近「砍掉能力边界会变差」，**不是**“Shapley/NSGA-II 无法在
+  保留必要能力的前提下选出相关工具”。
+
+这只能作为“不要盲目砍能力边界”的早期警示，不能拿来否定智能工具选择。
+把 `observe`/`verify` 误删，是实验设计混杂因素，不是“工具越少越差”的
+充分证据。
+
+## 3. 复现实验应怎么改
+
+- 先用当前错误集与门禁体系，预注册判据；
+- 至少比较：
+  1. 全量工具；
+  2. 保留 `observe`/`act`/`verify` + 删除无关工具（对照组）；
+  3. 任务条件化选择（Shapley / NSGA-II / 其他排序）且保证能力边界不丢；
+- 每个条件多重复、同任务同参考实现，只改工具清单，记录
+  PASS / token / 延迟 / 选错工具的案例；
+- 把“能力边界剪枝”和“无关工具降噪”分开报告；n 不足时不能下“有效/无效”结论；
+- 先看是否真的减少无关工具，再看质量是否下降；不能再用只命中 `act` 的选择器。
+
+## 4. 可参考的仓库（先做资料，不替代实验）
+
+这些是检索到的补充，不是本项目结论：
+
+- MIPROv2：<https://github.com/stanfordnlp/dspy>
+- OPRO：<https://github.com/google-deepmind/opro>
+- TextGrad：<https://github.com/zou-group/textgrad>
+- ProTeGi：<https://github.com/microsoft/LNOps/tree/main/prompt_optimization>
+- GRPO：<https://github.com/huggingface/trl>；verl 也可作分布式实现参考
+  （<https://pypi.org/pypi/verl/json>）
+- NSGA-II：<https://github.com/anyoptimization/pymoo>
+- Shapley 工具重要性：AgentSHAP 论文
+  <https://ar5iv.labs.arxiv.org/html/2512.12597>
+- 工具 schema 剪枝：Tool-Prune 论文
+  <https://arxiv.org/html/2612.12523>；MCPAgentBench
+  <https://github.com/Brunestuder/MCPAgentBench>
+- HSIC：<https://github.com/jamesyoung0623/HSIC>（偏图像检测的 HSIC
+  bottleneck，只能作理论/实现参考，不能直接当 LLM 上下文方案）
+
+用户也会补充参考仓库；等两边资料齐了，再决定是否立成正式实验任务。

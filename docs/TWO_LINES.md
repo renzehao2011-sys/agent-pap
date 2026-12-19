@@ -322,7 +322,7 @@ v1.6 搜出的 `ANCHOR_MIN_LINES=48` 拿到 v1.9 上可能反而更差——中�
 |---|---|---|
 | **O1 prompt** | L0 `build_system`（system 段，**冻结**）+ user 段构造 | 部分（user 段已调过） |
 | **O2 plan** | 无对应（当前是单任务闭环） | **不存在**（T15 才有） |
-| **O3 tool_prune** | L2 `executor`（锚点展开）+ L4 工具质检 | 有（已证伪剪能力边界有害） |
+| **O3 tool_prune** | L2 `executor`（锚点展开）+ L4 工具质检 | 早期负结果，待复核（见 `TOOL_PRUNING_RECHECK.md`） |
 | **O4 review** | L3 `audit`（自陈）+ T14（真审查） | 部分（T14 未做） |
 | **O5 execute** | L5 `pipeline`/`step_run` + L2 `runner`/`executor` | 完整 |
 | **O6 output** | L0 `envelope` | 完整（`invalid_envelope`） |
