@@ -43,6 +43,21 @@ def test_py_mut_replaces_only_that_function(tmp_path):
     assert "return n + 1" in body
 
 
+def test_success_path_returns_code_hash(tmp_path):
+    """ERR-028：PASS 分支提前 return，也必须经过 _finish 算出 code_hash。
+
+    第一版把 code_hash 只加在函数末尾，而成功路径走 PASS 的提前 return ——
+    真跑一次 PASS 后 tests 表里的 code_hash 是 NULL（T18 完全没生效）。
+    """
+    root = _ws(tmp_path)
+    text = _env("- mut: src/a.py#/target", "def target(n):\n    return n + 1\n")
+    res = runner.drive(root=root, task="改 src/a.py 的 target", ir=IR, mandate=MANDATE,
+                       slot="v_lean", call=lambda s, u, m: {"text": text},
+                       test_path="tests/test_a.py", max_turns=2)
+    assert res.verify.startswith("PASS"), res.line()
+    assert len(res.code_hash) == 16, f"成功路径 code_hash={res.code_hash!r}"
+
+
 def test_py_mut_unknown_function_adds_it(tmp_path):
     """函数不存在时是「新增」，不是错误。
 

@@ -159,7 +159,7 @@ def run_once(quiet: bool = False, model: str | None = None) -> int:
                     "按三区给：META / DELTA / NOTE；代码块放在 NOTE 之后。\n")
         res = runner.drive(root=WS, task=TASK, ir=ir, mandate=mandate, slot="v_project",
                            call=lambda s_, u_, m_: {"text": llm.call(model, s_.encode(),
-                                                                      u_ + fmt_hint, m)["text"]},
+                                                                      u_ + fmt_hint, m_)["text"]},
                            test_path="tests/test_coupon.py", model=model,
                            max_turns=runner.guard_budget(
                                TASK, int(mandate.get("budget", {}).get("steps", 6) or 6)),

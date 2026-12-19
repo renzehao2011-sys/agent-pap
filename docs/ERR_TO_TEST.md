@@ -6,11 +6,11 @@
 ## 为什么不都做成门禁
 
 2026-12-06 的 T16 已经决定过：**全写会让门禁繁杂，没人看等于没有**。
-2026-12-10 复查确认：那 9 条「只有测试」的 S0/S1 错误**功能上已经守着了**——
+2026-12-10 复查确认：当时那 9 条「只有测试」的 S0/S1 错误**功能上已经守着了**——
 `pytest` 是第 17 道门禁，红了 `run.sh` 就红。
 
 **真正的问题不是「没门禁」，是「测试挂了看不出是哪条错误复发了」。**
-380 个测试里某个断言炸了，得翻日志才知道它对应哪个历史错误。
+几百个测试里某个断言炸了，得翻日志才知道它对应哪个历史错误。
 
 所以有了这张表 + `tests/err_registry.py`。
 
@@ -33,19 +33,20 @@ python3 tools/errlook.py ERR-007    # 查某一条
 
 输出直接给 `pytest` 命令，复制就能复现。
 
-## 当前登记（9 条）
+## 当前登记（10 条）
 
 | ERR | 问题 | 守着它的测试 |
 |---|---|---|
-| 001 | 假信封：NOTE 和结构化字段对不上 | `test_envelope.py`（3 条） |
+| 001 | 假信封：NOTE 和结构化字段对不上 | `test_pipeline_note_truth.py::test_pipeline_note_carries_verdict_not_wishful_success` |
 | 007 | delta 只传了键没传值 | `test_delta_carries_body_not_key` |
 | 009 | 写错函数名被当成「新增」 | `test_wrong_name_caught` |
-| 010 | bad_source 原因不回填 | `test_obs_has_no_internal_keys` |
+| 010 | bad_source 原因不回填 | `test_retry_carries_error_reason` |
 | 013 | ab 脚本硬编码 + 伪造 | `test_ab_harness.py`（3 条） |
 | 017 | 改名后检查器失效但测试仍绿 | `test_import_parser_strips_pap_prefix` |
-| 022 | 自陈当自审查 + 假检查 | `test_audit.py`（2 条） |
-| 025 | 依赖倒挂 | `test_layer_boundary.py`（2 条） |
-| 028 | 部分出口未覆盖 | `test_code_hash_roi.py`（2 条） |
+| 022 | 自陈当自审查 + 假检查 | `test_reporting_done_without_evidence_cannot_proceed` + `test_still_working_with_empty_done_is_fine` |
+| 025 | pap 依赖 experiments | `test_pap_never_imports_experiments` + `test_all_pap_modules_importable` |
+| 028 | 部分出口未覆盖 | `test_success_path_returns_code_hash` |
+| 030 | pipeline --model 的 lambda 用了未定义变量 m | `test_pipeline_note_carries_verdict_not_wishful_success` |
 
 ## 新增错误时
 

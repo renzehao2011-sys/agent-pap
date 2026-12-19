@@ -3,11 +3,11 @@
 ## 为什么不是「把每条错误做成一道门禁」
 
 2026-12-06 的 T16 已经决定过：**全写会让门禁繁杂，没人看等于没有**。
-2026-12-10 复查：那 9 条「只有 pytest 测试」的 S0/S1 错误，
-**功能上已经守着了**（pytest 是第 18 道门禁，红了 run.sh 就红）。
+2026-12-10 复查：当时那 9 条「只有 pytest 测试」的 S0/S1 错误，
+**功能上已经守着了**（pytest 是 run.sh 的最后一道门禁，红了 run.sh 就红）。
 
 真正的问题不是「没门禁」，是「**失败了看不出是哪条错误复发了**」：
-380 个测试里某个断言炸了，得翻日志才知道它对应哪个历史错误。
+几百个测试里某个断言炸了，得翻日志才知道它对应哪个历史错误。
 
 ## 所以这张表解决什么
 
@@ -36,9 +36,8 @@ ERR_TO_TESTS: dict[str, dict] = {
     "ERR-001": {
         "问题": "假信封：NOTE 里写的东西和结构化字段对不上",
         "tests": [
-            "tests/test_envelope.py::test_banned_prose_rejected",
-            "tests/test_envelope.py::test_parse_roundtrip",
-            "tests/test_envelope.py::test_meta_prefix_reads_six_without_body",
+            "tests/test_pipeline_note_truth.py::"
+            "test_pipeline_note_carries_verdict_not_wishful_success",
         ],
     },
     "ERR-007": {
@@ -52,7 +51,7 @@ ERR_TO_TESTS: dict[str, dict] = {
     "ERR-010": {
         "问题": "bad_source 的原因不回填，模型只能盲猜",
         "tests": [
-            "tests/test_context_hygiene.py::test_obs_has_no_internal_keys",
+            "tests/test_context_hygiene.py::test_retry_carries_error_reason",
         ],
     },
     "ERR-013": {
@@ -72,22 +71,28 @@ ERR_TO_TESTS: dict[str, dict] = {
     "ERR-022": {
         "问题": "把「结构化自陈」当成「自审查」，还配了假检查",
         "tests": [
-            "tests/test_audit.py::test_goal_drift_asks_me",
-            "tests/test_audit.py::test_parallel_hallucination_narrows",
+            "tests/test_audit.py::test_reporting_done_without_evidence_cannot_proceed",
+            "tests/test_audit.py::test_still_working_with_empty_done_is_fine",
         ],
     },
     "ERR-025": {
-        "问题": "依赖倒挂：A 层 import B 层",
+        "问题": "pap/ 依赖 experiments（step_run import ab，从第一天就 import 不了）",
         "tests": [
-            "tests/test_layer_boundary.py::test_a_layer_does_not_import_b_layer",
-            "tests/test_layer_boundary.py::test_b_layer_is_optional",
+            "tests/test_line_boundary.py::test_pap_never_imports_experiments",
+            "tests/test_line_boundary.py::test_all_pap_modules_importable",
         ],
     },
     "ERR-028": {
         "问题": "改动只覆盖部分出口，测试全绿但主路径一次没生效",
         "tests": [
-            "tests/test_code_hash_roi.py::test_none_is_not_false",
-            "tests/test_code_hash_roi.py::test_code_changing_true_when_two_hashes",
+            "tests/test_runner_py_mut.py::test_success_path_returns_code_hash",
+        ],
+    },
+    "ERR-030": {
+        "问题": "pipeline --model 的 lambda 用了未定义变量 m，模型路径一跑就 NameError",
+        "tests": [
+            "tests/test_pipeline_note_truth.py::"
+            "test_pipeline_note_carries_verdict_not_wishful_success",
         ],
     },
 }

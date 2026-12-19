@@ -28,8 +28,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TODO = ROOT / "docs" / "TODO.md"
 
-#: `| **D19** ... |` 或 `| **D19 ✅** ... |`
-ROW = re.compile(r"^\|\s*\*\*([DTS]\d+[a-z]?|H\d+)\*?\*?\s*([^|]*)\|")
+#: `| **D19** ... |` 或 `| **D19 ✅** ... |`（E-R 这种带连字符的编号也要认）
+ROW = re.compile(r"^\|\s*\*\*([DTS]\d+[a-z]?|H\d+|E-R)\*?\*?\s*([^|]*)\|")
 
 
 def collect(text: str) -> dict[str, list[bool]]:

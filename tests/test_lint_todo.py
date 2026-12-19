@@ -35,3 +35,10 @@ def test_consistent_todo_ok():
 def test_todo_items_excludes_done():
     text = "| **D19** ✅ | x |\n| **D20** | y |\n"
     assert lint_todo.todo_items(text) == ["D20"]
+
+
+def test_er_prefix_is_tracked():
+    """E-R 也是待办条目，状态不一致时必须能被抓到。"""
+    text = "| **E-R** ✅ | x |\n| **E-R** | y |\n"
+    bad = lint_todo.check(text)
+    assert len(bad) == 1 and "E-R" in bad[0]

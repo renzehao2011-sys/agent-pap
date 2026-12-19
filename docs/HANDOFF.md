@@ -2,13 +2,13 @@
 
 > **给接手的 AI 的说明书。** 先读完这一页，再动手。
 >
-> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 391 测试 ｜ 17 道门禁
+> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 395 测试 ｜ 17 道门禁
 
 ---
 
 ## 0. 第一件事：先读错误集
 
-**在做任何改动之前，先读 [`error-dataset`](https://github.com/renzehao2011-sys/error-dataset) 仓库的 29 条 ERR。**
+**在做任何改动之前，先读 [`error-dataset`](https://github.com/renzehao2011-sys/error-dataset) 仓库的 30 条 ERR。**
 
 理由：这个项目**大部分坑都踩过了**，而且每一条都有编号、有现象原文、有根因、有预防清单。
 不读就动手，等于把已经付过学费的错误重犯一遍。
@@ -17,10 +17,10 @@
 git clone https://github.com/renzehao2011-sys/error-dataset
 cd error-dataset
 cat SPEC.md                 # 错误档案的格式约定
-cat errors/README.md        # 29 条的索引
+cat errors/README.md        # 30 条的索引
 ```
 
-**29 条的摘要在本文 §7**，可以当速查表。但**摘要不能替代原文** ——
+**30 条的摘要在本文 §7**，可以当速查表。但**摘要不能替代原文** ——
 原文里有当时的完整报错和取舍，摘要里没有。
 
 ---
@@ -49,7 +49,7 @@ agent-pap/
 │   ├── cases/*.json         26 条金标任务
 │   ├── run.py               单条跑 + 五步记录
 │   └── repeat.py            重复度量
-├── tests/                  391 个测试
+├── tests/                  395 个测试
 ├── tools/                  17 道门禁里的 13 道 + 自检工具
 ├── experiments/            44 个实验脚本
 │   └── out/                 结果 JSON + log.tsv（实验日志）
@@ -94,7 +94,7 @@ agent-pap/
 
 | 文档 | 管什么 |
 |---|---|
-| **`docs/TODO.md`** | **唯一待办真相源。** 10 项未完成全在这 |
+| **`docs/TODO.md`** | **唯一待办真相源。** 11 项未完成全在这 |
 | `docs/PLANNING.md` | 五份规划的分工 + 版本排期 + 顺序不能反的 6 条 |
 | `docs/FUTURE_PROJECTS.md` | 近期版本计划（v1.7–v2.2）的设计意图 |
 | `docs/ROADMAP_FULL.md` | 远期 P0–P8（假设约束全解除） |
@@ -113,12 +113,12 @@ agent-pap/
 | 项 | 值 |
 |---|---|
 | 版本 | v1.6.1 |
-| 测试 | **391 通过** |
+| 测试 | **395 通过** |
 | 门禁 | **17 道**（`bash run.sh`） |
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 15 个全部可覆盖 |
-| 错误档案 | 29 条 ERR + 5 AI-PAT + 3 ADR |
-| 未完成 | **10 项**（`python3 tools/lint_todo.py --list`） |
+| 错误档案 | 30 条 ERR + 5 AI-PAT + 3 ADR |
+| 未完成 | **11 项**（`python3 tools/lint_todo.py --list`） |
 
 ### 17 道门禁
 
@@ -130,16 +130,16 @@ agent-pap/
 5  金标起始状态    tools/check_base_state.py
 6  数字口径        tools/lint_numbers.py
 7  TODO 一致       tools/lint_todo.py
-9  记账代码形状    tools/check_ledger_honesty.py
-10 记账实际数据    tools/check_ledger_tokens.py
-11 门禁副作用      tools/check_db_side_effect.py
-12 档位自检        tools/profile_check.py
-13 实验日志        tools/check_exp_log.py
-14 实验落盘        tools/check_experiments.py
-15 并发与崩溃      experiments/concurrency_check.py
-16 链路审计        tools/chain_audit.py
-17 变异测试        tools/mutation_check.py --sample 3
-18 全量测试        pytest tests -q
+8  记账代码形状    tools/check_ledger_honesty.py
+9  记账实际数据    tools/check_ledger_tokens.py
+10 门禁副作用      tools/check_db_side_effect.py
+11 档位自检        tools/profile_check.py
+12 实验日志        tools/check_exp_log.py
+13 实验落盘        tools/check_experiments.py
+14 并发与崩溃      experiments/concurrency_check.py
+15 链路审计        tools/chain_audit.py
+16 变异测试        tools/mutation_check.py --sample 3
+17 全量测试        pytest tests -q
 ```
 
 ---
@@ -163,7 +163,7 @@ agent-pap/
 
 ---
 
-## 7. 29 条错误摘要（**速查用，原文在 error-dataset**）
+## 7. 30 条错误摘要（**速查用，原文在 error-dataset**）
 
 | # | 级 | 问题 | 状态 |
 |---|---|---|---|
@@ -196,22 +196,23 @@ agent-pap/
 | 027 | S2 | `mut` 只支持模块级函数，改类方法必然失败 | Disclosed |
 | 028 | S1 | 改动只覆盖部分出口，测试全绿但主路径没生效 | Fixed |
 | 029 | S1 | `claims.append` 拼 id 是 read-then-write，并发丢一半 | Fixed |
+| 030 | S1 | `pipeline --model` 的 lambda 用了未定义变量 `m`，模型路径一跑就 NameError | Fixed |
 
 **查「哪条错误由谁守着」**：
 ```bash
-python3 tools/errlook.py            # 9 条由 pytest 守的
+python3 tools/errlook.py            # 10 条由 pytest 守的
 python3 tools/errlook.py ERR-007    # 查单条
 ```
 
 ---
 
-## 8. 从这 29 条里提炼的 6 个模式（**最省时间的一节**）
+## 8. 从这 30 条里提炼的 6 个模式（**最省时间的一节**）
 
 这些不是总结，是**下次会再犯的地方**。
 
 ### 模式 1：代码存在 ≠ 代码执行
 
-ERR-004 / 019 / 023 / 028 / 029 全族。
+ERR-004 / 019 / 023 / 028 / 029 / 030 全族。
 
 **判据**：写完一个检查/字段，问「它真的跑过了吗？在**哪条路径**上跑？」
 - ERR-028：`code_hash` 加在函数末尾，但 `drive()` 有 12 处提前 return，成功路径走的是第 3 处
@@ -322,7 +323,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 ---
 
-## 11. 下一步（10 项未完成）
+## 11. 下一步（11 项未完成）
 
 **按依赖顺序**：
 
@@ -331,6 +332,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 缺数据 | `D13` claims ttl 标定 | 库里只有 4 条 claims，需真实使用历史 |
 | 缺数据 | `D14` reasoning_growth 阈值 | 需长思考样本 |
 | 缺数据 | `D16` test_roi 窗口标定 | 需 200+ step 交织数据（现 94），之前误标 ✅ 已拆回 |
+| 要跑实验 | `D17` T8b 重测（◐） | `guard_budget` 已重测；`MAX_BAD_RETRY` 仍需 ≥5 条金标 × n≥6 |
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
 | 架构 | `T7` v1.7 上下文管理 | 前置已具备（T12 结论） |
@@ -345,6 +347,6 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 ## 12. 给接手者的三句话
 
-1. **先读 29 条错误，再读 §8 的 6 个模式。** 这两个加起来比剩下的文档都省时间。
+1. **先读 30 条错误，再读 §8 的 6 个模式。** 这两个加起来比剩下的文档都省时间。
 2. **改动后跑 `bash run.sh` 看 exit code。** 不要相信输出好看。
 3. **不确定就查 `docs/TODO.md`，不要查 CHANGELOG 或别处的待办** —— 只有 TODO 是真相源。
