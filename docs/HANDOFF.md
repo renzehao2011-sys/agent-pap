@@ -94,7 +94,7 @@ agent-pap/
 
 | 文档 | 管什么 |
 |---|---|
-| **`docs/TODO.md`** | **唯一待办真相源。** 11 项未完成全在这 |
+| **`docs/TODO.md`** | **唯一待办真相源。** 10 项未完成全在这；T15/T19/T10 已迁 `pap-longrun` |
 | `docs/PLANNING.md` | 五份规划的分工 + 版本排期 + 顺序不能反的 6 条 |
 | `docs/FUTURE_PROJECTS.md` | 近期版本计划（v1.7–v2.2）的设计意图 |
 | `docs/ROADMAP_FULL.md` | 远期 P0–P8（假设约束全解除） |
@@ -118,7 +118,7 @@ agent-pap/
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 15 个全部可覆盖 |
 | 错误档案 | 30 条 ERR + 5 AI-PAT + 3 ADR |
-| 未完成 | **11 项**（`python3 tools/lint_todo.py --list`） |
+| 未完成 | **10 项**（`python3 tools/lint_todo.py --list`） |
 
 ### 17 道门禁
 
@@ -323,12 +323,14 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 ---
 
-## 11. 下一步（11 项未完成）
+## 11. 下一步（10 项未完成）
 
 **按依赖顺序**：
 
 | 批 | 项 | 缺什么 |
 |---|---|---|
+| 现在可做 | `T20` Q-FP 审查质量门禁 | 半对半错用例集 + 假阳性/漏报/定位；本地可做 |
+| 现在可做 | `T21` 金标设计规范 + lint | 起始必挂 / 参考解必过 / 变异敏感 / 测试不可改；本地可做 |
 | 缺数据 | `D13` claims ttl 标定 | 库里只有 4 条 claims，需真实使用历史 |
 | 缺数据 | `D14` reasoning_growth 阈值 | 需长思考样本 |
 | 缺数据 | `D16` test_roi 窗口标定 | 需 200+ step 交织数据（现 94），之前误标 ✅ 已拆回 |
@@ -337,11 +339,10 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
 | 架构 | `T7` v1.7 上下文管理 | 前置已具备（T12 结论） |
 | 架构 | `T9` v2.0 引导提问 | 依赖 T7 + **D13** |
-| 架构 | `T15` v2.1 长任务自规划 | 依赖 T9 |
-| 架构 | `T19` v2.2 长程目标偏离优化 | 依赖 T15 的 `done_when` |
-| 架构 | `T10` v2.2 并行子 agent | 依赖 T15 + 成本核算 |
 
-**当前没有「纯代码、不依赖数据、不需要改架构」的活了。** 上一批（S3/T18/D19/D23）都做完了。
+> `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。
+
+**当前可做的是 T20 / T21；其余 8 项缺数据、要实验或改架构。** 上一批（S3/T18/D19/D23）都做完了。
 
 ---
 
