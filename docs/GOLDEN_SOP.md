@@ -2,6 +2,7 @@
 
 > 原 236 行七阶段版已压缩。保留机制，砍掉没在跑的形式。
 > 详细理由见 [error-dataset ADR-002](https://github.com/renzehao2011-sys/error-dataset/blob/main/decisions/ADR-002-compress-four-templates.md)。
+> 单条金标的机器可检查设计约束见 [`GOLDEN_NORM.md`](./GOLDEN_NORM.md)。
 
 ---
 

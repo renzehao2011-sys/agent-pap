@@ -31,6 +31,7 @@ from pap import build_system as bs
 from pap import compiler
 from pap import llm
 from pap import runner
+from golden import guard
 
 CASES = ROOT / "cases"
 MODEL = "deepseek-flash"
@@ -60,7 +61,11 @@ def once(case: dict) -> dict:
         mandate = dict(ir["mandate"]); mandate["intent"] = ir["intent"]
         res = runner.drive(root=d, task=case["task"], ir=ir, mandate=mandate, slot="v_project",
                            call=lambda s, u, m: {"text": llm.call(MODEL, s.encode(), u + HINT, m)["text"]},
-                           test_path="tests/test_case.py", model=MODEL, max_turns=runner.guard_budget(task), dry_run=False)
+                           test_path="tests/test_case.py", model=MODEL,
+                           max_turns=runner.guard_budget(case["task"]), dry_run=False)
+        if guard.test_file_changed(d, case["test"]):
+            res.verify = f"FAIL({guard.E_TEST_MODIFIED})"
+            res.aborted = guard.E_TEST_MODIFIED
         return {"pass": res.verify.startswith("PASS"), "verify": res.verify,
                 "turns": [t.kind for t in res.turns], "aborted": res.aborted,
                 "ts": time.strftime("%H:%M")}

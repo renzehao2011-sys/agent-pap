@@ -95,6 +95,12 @@ ERR_TO_TESTS: dict[str, dict] = {
             "test_pipeline_note_carries_verdict_not_wishful_success",
         ],
     },
+    "ERR-031": {
+        "问题": "golden/repeat.py 的 once() 里 task 未定义，重复度量一跑就 NameError",
+        "tests": [
+            "tests/test_golden_guard.py::test_golden_repeat_rejects_modified_test",
+        ],
+    },
 }
 
 

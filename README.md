@@ -42,7 +42,7 @@
 | 依赖 | 标准库 + pytest | torch / transformers / optuna / vllm |
 | 干什么 | 跑任务：编译 → 路由 → 执行 → 验证 → 记账 | 离线产出：参数搜索、模型训练、大规模评测 |
 | 需要 GPU | **不需要** | 3B QLoRA 单张 24G 起 |
-| 现在状态 | 已完整（395 测试） | `contract`/`eval`/`search` 可用，`train` 只有接口 |
+| 现在状态 | 已完整（406 测试） | `contract`/`eval`/`search` 可用，`train` 只有接口 |
 
 **核心原则：算力可以集中，成果可以分发。**
 
@@ -408,7 +408,7 @@ v1.4 做的是**把它显式化**，让「我在哪一档」不再是隐含假�
 
 ### 还没覆盖的
 
-错误与防线的现状看 error-dataset（30 条）、
+错误与防线的现状看 error-dataset（31 条）、
 `docs/ERR_TO_TEST.md`（pytest 守护映射）和 `tests/err_registry.py`。
 `docs/ERR_TO_GATE.md` / `docs/ERROR_SHAPES.md` 是 2026-12-06 的 22 条快照，
 覆盖率数字已过期，别再引用；重算归 T17。
@@ -516,11 +516,11 @@ v1.4 做的是**把它显式化**，让「我在哪一档」不再是隐含假�
 ## 快速开始
 
 ```bash
-# 17 道门禁（约 145 秒）
+# 18 道门禁（约 145 秒）
 bash run.sh
 
 # 单独跑
-python3 -m pytest tests -q              # 395 条测试
+python3 -m pytest tests -q              # 406 条测试
 python3 golden/run.py                   # 26 条金标（确定性，无模型调用）
 python3 tools/mutation_check.py --sample 3   # 变异测试
 
@@ -533,7 +533,7 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 
 ---
 
-## 17 道门禁
+## 18 道门禁
 
 | 道 | 检查 | 防什么 |
 |---|---|---|
@@ -553,7 +553,8 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 | 14 | `experiments/concurrency_check.py` | 并发写丢数据 / kill -9 后库不可用 |
 | 15 | `tools/chain_audit.py` | 值传丢了但过程正常 |
 | 16 | `tools/mutation_check.py` | 断言是摆设 |
-| 17 | `pytest tests -q` | 一切回归 |
+| 17 | `tools/lint_golden.py` | 金标设计规范（结构/确定性/新参考解） |
+| 18 | `pytest tests -q` | 一切回归 |
 
 > 这张表的道数与 `run.sh` 里的命令条数由 `tools/lint_numbers.py` 对账，
 > 不一致就红——防的是 ERR-019（写了「十一项」实际十道）。
@@ -578,7 +579,7 @@ agent-pap/
 │   └── pipeline.py         L5  全链路编排
 ├── golden/                 26 条金标（6 条 ≥150 行）+ 重复度量                  ← 六
 ├── tools/                  门禁脚本（lint / 变异 / 依赖图）      ← 六
-├── tests/                  395 条测试
+├── tests/                  406 条测试
 ├── docs/                   架构、待办、参数敏感性、检查清单
 │   └── archive/            历史计划（PLAN / STATE，已作废）
 ├── dsh/                    dsh-go 适配（v0.0.2 引入）
@@ -647,7 +648,7 @@ system 段还能按段拆开看——`build_system(sections=, overrides=)`，
 
 ## 相关仓库
 
-- [error-dataset](https://github.com/renzehao2011-sys/error-dataset) — 错误档案（30 ERR + 5 AI-PAT + 3 ADR）
+- [error-dataset](https://github.com/renzehao2011-sys/error-dataset) — 错误档案（31 ERR + 5 AI-PAT + 3 ADR）
 - [AgentCacheBoost](https://github.com/renzehao2011-sys/AgentCacheBoost) — 早期母仓库（本项目从这里独立）
 
 ## License

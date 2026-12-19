@@ -1,0 +1,28 @@
+# T21（2026-12-19）：这 26 条金标早于 reference 字段，列为 legacy，不要求补参考解。
+# 新金标必须带 reference；删掉旧金标时要同步删这里，否则 lint_golden 报过期条目。
+g01_threshold
+g02_t1_pct
+g03_floor_guard
+g04_int_return
+g05_t3_cap
+g06_coupon_count
+g07_threshold_40
+g08_cap_40
+g09_preview_fix
+g10_discount_floor
+g11_strict_order
+g12_round_half_up
+g13_validate_more
+g14_discount_of_fix
+g15_add_type
+g16_docstring
+g17_demo_floor
+g18_t5_sort
+g19_t4_limit3
+g20_t6_tuple
+g21_bigfile_tax
+g22_access_log
+g23_task_queue
+g24_similar_vars
+g25_base_override
+g26_order_matter

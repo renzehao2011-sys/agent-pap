@@ -27,6 +27,7 @@ from pap import compiler
 from pap import llm
 from pap import ledger, runner
 from pap import store
+from golden import guard
 
 CASES = ROOT / "cases"
 CONN = None   # main() 里建立，供 run_case 记账
@@ -69,6 +70,9 @@ def run_case(case: dict, idx: int, total: int) -> dict:
         res = runner.drive(root=d, task=case["task"], ir=ir, mandate=mandate, slot="v_project",
                            call=lambda s, u, m: llm.call(MODEL, s.encode(), u + HINT, m),
                            test_path="tests/test_case.py", model=MODEL, max_turns=runner.guard_budget(case["task"]), dry_run=False)
+        if guard.test_file_changed(d, case["test"]):
+            res.verify = f"FAIL({guard.E_TEST_MODIFIED})"
+            res.aborted = guard.E_TEST_MODIFIED
         rec["execute"] = (f"turns={len(res.turns)} [{','.join(t.kind for t in res.turns)}] "
                           f"fmt={res.fmt_errors} abort={res.aborted or '-'}")
         # 单轮 token：D15 要标定 BUDGET，口径必须按轮（不是整任务累加）

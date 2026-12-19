@@ -2,8 +2,10 @@
 
 | 文件 | 作用 |
 |---|---|
-| `cases/*.json` | 20 条金标任务（task / base / test） |
-| `build_cases.py` | 生成 20 条，四个前置决定（来源/难度/通过/记录）写死在这里 |
+| `cases/*.json` | 26 条金标任务（task / base / test；新条目带 reference） |
+| `build_cases.py` | 初始 20 条的生成脚本（后补 6 条直接落 JSON） |
+| `legacy_no_reference.txt` | T21 前无 reference 的 26 条 legacy 名单 |
+| `guard.py` | 运行期测试防篡改守卫 |
 | `run.py` | 逐条跑一次，留五步记录 |
 | `repeat.py` | **双指标测量**：p1（首次）与 P3（重试 3 次） |
 | `repeat.example.json` | 双指标的输出样例（2 条 × 9 次，验证用，非完整结果） |
@@ -22,6 +24,9 @@ P3 = 成功组数 / 总组数          每组 3 次，组内至少 1 次过即�
 **输出必带时间窗**：`01:26–01:30`。跨窗口不可比。
 
 ## 成本
+
+设计约束见 [`docs/GOLDEN_NORM.md`](../docs/GOLDEN_NORM.md)；
+机器检查 `python3 tools/lint_golden.py`（含新金标参考解验证与 legacy 豁免）。
 
 | 用途 | 命令 | 调用数 | 时间 |
 |---|---|---|---|

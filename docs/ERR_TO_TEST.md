@@ -7,7 +7,7 @@
 
 2026-12-06 的 T16 已经决定过：**全写会让门禁繁杂，没人看等于没有**。
 2026-12-10 复查确认：当时那 9 条「只有测试」的 S0/S1 错误**功能上已经守着了**——
-`pytest` 是第 17 道门禁，红了 `run.sh` 就红。
+`pytest` 是第 18 道门禁，红了 `run.sh` 就红。
 
 **真正的问题不是「没门禁」，是「测试挂了看不出是哪条错误复发了」。**
 几百个测试里某个断言炸了，得翻日志才知道它对应哪个历史错误。
@@ -33,7 +33,7 @@ python3 tools/errlook.py ERR-007    # 查某一条
 
 输出直接给 `pytest` 命令，复制就能复现。
 
-## 当前登记（10 条）
+## 当前登记（11 条）
 
 | ERR | 问题 | 守着它的测试 |
 |---|---|---|
@@ -47,6 +47,7 @@ python3 tools/errlook.py ERR-007    # 查某一条
 | 025 | pap 依赖 experiments | `test_pap_never_imports_experiments` + `test_all_pap_modules_importable` |
 | 028 | 部分出口未覆盖 | `test_success_path_returns_code_hash` |
 | 030 | pipeline --model 的 lambda 用了未定义变量 m | `test_pipeline_note_carries_verdict_not_wishful_success` |
+| 031 | golden/repeat.py 的 once() 里 task 未定义 | `test_golden_repeat_rejects_modified_test` |
 
 ## 新增错误时
 

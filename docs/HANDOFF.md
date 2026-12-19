@@ -2,13 +2,13 @@
 
 > **给接手的 AI 的说明书。** 先读完这一页，再动手。
 >
-> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 395 测试 ｜ 17 道门禁
+> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 406 测试 ｜ 18 道门禁
 
 ---
 
 ## 0. 第一件事：先读错误集
 
-**在做任何改动之前，先读 [`error-dataset`](https://github.com/renzehao2011-sys/error-dataset) 仓库的 30 条 ERR。**
+**在做任何改动之前，先读 [`error-dataset`](https://github.com/renzehao2011-sys/error-dataset) 仓库的 31 条 ERR。**
 
 理由：这个项目**大部分坑都踩过了**，而且每一条都有编号、有现象原文、有根因、有预防清单。
 不读就动手，等于把已经付过学费的错误重犯一遍。
@@ -17,10 +17,10 @@
 git clone https://github.com/renzehao2011-sys/error-dataset
 cd error-dataset
 cat SPEC.md                 # 错误档案的格式约定
-cat errors/README.md        # 30 条的索引
+cat errors/README.md        # 31 条的索引
 ```
 
-**30 条的摘要在本文 §7**，可以当速查表。但**摘要不能替代原文** ——
+**31 条的摘要在本文 §7**，可以当速查表。但**摘要不能替代原文** ——
 原文里有当时的完整报错和取舍，摘要里没有。
 
 ---
@@ -49,13 +49,13 @@ agent-pap/
 │   ├── cases/*.json         26 条金标任务
 │   ├── run.py               单条跑 + 五步记录
 │   └── repeat.py            重复度量
-├── tests/                  395 个测试
-├── tools/                  17 道门禁里的 13 道 + 自检工具
+├── tests/                  406 个测试
+├── tools/                  18 道门禁里的 13 道 + 自检工具
 ├── experiments/            44 个实验脚本
 │   └── out/                 结果 JSON + log.tsv（实验日志）
 ├── heavy/                  Heavy 线（可独立安装，见 §6）
 ├── docs/                   设计文档（见 §4）
-├── run.sh                  **总门禁**：17 道，必须 exit 0
+├── run.sh                  **总门禁**：18 道，必须 exit 0
 └── app.db                  运行账本（SQLite）
 ```
 
@@ -63,7 +63,7 @@ agent-pap/
 
 | 文件 | 为什么重要 |
 |---|---|
-| `run.sh` | 17 道门禁。**任何改动后必须跑，exit=0 才算完** |
+| `run.sh` | 18 道门禁。**任何改动后必须跑，exit=0 才算完** |
 | `protocol/v1.yaml` | 协议唯一来源。改了要跑 `snapshot_tool.py --write` |
 | `pap/build_system.py` | **字节冻结**。改动会让 686B 等六个槽位漂移，快照门禁会红 |
 | `docs/TODO.md` | **唯一的待办真相源**。任何"我接下来做什么"只看这个 |
@@ -94,7 +94,7 @@ agent-pap/
 
 | 文档 | 管什么 |
 |---|---|
-| **`docs/TODO.md`** | **唯一待办真相源。** 10 项未完成全在这；T15/T19/T10 已迁 `pap-longrun` |
+| **`docs/TODO.md`** | **唯一待办真相源。** 9 项未完成全在这；T15/T19/T10 已迁 `pap-longrun` |
 | `docs/PLANNING.md` | 五份规划的分工 + 版本排期 + 顺序不能反的 6 条 |
 | `docs/FUTURE_PROJECTS.md` | 近期版本计划（v1.7–v2.2）的设计意图 |
 | `docs/ROADMAP_FULL.md` | 远期 P0–P8（假设约束全解除） |
@@ -113,14 +113,14 @@ agent-pap/
 | 项 | 值 |
 |---|---|
 | 版本 | v1.6.1 |
-| 测试 | **395 通过** |
-| 门禁 | **17 道**（`bash run.sh`） |
+| 测试 | **406 通过** |
+| 门禁 | **18 道**（`bash run.sh`） |
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 15 个全部可覆盖 |
-| 错误档案 | 30 条 ERR + 5 AI-PAT + 3 ADR |
-| 未完成 | **10 项**（`python3 tools/lint_todo.py --list`） |
+| 错误档案 | 31 条 ERR + 5 AI-PAT + 3 ADR |
+| 未完成 | **9 项**（`python3 tools/lint_todo.py --list`） |
 
-### 17 道门禁
+### 18 道门禁
 
 ```
 1  快照字节        tests/snapshot_tool.py --check
@@ -139,7 +139,8 @@ agent-pap/
 14 并发与崩溃      experiments/concurrency_check.py
 15 链路审计        tools/chain_audit.py
 16 变异测试        tools/mutation_check.py --sample 3
-17 全量测试        pytest tests -q
+17 金标规范        tools/lint_golden.py
+18 全量测试        pytest tests -q
 ```
 
 ---
@@ -163,7 +164,7 @@ agent-pap/
 
 ---
 
-## 7. 30 条错误摘要（**速查用，原文在 error-dataset**）
+## 7. 31 条错误摘要（**速查用，原文在 error-dataset**）
 
 | # | 级 | 问题 | 状态 |
 |---|---|---|---|
@@ -197,22 +198,23 @@ agent-pap/
 | 028 | S1 | 改动只覆盖部分出口，测试全绿但主路径没生效 | Fixed |
 | 029 | S1 | `claims.append` 拼 id 是 read-then-write，并发丢一半 | Fixed |
 | 030 | S1 | `pipeline --model` 的 lambda 用了未定义变量 `m`，模型路径一跑就 NameError | Fixed |
+| 031 | S1 | `golden/repeat.py` 的 `once()` 里 `task` 未定义，重复度量一跑就 NameError | Fixed |
 
 **查「哪条错误由谁守着」**：
 ```bash
-python3 tools/errlook.py            # 10 条由 pytest 守的
+python3 tools/errlook.py            # 11 条由 pytest 守的
 python3 tools/errlook.py ERR-007    # 查单条
 ```
 
 ---
 
-## 8. 从这 30 条里提炼的 6 个模式（**最省时间的一节**）
+## 8. 从这 31 条里提炼的 6 个模式（**最省时间的一节**）
 
 这些不是总结，是**下次会再犯的地方**。
 
 ### 模式 1：代码存在 ≠ 代码执行
 
-ERR-004 / 019 / 023 / 028 / 029 / 030 全族。
+ERR-004 / 019 / 023 / 028 / 029 / 030 / 031 全族。
 
 **判据**：写完一个检查/字段，问「它真的跑过了吗？在**哪条路径**上跑？」
 - ERR-028：`code_hash` 加在函数末尾，但 `drive()` 有 12 处提前 return，成功路径走的是第 3 处
@@ -276,7 +278,7 @@ ERR-007 / 009 / 010 / 017 / 024 / 025 全族。
 ### 改代码后必须做的
 
 ```bash
-bash run.sh                 # 17 道门禁，必须 exit=0
+bash run.sh                 # 18 道门禁，必须 exit=0
 ```
 
 **只看 exit code，不要看末尾几行。** 本项目多次出现过「输出好看但 exit=1」。
@@ -323,14 +325,13 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 ---
 
-## 11. 下一步（10 项未完成）
+## 11. 下一步（9 项未完成）
 
 **按依赖顺序**：
 
 | 批 | 项 | 缺什么 |
 |---|---|---|
 | 现在可做 | `T20` Q-FP 审查质量门禁 | 半对半错用例集 + 假阳性/漏报/定位；本地可做 |
-| 现在可做 | `T21` 金标设计规范 + lint | 起始必挂 / 参考解必过 / 变异敏感 / 测试不可改；本地可做 |
 | 缺数据 | `D13` claims ttl 标定 | 库里只有 4 条 claims，需真实使用历史 |
 | 缺数据 | `D14` reasoning_growth 阈值 | 需长思考样本 |
 | 缺数据 | `D16` test_roi 窗口标定 | 需 200+ step 交织数据（现 94），之前误标 ✅ 已拆回 |
@@ -342,12 +343,12 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。
 
-**当前可做的是 T20 / T21；其余 8 项缺数据、要实验或改架构。** 上一批（S3/T18/D19/D23）都做完了。
+**当前可做的是 T20；其余 8 项缺数据、要实验或改架构。** T21 已完成（2026-12-19），上一批（S3/T18/D19/D23）也都做完了。
 
 ---
 
 ## 12. 给接手者的三句话
 
-1. **先读 30 条错误，再读 §8 的 6 个模式。** 这两个加起来比剩下的文档都省时间。
+1. **先读 31 条错误，再读 §8 的 6 个模式。** 这两个加起来比剩下的文档都省时间。
 2. **改动后跑 `bash run.sh` 看 exit code。** 不要相信输出好看。
 3. **不确定就查 `docs/TODO.md`，不要查 CHANGELOG 或别处的待办** —— 只有 TODO 是真相源。

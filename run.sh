@@ -1,5 +1,5 @@
 #!/bin/sh
-# 17 项：快照 → 全链路 → 裁判体检 → 假阳性 → 金标体检 → 数字口径 → TODO 一致 → 记账诚实 → 记账数据 → 副作用 → 档位自检 → 实验日志 → 实验落盘 → 并发 → 链路审计 → 变异测试 → 全量测试
+# 18 项：快照 → 全链路 → 裁判体检 → 假阳性 → 金标体检 → 数字口径 → TODO 一致 → 记账诚实 → 记账数据 → 副作用 → 档位自检 → 实验日志 → 实验落盘 → 并发 → 链路审计 → 变异测试 → 金标规范 → 全量测试
 set -e
 # demo 走独立库：原来直接跑 pipeline --demo，而 run_once 启动即 unlink(app.db)，
 # 导致**每跑一次门禁就清空生产库**（实测把 42 次金标攒的 step=42 清成 step=6，见 ERR-024）。
@@ -36,4 +36,6 @@ python3 tools/chain_audit.py
 # 变异测试：把金标 base 故意改坏，看断言会不会变红。
 # 金标 PASS 只说明模型写对了，不说明测试能抓住「写错」。防的是 ERR-015（恒真断言）。
 python3 tools/mutation_check.py --sample 3
+# 金标设计规范（T21）：字段/路径/测试结构与新金标参考解；测试防篡改由 golden runner 守。
+python3 tools/lint_golden.py
 python3 -m pytest tests -q
