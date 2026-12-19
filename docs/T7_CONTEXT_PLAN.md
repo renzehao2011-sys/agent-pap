@@ -6,7 +6,8 @@
 >
 > **2026-12-19 进展**：v1.7.0 runner 接入已落；v1.7.1 historian
 > （`pap/historian.py`，p1–p4 / 一次 repair / fail-closed / §C 原文可达）已落；
-> 下一步 v1.7.2 压力与自动回收（T7 仍是 ◐）。
+> v1.7.2 压力核心已落（`pap/pressure.py`）；runner 的 execute/force 带与队列待做
+> （T7 仍是 ◐）。
 
 ## 0. 先修参考实现的两个丢点
 
@@ -97,6 +98,18 @@ pinned 条目永远不 drop；任何信号都不能改原文；重复项去重�
 | **v1.7.2** | **压力与自动回收** | token 压力估算；execute/force 两档阈值；保护窗口按 token（参考插件 5% 窗口、clamp 8k–64k 与至少 N 条）；工具输出排队的回收带；cache prefix 稳定性记录 | 压力读数/窗口未知时的行为与参考实现一致；受保护内容不回收；只在允许的 band 改写 surface；写入与崩溃恢复测试 | T15/T19 的长跑验收可用 |
 | **v1.7.3** | **按需检索** | archive/compartment 的搜索（先短词/关键词 + FTS，不先上向量）；搜索结果预算与 expand 指针；模型按需取回而不是全量注入 | 搜不到时必须明确「没有命中」；命中可 expand 且原文精确；不把全量历史塞回上下文 | 长期上下文可用性评估 |
 | **v1.7.4+** | 未定 | 跨会话项目记忆/向量/画像等——等 v1.7.0–1.7.3 的数据再决定；默认不启动 | — | — |
+
+## v1.7.2 实施清单（压力核心已落）
+
+- `pap/pressure.py`：token 压力估算；已知/未知 context window 的降级；
+  execute（65%）/force（85%）两档；保护窗口
+  `clamp(window × 5%, 8k, 64k)`；至少保留最新 N 条。
+- `ContextArchive.protected_ids` 支持 `min_count`（至少 N 条与 token 窗口同时生效）。
+- 阈值和窗口默认值集中在 `PressurePolicy`；未知窗口用 assumed window，
+  `no-usage` / `no-window` 都先 defer，不凭感觉回收。
+- 测试：阈值边界、窗口 clamp、未知窗口、保护窗口 + 计数下限。
+- **本轮不做**：runner 的 execute/force 自动改写带和队列；下一轮接
+  `pressure` 读数到 runner，再决定 queue/force drop 的具体 surface 语义。
 
 **版本迭代规则**：
 

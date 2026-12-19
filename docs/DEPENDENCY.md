@@ -1,6 +1,6 @@
 # 模块依赖图（自动生成）
 
-由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，31 个模块。
+由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，32 个模块。
 不是设计意图 —— 谁 import 谁，就是谁依赖谁。
 
 ## 一、分层 × 反向索引（谁在用我）
@@ -21,6 +21,7 @@
   executor             ← pipeline, runner, runner_dual, step_run
   historian            ← （入口，无人依赖）
   llm                  ← pipeline, regress, step_run
+  pressure             ← （入口，无人依赖）
   runner               ← pipeline, runner_dual, step_run
   runner_dual          ← step_run
 
@@ -70,6 +71,7 @@ graph TD
         executor[executor]
         historian[historian]
         llm[llm]
+        pressure[pressure]
         runner[runner]
         runner_dual[runner_dual]
     end

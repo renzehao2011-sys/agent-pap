@@ -112,6 +112,15 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
 - D13 的机制部分已完成；`claims.ttl_steps` 数值仍待真实使用数据，planner
   questioner 与 T15 接线仍未开始。
 
+### T7 v1.7.2：压力核心（进行中，未发版）
+
+- 新增 `pap/pressure.py`：token 压力读数、defer/execute/force 三档、
+  假定窗口、`clamp(window × 5%, 8k, 64k)` 保护窗口。
+- `ContextArchive.protected_ids` 增加 `min_count`，支持至少保护最新 N 条；
+  已知窗口时再叠加 token 保护窗口。
+- 本轮只有纯逻辑；runner 的 execute/force 自动改写带、队列与崩溃恢复
+  留给下一轮，不能把“压力核心已落”说成“自动回收已生效”。
+
 ---
 
 ## [v1.6.0] - 2026-12-07

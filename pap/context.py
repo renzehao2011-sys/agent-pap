@@ -249,16 +249,21 @@ class ContextArchive:
         return EntrySelection(included_ids, omitted, tuple(sorted(protected)))
 
     # ---- protection and reclaim -----------------------------------------
-    def protected_ids(self, budget_tokens: int | None = None) -> set[int]:
-        """最近 window 的条目（按 token 累计）。最新一条无论多大都受保护。"""
+    def protected_ids(self, budget_tokens: int | None = None,
+                      min_count: int = 1) -> set[int]:
+        """最近 window 的条目（按 token 累计）；至少保护最新 min_count 条。
+
+        默认 min_count=1 与旧行为一致：最新一条无论多大都受保护。
+        """
         budget = self.protected_tokens if budget_tokens is None else max(0, int(budget_tokens))
+        min_count = max(1, int(min_count))
         out: set[int] = {e.id for e in self._entries.values() if e.pinned}
         live = sorted((e for e in self._entries.values()
                        if e.state == "live" and not e.pinned),
                       key=lambda e: e.id, reverse=True)
         used = 0
         for i, entry in enumerate(live):
-            if used + entry.tokens > budget and i > 0:
+            if used + entry.tokens > budget and i >= min_count:
                 break
             out.add(entry.id)
             used += entry.tokens
