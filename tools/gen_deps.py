@@ -10,7 +10,7 @@ LAYERS = {
     "compiler": "L1", "router": "L1", "session": "L1",
     "runner": "L2", "executor": "L2", "code_anchors": "L2", "llm": "L2", "runner_dual": "L2",
     "context": "L2", "historian": "L2",
-    "store": "L3", "claims": "L3", "ledger": "L3", "progress": "L3",
+    "store": "L3", "claims": "L3", "requirements": "L3", "ledger": "L3", "progress": "L3",
     "audit": "L3", "handoff": "L3", "notify": "L3",
     "reviews": "L3", "reviews_query": "L3",        # T13：写侧与读侧分开列，断言行才有对象
     "select_tools": "L4", "skel_quality": "L4", "reasoning_growth": "L4",

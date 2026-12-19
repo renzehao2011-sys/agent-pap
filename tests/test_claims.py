@@ -93,3 +93,42 @@ def test_evidence_expands_transitive_deps(tmp_path):
     assert "b.py" in files, files                       # 自动展开
     (tmp_path / "b.py").write_text("K = 2\n")
     assert C.sweep(conn, tmp_path) == [cid]
+
+
+def test_answer_evidence_anchor_tracks_only_its_section(tmp_path):
+    """改 A2 不该让 A1 的 answer 降级；改 A1 才降级。"""
+    root = tmp_path
+    (root / "REQUIREMENTS.md").write_text(
+        "# 需求\n\n## A1 券叠加\n先满减。\n\n## A2 手续费\n手续费后收。\n",
+        encoding="utf-8")
+    conn = store.connect(root / "app.db")
+    cid = C.append(
+        conn, "A1 的答案是先满减", kind="answer",
+        ev=C.Evidence("answer", ["REQUIREMENTS.md#A1"], node="A1"), root=root)
+    assert conn.execute("SELECT status FROM claims WHERE id=?",
+                        (cid,)).fetchone()["status"] == C.BACKED
+    files = json.loads(conn.execute(
+        "SELECT files FROM claims WHERE id=?", (cid,)).fetchone()["files"])
+    assert files == ["REQUIREMENTS.md#A1"]
+    assert C.due(conn) == []          # BACKED 的 answer 不进 ttl 欠账
+
+    (root / "REQUIREMENTS.md").write_text(
+        "# 需求\n\n## A1 券叠加\n先满减。\n\n## A2 手续费\n手续费先收。\n",
+        encoding="utf-8")
+    assert C.sweep(conn, root) == []
+    assert C.verify(conn, cid, root) == C.BACKED
+
+    (root / "REQUIREMENTS.md").write_text(
+        "# 需求\n\n## A1 券叠加\n先打折。\n\n## A2 手续费\n手续费先收。\n",
+        encoding="utf-8")
+    assert C.sweep(conn, root) == [cid]
+    assert C.verify(conn, cid, root) == C.STALE
+
+
+def test_anchored_hash_differs_from_full_file_hash(tmp_path):
+    (tmp_path / "REQUIREMENTS.md").write_text(
+        "## A1 x\nbody\n## A2 y\nother\n", encoding="utf-8")
+    full = C.evidence_hash(tmp_path, ["REQUIREMENTS.md"])
+    a1 = C.evidence_hash(tmp_path, ["REQUIREMENTS.md#A1"])
+    a2 = C.evidence_hash(tmp_path, ["REQUIREMENTS.md#A2"])
+    assert len({full, a1, a2}) == 3

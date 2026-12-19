@@ -1,6 +1,6 @@
 # 模块依赖图（自动生成）
 
-由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，29 个模块。
+由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，30 个模块。
 不是设计意图 —— 谁 import 谁，就是谁依赖谁。
 
 ## 一、分层 × 反向索引（谁在用我）
@@ -31,6 +31,7 @@
   ledger               ← audit, handoff, notify, pipeline, router, step_run
   notify               ← handoff, pipeline
   progress             ← audit, context_policy, pipeline, step_run
+  requirements         ← claims
   reviews              ← pipeline, step_run
   reviews_query        ← （入口，无人依赖）
   store                ← audit, claims, handoff, ledger, notify, pipeline, router, step_run
@@ -78,6 +79,7 @@ graph TD
         ledger[ledger]
         notify[notify]
         progress[progress]
+        requirements[requirements]
         reviews[reviews]
         reviews_query[reviews_query]
         store[store]
@@ -99,6 +101,7 @@ graph TD
     ledger --> audit
     progress --> audit
     store --> audit
+    requirements --> claims
     store --> claims
     build_system --> compiler
     code_anchors --> context

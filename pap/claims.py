@@ -15,14 +15,14 @@ import sqlite3
 import time
 from dataclasses import dataclass
 
-from pap import store
+from pap import requirements, store
 
 BACKED, STALE, UNBACKED = "BACKED", "STALE", "UNBACKED"
 
 
 @dataclass
 class Evidence:
-    type: str                       # test | grep | diff
+    type: str                       # test | grep | diff | answer
     files: list[str]                # 被验证文件（hash 绑定对象）
     node: str = ""                  # test 节点 id / grep pattern
     count: int | None = None
@@ -73,14 +73,29 @@ def expand_deps(root: str | pathlib.Path, files: list[str], max_depth: int = 3) 
 
 
 def evidence_hash(root: str | pathlib.Path, files: list[str]) -> str:
-    """排序后拼内容再哈希：与文件系统遍历顺序、时间戳无关。"""
+    """排序后拼内容再哈希：与文件系统遍历顺序、时间戳无关。
+
+    `REQUIREMENTS.md#A3` 只取 A3 段，不取整份文件 —— 改 A4 不能把 A3 的
+    answer 降级；无 `#` 的条目保持原来的整文件 hash。
+    """
     root = pathlib.Path(root)
     h = hashlib.sha256()
     for rel in sorted(files):
-        p = root / rel
+        path_part, _, anchor = rel.partition("#")
+        p = root / path_part
         h.update(rel.encode("utf-8"))
         h.update(b"\x00")
-        h.update(p.read_bytes() if p.exists() else b"<missing>")
+        if anchor:
+            try:
+                text = p.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                body = b"<missing>"
+            else:
+                sec = requirements.section(text, anchor)
+                body = sec.encode("utf-8") if sec is not None else b"<missing>"
+        else:
+            body = p.read_bytes() if p.exists() else b"<missing>"
+        h.update(body)
         h.update(b"\x1e")
     return h.hexdigest()[:12]
 
