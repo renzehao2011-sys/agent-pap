@@ -34,6 +34,13 @@ T7 / T20 / T21 / T22 / T23 已完成（2026-12-19），上一批能做的（S3 /
 | 数据 | D13 / D14 / D16 | 真实使用历史、长思考样本、200+ step 交织数据；边跑边攒 |
 | 实验 | D17 → H1 / H2 | 真模型调用；等代码稳定后跑，H1/H2 判据在 `HYPOTHESES_GRAIN.md` |
 
+> **已确认未跑的八算法（观察名单，不计入当前 7 项）**：
+> `MIPROv2 / OPRO / TextGrad / ProTeGi / Shapley / NSGA-II / GRPO / HSIC`。
+> 当前 Heavy 只实现 `grid/random/ablation`，`heavy/train` 只有接口，无
+> `config/params.json` 产物。前四个被 system 段冻结/前提不成立挡住；
+> Shapley/NSGA-II 用在工具剪枝已被证伪；GRPO 等 GPU + 轨迹库；HSIC 等长上下文数据。
+> 它们是路线图候选，不是现在可以开工的 7 项之一。
+
 ### T7 上下文管理 · 分版
 
 详细计划见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md)（2026-12-19）。
