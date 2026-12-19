@@ -145,6 +145,8 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
   保留 9 条原文；随后打开 `reclaim=true`。
 - execute 带队列由 `t7_context drop` 入队、execute band 自动 land；保护集合
   只算 archive 节点，排除 `t7_context` 自身结果。historian / 自动 hint 仍未做。
+- 按用户验收范围（每个对话都能用、不做 sidecar）T23 记为完成；historian /
+  自动 hint 等保留为可选后续。
 
 ---
 

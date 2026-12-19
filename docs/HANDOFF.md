@@ -94,7 +94,7 @@ agent-pap/
 
 | 文档 | 管什么 |
 |---|---|
-| **`docs/TODO.md`** | **唯一待办真相源。** 8 项未完成全在这；T15/T19/T10 已迁 `pap-longrun` |
+| **`docs/TODO.md`** | **唯一待办真相源。** 7 项未完成全在这；T15/T19/T10 已迁 `pap-longrun` |
 | `docs/PLANNING.md` | 五份规划的分工 + 版本排期 + 顺序不能反的 6 条 |
 | `docs/FUTURE_PROJECTS.md` | 近期版本计划（v1.7–v2.2）的设计意图 |
 | `docs/ROADMAP_FULL.md` | 远期 P0–P8（假设约束全解除） |
@@ -102,7 +102,7 @@ agent-pap/
 | `docs/OPTIMIZATION_ROADMAP.md` | 方法论评估：哪些算法已证伪 |
 | [`docs/SESSION_HANDOFF_PLAN.md`](./SESSION_HANDOFF_PLAN.md) | 会话交接：TODO `handoff` 注释 + 迁移摘要生成器；工作区 `AGENTS.md` 放收尾规则 |
 | [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T9 引导提问分版：v1 answer 锚点 + v2.0 clarify 已落；planner questioner / D13 值待做 |
-| [`docs/T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) | T23 DSH 宿主适配 spike：search/expand/force 已 live；execute 队列由 drop 驱动；historian/自动 hint 未做 |
+| [`docs/T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) | T23 DSH 宿主适配 ✅（每个对话可用）：profile-wide 插件已装；historian/自动 hint 为可选后续 |
 
 **容易搞混的三点**：
 1. `TODO.md` 有两种视图（按分类 L/X/H、按来源 A–H），同一编号出现两次。**状态以 ✅ 为准，两处必须一致**，由 `tools/lint_todo.py` 强制
@@ -121,7 +121,7 @@ agent-pap/
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 17 个全部可覆盖 |
 | 错误档案 | 31 条 ERR + 5 AI-PAT + 3 ADR |
-| 未完成 | **8 项**（`python3 tools/lint_todo.py --list`） |
+| 未完成 | **7 项**（`python3 tools/lint_todo.py --list`） |
 
 ### 19 道门禁
 
@@ -329,7 +329,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 ---
 
-## 11. 下一步（8 项未完成）
+## 11. 下一步（7 项未完成）
 
 **按依赖顺序**：
 
@@ -341,12 +341,11 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 要跑实验 | `D17` T8b 重测（◐） | `guard_budget` 已重测；`MAX_BAD_RETRY` 仍需 ≥5 条金标 × n≥6 |
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
-| 宿主 | `T23` DSH 对话上下文宿主适配（◐ spike） | `dsh/t7-context/` 已装，search/expand/force 已 live；execute 队列由 `t7_context drop` 驱动；见 [`docs/T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) |
 | 架构 | `T9` v2.0 引导提问（◐ v1/v2.0 已落） | `answer` 锚点 + clarify/need/runner guard/headless 已落；剩 planner questioner + **D13 值**；计划见 [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。
 
-**T7 / T20 / T21 / T22 已完成（2026-12-19）；剩余 8 项缺数据、要实验、改架构或接宿主。** 上一批（S3/T18/D19/D23）也都做完了。
+**T7 / T20 / T21 / T22 / T23 已完成（2026-12-19）；剩余 7 项缺数据、要实验或改架构。** 上一批（S3/T18/D19/D23）也都做完了。
 
 ---
 

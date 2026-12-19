@@ -2,6 +2,10 @@
 
 > 目标：把已经在 `agent-pap` runner 内工作的 T7 上下文管理接到真实 DSH 会话；
 > 当前 T7 只在 `runner.drive` 自动生效，DSH 对话不会用它。
+>
+> **用户验收（2026-12-19）**：只要当前 profile 的**每个对话都能用** T23；
+> 不要求 sidecar，也不要求做完整 T7 移植。agent-pap 完成后只需做语义对齐，
+> 插件保持独立 JS 宿主实现。按这个范围 T23 已 ✅。
 
 ## 已确认的宿主接缝（运行中的 DSH 0.3.0-rc.2）
 
@@ -82,7 +86,7 @@
 - 参考 magic-context 0.18.16 仅作为宿主接缝参考，没有直接改它，也没有把它
   装进当前 profile。
 
-## 下一步
+## 可选后续（不阻塞 T23 验收）
 
 - [x] Host-only bundle 安装到 `web` profile，`t7_context` 进入 Tool.listTools；
 - [x] live 验证只读 archive search/expand；
