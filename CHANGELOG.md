@@ -143,7 +143,8 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
   会话 live 验证；修复了 `t7_context` 自身结果被 archive 归档的反馈环。
 - 受控 live force：9 条 archive 上 flush drop 6 条，search/expand/stats 仍
   保留 9 条原文；随后打开 `reclaim=true`。
-- execute 带队列 / historian / 自动 hint 仍未做，不能把 spike 当作完整 T7。
+- execute 带队列由 `t7_context drop` 入队、execute band 自动 land；保护集合
+  只算 archive 节点，排除 `t7_context` 自身结果。historian / 自动 hint 仍未做。
 
 ---
 

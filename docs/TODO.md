@@ -28,11 +28,11 @@ T7 / T20 / T21 / T22 已完成（2026-12-19），上一批能做的（S3 / T18 /
 
 | 批 | 项 | 缺什么 |
 |---|---|---|
-| 当前 | T23 DSH 宿主适配 | `t7_context` 已 live 验证 search/expand；force live drop 6，自动 force 已开；下一步 execute 队列/historian |
+| 当前 | T23 DSH 宿主适配 | `t7_context` search/expand、force live 已验；drop live 入队；execute 自动 land 未 live；下一步 historian/自动 hint |
 | 缺数据 | D13 / D14 | 真实使用历史、长思考样本 |
 | 要跑实验 | H1 / H2 | ~25 次真模型调用，判据在 `HYPOTHESES_GRAIN.md` |
 | 架构 | T9 | 依赖 D13；T7 已完成 |
-| 宿主 | T23 | spike 已装，search/expand/force 已 live 验证；自动 force 已开，execute 队列/historian 未做 |
+| 宿主 | T23 | spike 已装，search/expand/force 已 live；execute 队列由 drop 驱动；historian/自动 hint 未做 |
 
 ### T7 上下文管理 · 分版
 
@@ -133,18 +133,19 @@ constraint: clarify 的答案写回 REQUIREMENTS.md 后才建 claim；缺 need �
 
 <!-- handoff
 step: T23-dsh-host-spike
-progress: Host-only bundle 已安装；live 验证 `t7_context` stats/search/expand，发现并修复自归档反馈环；受控 flush 在 9 条 archive 上 drop 6 条，原文仍可 expand；Node 离线测试 5 条通过；当前 reclaim=true，自动 force 已开，execute 队列/historian 未做。
+progress: Host-only bundle 已安装；live 验证 `t7_context` stats/search/expand；修复自归档反馈环与 t7 自身结果占保护名额；受控 flush 在 9 条 archive 上 drop 6 条且原文仍可 expand；drop live 入队 pending 2；Node 离线测试 7 条通过；reclaim=true，自动 force 已开，execute 队列由 `t7_context drop` 驱动（自动 land 未 live）；historian/自动 hint 未做。
 decision: DSH 宿主用 Cordis event/waterfall + session.append surfaceOp，不直接改第三方 magic-context。
 decision: archive 的 E 编号从 session log 派生（跳过 T7 占位符），插件重启可重建。
-decision: 本 spike 只自动 force drop；execute 带队列/historian/自动 hint 暂不做。
+decision: 本 spike 的 execute 队列由模型显式 `t7_context drop` 驱动；historian/自动 hint 暂不做。
 decision: 用 `tool/call` 的 callId→name 排除 `t7_context` 自身 tool/result，避免搜索反馈环。
-decision: force 回收先用 protectTokens override 做受控 live 验证，验证后再打开 reclaim=true；execute 队列仍未做。
+decision: force 回收先用 protectTokens override 做受控 live 验证，验证后再打开 reclaim=true；保护集合只算 archive 节点，不算 t7_context 自身结果。
 why: T7 核心已在 agent-pap runner 完成，T23 只解决宿主接缝；先证明能挂上，再决定正式插件/移植范围。
 pitfall: DSH 的 `agent/pre-step` 是 admitted user batch，不是完整历史；历史回收应走 session.surface + session.append，不要错误改写 messages。
 pitfall: `session/event` 的 `tool/result` 形状和 state 必须 fail-open；插件错误不能卡宿主回合。
 pitfall: `t7_context` 自身 stats/search 结果也会进入 `tool/result`；不排除就会在下一次搜索里命中自己。
 pitfall: force 保护窗口是 token 窗口加最新 8 条；只造少量小结果验证不出 drop，必须让 archive 超过保护预算。
-constraint: 当前安装 reclaim=true，自动 force drop 已开；execute 带队列/historian 未做，不能声称完整 T7 已自动作用于 DSH 对话。
+constraint: 当前安装 reclaim=true，自动 force drop 已开；execute 队列需 drop 动作触发，historian/自动 hint 未做，不能声称完整 T7 已自动作用于 DSH 对话。
+constraint: DSH 适配的 pending drop 队列还是进程内状态；插件 reload/重启会丢，未落 DSH 存储。
 constraint: 不直接改 `dsh-plugin-magic-context` 参考仓库；它同时标注的 engines 不含当前 0.3.0-rc.2，不能假定可直接安装。
 -->
 
@@ -222,7 +223,7 @@ MVP 跑通后，D/T 的优先级变了：**参数标定的业务价值已验证�
 | **D16** 值 | 需 200+ step 交织数据，约 2 小时 × 多轮 |
 | **T7 ✅** | ~~v1.7 上下文管理（可回溯压缩）~~ **已完成**（2026-12-19）：v1.7.0 接入 → v1.7.1 historian → v1.7.2 压力/回收/存取 → v1.7.3 关键词检索；DSH 宿主适配另立 T23；见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | **T9 ◐** | v2.0 引导提问：v1 answer 锚点 + v2.0 clarify 状态机已落；剩 planner questioner + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
-| **T23 ◐** | DSH 对话上下文宿主适配：spike 已装，search/expand/force 已 live 验证；自动 force 已开，execute 队列/historian 未做；见 [`T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) |
+| **T23 ◐** | DSH 对话上下文宿主适配：spike 已装，search/expand/force 已 live；drop 入队已 live，execute 自动 land 未 live；historian/自动 hint 未做；见 [`T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) |
 | **P0–P8** | 见 `ROADMAP_FULL.md`，含 GPU 训练层 |
 
 > T15 / T19 / T10 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）。本仓不再有这三项待办。
@@ -437,7 +438,7 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 | **T13** ✅ | 审查归档：`pap/reviews.py`（只写）+ `pap/reviews_query.py`（读）+ `reviews/R###.md` + `INDEX.md`<br>**已完成**见第五节 | — |
 | **T14 ✅** | **独立审查（用户定义的「自审查」）**：① `conf` 三档合成 ② 审查子 agent ③ 关键决策前 1/k 抽检<br>**验收含**：审查者必须读原始证据（diff / 测试结果 / hash），不读被审者自陈的 `PROGRESS.md` | 等 T13：没历史记录，k 只能靠估——正是 v1.5 治过的病。**现在只有「结构化自陈」，生成与审核没隔离** |
 | **T9 ◐** | v2.0 引导提问（`ask` 类任务 + `REQUIREMENTS.md` 编号 + `claims` 的 `answer` 证据）<br>**v1/v2.0 已落**：答案绑段、clarify 状态机、need 门、headless ASSUME；**剩** planner questioner + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T7 已完成；D13 值仍待 |
-| **T23 ◐** | DSH 对话上下文宿主适配（spike 已装，tool live，自动 force 已开） | 见 [`T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) |
+| **T23 ◐** | DSH 对话上下文宿主适配（spike 已装，force 自动，execute 队列已落） | 见 [`T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) |
 
 > T15 / T10（以及 T19）已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 

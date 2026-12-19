@@ -173,5 +173,67 @@ test('t7_context flush performs the protected force reclaim immediately', async 
   )
   const tool = tools.find(candidate => candidate.name === 't7_context')
   const result = await tool.execute({ action: 'flush' }, { agent: { session } })
-  assert.match(result.text, /dropped 2 tool result\(s\)/)
+  assert.match(result.text, /0 queued and 2 force/)
+})
+
+test('t7_context drop queues until the execute band', async () => {
+  const session = makeSession(10)
+  session.id = 's4'
+  const reading = {
+    pressureTokens: 1_000,
+    contextWindow: 100_000,
+  }
+  const { ctx, listeners, tools } = makeCtx(reading)
+  apply(ctx, { reclaim: true })
+  const preStep = listeners['agent/pre-step']
+  await preStep(
+    { agent: { session }, messages: [], turn: 1, step: 1 },
+    async () => ({ kind: 'enter', messages: [] }),
+  )
+  const tool = tools.find(candidate => candidate.name === 't7_context')
+  const queued = await tool.execute(
+    { action: 'drop', tags: '§E1§,§E2§' },
+    { agent: { session } },
+  )
+  assert.match(queued.text, /queued 2 tag\(s\)/)
+  const stillDefer = await tool.execute({ action: 'stats' }, { agent: { session } })
+  assert.match(stillDefer.text, /pending 2/)
+  reading.pressureTokens = 70_000
+  await preStep(
+    { agent: { session }, messages: [], turn: 2, step: 1 },
+    async () => ({ kind: 'enter', messages: [] }),
+  )
+  const placeholders = session.events
+    .map(event => event.data?.message?.content?.[0]?.text)
+    .filter(text => text?.startsWith('[T7 dropped '))
+  assert.equal(placeholders.length, 2)
+  const after = await tool.execute({ action: 'stats' }, { agent: { session } })
+  assert.match(after.text, /pending 0/)
+})
+
+test('t7_context results do not consume protection slots', async () => {
+  const session = makeSession(9)
+  session.id = 's5'
+  for (let i = 0; i < 8; i += 1) {
+    const callId = `t7-${i}`
+    session.events.push(
+      { seq: session.events.length, type: 'tool/call',
+        data: { callId, name: 't7_context' } },
+      toolResult(session.events.length + 1, `T7 report ${i}`, callId),
+    )
+  }
+  session.surface.nodes = session.events.map(event => event.seq)
+  const { ctx, listeners } = makeCtx({
+    pressureTokens: 90_000,
+    contextWindow: 100_000,
+  })
+  apply(ctx, { reclaim: true })
+  await listeners['agent/pre-step'](
+    { agent: { session }, messages: [], turn: 1, step: 1 },
+    async () => ({ kind: 'enter', messages: [] }),
+  )
+  const placeholders = session.events
+    .map(event => event.data?.message?.content?.[0]?.text)
+    .filter(text => text?.startsWith('[T7 dropped '))
+  assert.equal(placeholders.length, 1)
 })

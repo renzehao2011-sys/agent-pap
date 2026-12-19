@@ -152,12 +152,16 @@ export class Archive {
   }
 
   expand(tag) {
+    const entry = this.lookup(tag)
+    if (!entry) throw new Error(`T7 指针不存在：${tag}`)
+    return entry.text
+  }
+
+  lookup(tag) {
     const text = String(tag ?? '').trim();
     const match = text.match(/^§?E(\d+)§?$/i) ?? text.match(/^(\d+)$/);
-    if (!match) throw new Error(`不认识 T7 指针：${tag}`);
-    const entry = this.byId.get(Number(match[1]));
-    if (!entry) throw new Error(`T7 指针不存在：${tag}`);
-    return entry.text;
+    if (!match) return undefined;
+    return this.byId.get(Number(match[1]));
   }
 
   stats() {

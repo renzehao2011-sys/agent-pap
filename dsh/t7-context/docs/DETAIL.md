@@ -12,8 +12,9 @@ It currently:
   execute threshold (65%) / force threshold (85%);
 - at the **force** band, replaces old surface tool results outside the
   protection window with `[T7 dropped §E<n>§]` placeholders;
-- registers a `t7_context` tool with `search`, `expand`, `stats`, and `flush`
-  actions (`flush` performs the protected force reclaim immediately).
+- registers a `t7_context` tool with `search`, `expand`, `stats`, `drop`, and
+  `flush` actions; `drop` queues tags for the next execute band, while
+  `flush` performs the protected force reclaim immediately.
 
 Not implemented in this spike:
 
