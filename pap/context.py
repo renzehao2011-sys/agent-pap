@@ -12,6 +12,9 @@
 from __future__ import annotations
 
 import re
+import json
+import os
+import pathlib
 from dataclasses import dataclass, field
 
 from pap import code_anchors
@@ -427,6 +430,27 @@ class ContextArchive:
             if eid in out._entries and out._entries[eid].state == "live":
                 out._pending_reclaim.add(eid)
         return out
+
+    def save(self, path: str | pathlib.Path) -> None:
+        """原子写盘；崩溃最多留下旧文件，不会留下半截 JSON。"""
+        p = pathlib.Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=2) + "\n",
+                       encoding="utf-8")
+        os.replace(tmp, p)
+
+    @classmethod
+    def load(cls, path: str | pathlib.Path) -> "ContextArchive":
+        """读回并严格校验；损坏/未知 schema 直接 fail-loud。"""
+        p = pathlib.Path(path)
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError(f"context 档案读取失败：{p}（{type(exc).__name__}）") from exc
+        if not isinstance(data, dict):
+            raise ValueError(f"context 档案顶层不是对象：{p}")
+        return cls.from_dict(data)
 
 
 # ---- baseline rendering (ported from magic-context compartments) ----------

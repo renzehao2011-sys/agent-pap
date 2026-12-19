@@ -6,8 +6,8 @@
 >
 > **2026-12-19 进展**：v1.7.0 runner 接入已落；v1.7.1 historian
 > （`pap/historian.py`，p1–p4 / 一次 repair / fail-closed / §C 原文可达）已落；
-> v1.7.2 压力核心、runner L3 预算带、回收队列与 force 持久 drop 已落；
-> cache prefix 稳定性记录 / runner 崩溃恢复待做（T7 仍是 ◐）。
+> v1.7.2 压力、runner L3 预算带、回收队列/force drop、archive 原子存取与
+> cache prefix 记录已落；下一步 v1.7.3 按需检索（T7 仍是 ◐）。
 
 ## 0. 先修参考实现的两个丢点
 
@@ -99,7 +99,7 @@ pinned 条目永远不 drop；任何信号都不能改原文；重复项去重�
 | **v1.7.3** | **按需检索** | archive/compartment 的搜索（先短词/关键词 + FTS，不先上向量）；搜索结果预算与 expand 指针；模型按需取回而不是全量注入 | 搜不到时必须明确「没有命中」；命中可 expand 且原文精确；不把全量历史塞回上下文 | 长期上下文可用性评估 |
 | **v1.7.4+** | 未定 | 跨会话项目记忆/向量/画像等——等 v1.7.0–1.7.3 的数据再决定；默认不启动 | — | — |
 
-## v1.7.2 实施清单（压力核心 + 回收队列已落）
+## v1.7.2 实施清单（已落）
 
 - `pap/pressure.py`：token 压力估算；已知/未知 context window 的降级；
   execute（65%）/force（85%）两档；保护窗口
@@ -113,8 +113,10 @@ pinned 条目永远不 drop；任何信号都不能改原文；重复项去重�
 - `ContextArchive.pending_reclaim`：每次渲染省略的条目进队列；execute 落队列，
   force 再把保护窗口外的 live expanded 条目 drop；序列化保留队列，旧 `§E`/`§C`
   仍能 expand。
-- **仍未做**：cache prefix 稳定性记录、runner 的写入与崩溃恢复；队列本身可序列化，
-  但 runner 还没有持久化 archive。
+- `ContextArchive.save/load`：临时文件 + `os.replace` 原子写，坏文件/未知 schema
+  fail-loud；加载后队列、drop 状态与原文都保留。
+- runner 记录每次调用的 `context_prefix_hashes / context_prefix_reused`；
+  runner 自己不自动落盘 archive，持久化由上层（T15）保存/恢复。
 
 **版本迭代规则**：
 

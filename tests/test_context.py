@@ -168,3 +168,21 @@ def test_reclaim_queue_keeps_protected_and_round_trips():
     b = ContextArchive.from_dict(a.to_dict())
     assert b.pending_reclaim == (e2,)
     assert b.expand(e1) == "old"
+
+
+def test_archive_save_load_survives_crash_window(tmp_path):
+    a = ContextArchive(protected_tokens=0)
+    e1 = a.add("x", "old")
+    e2 = a.add("x", "newest")
+    a.replace_reclaim_queue([e1, e2])
+    a.land_reclaim(protected_count=1)
+    path = tmp_path / "context.json"
+    a.save(path)
+    assert not (tmp_path / "context.json.tmp").exists()
+    b = ContextArchive.load(path)
+    assert b.to_dict() == a.to_dict()
+    assert b.pending_reclaim == (e2,)
+    assert b.expand(e1) == "old"
+    path.write_text("{broken", encoding="utf-8")
+    with pytest.raises(ValueError, match="读取失败"):
+        ContextArchive.load(path)

@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import os
 import re
@@ -65,6 +66,8 @@ class Result:
     context_pressure: list[float] = field(default_factory=list)
     context_bands: list[str] = field(default_factory=list)
     context_reclaimed: list[int] = field(default_factory=list)
+    context_prefix_hashes: list[str] = field(default_factory=list)
+    context_prefix_reused: list[bool] = field(default_factory=list)
     # **每次** LLM 调用的输出 token。必须按轮记：BUDGET=5000 是单步预算，
     # 而 tokens_out 是整任务累加（实测 559~18101）。拿累加值算「撞限率」
     # 会把 8 轮任务误判成严重超限 —— 口径错，结论就全错。
@@ -228,6 +231,14 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
     reclaimed_ids: set[int] = set()
     last_verify: dict = {}
     last_tokens_in: int | None = None
+    prefix_state = {"prev": ""}
+
+    def _record_prefix(user_text: str) -> None:
+        h = hashlib.sha256(
+            (system + "\x00" + user_text).encode("utf-8")).hexdigest()[:12]
+        res.context_prefix_hashes.append(h)
+        res.context_prefix_reused.append(prefix_state["prev"] == h)
+        prefix_state["prev"] = h
     empty_streak = 0
     used_retry = 0
 
@@ -321,6 +332,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                      "需要被省略的原文或旧版本时写 `need: observe §E1§`；"
                      "compartment 指针 §C<n>§ 走同一个 observe 语法。"
                      "omitted 是预算暂未放入的指针，不是内容丢失。\n")
+        _record_prefix(user)
         out = call(system, user, budget)
         _ti, _to = int(out.get("tokens_in", 0) or 0), int(out.get("tokens_out", 0) or 0)
         last_tokens_in = _ti
@@ -342,7 +354,9 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             if used_retry < retries:
                 used_retry += 1
                 res.turns.append(Turn(n, "fmt_error", detail=bad))
-                out = call(system, user + "\n# 上一轮违规\n" + hints[bad], budget)
+                retry_user = user + "\n# 上一轮违规\n" + hints[bad]
+                _record_prefix(retry_user)
+                out = call(system, retry_user, budget)
                 _ti, _to = int(out.get("tokens_in", 0) or 0), int(out.get("tokens_out", 0) or 0)
                 last_tokens_in = _ti
                 res.tokens_in += _ti

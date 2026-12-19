@@ -112,7 +112,7 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
 - D13 的机制部分已完成；`claims.ttl_steps` 数值仍待真实使用数据，planner
   questioner 与 T15 接线仍未开始。
 
-### T7 v1.7.2：压力核心（进行中，未发版）
+### T7 v1.7.2：压力与回收（实现已落，未发版）
 
 - 新增 `pap/pressure.py`：token 压力读数、defer/execute/force 三档、
   假定窗口、`clamp(window × 5%, 8k, 64k)` 保护窗口。
@@ -122,8 +122,9 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
   仍显式；保护窗口/保护计数用于回收保护，不影响普通预算选择。
 - `ContextArchive.pending_reclaim` 回收队列：defer 排队，execute/force 才 land；
   force 再 drop 保护窗口外 live expanded 条目；队列随档案序列化，旧指针可 expand。
-- 仍未做：cache prefix 稳定性记录、runner 的写入与崩溃恢复（archive 可序列化，
-  但 runner 还未持久化它）。
+- `ContextArchive.save/load` 原子存取；坏档/未知 schema fail-loud；加载后队列与
+  drop 状态保留。`Result` 记录每次模型调用的 prefix hash/复用。
+- runner 本身不自动落盘 archive；需要崩溃恢复的上层（T15）负责保存/加载。
 
 ---
 

@@ -214,3 +214,21 @@ def test_pressure_force_drops_unprotected_expanded_entries(tmp_path):
     assert archive.entry(1).state == "dropped"
     assert archive.entry(2).state == "live"
     assert 1 in res.context_reclaimed
+
+
+def test_runner_records_prefix_hash_per_model_call(tmp_path):
+    root = _ws(tmp_path)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        return {"text": _need("src/a.py")}
+
+    res = runner.drive(
+        root=root, task="看 src/a.py", ir=IR, mandate=IR["mandate"],
+        slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=2,
+    )
+    assert len(res.context_prefix_hashes) == len(seen)
+    assert len(res.context_prefix_reused) == len(seen)
+    assert res.context_prefix_reused[0] is False
+    assert all(len(h) == 12 for h in res.context_prefix_hashes)
