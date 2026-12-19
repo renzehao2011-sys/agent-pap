@@ -1,11 +1,30 @@
 ---
-name: dsh_context_handoff
-description: 判断一个 DSH 会话何时该总结并迁移到新会话（含缓存命中率体检、上下文窗口与思考膨胀读数）；提供量化阈值、无损交接模板与自过滤规则。当对话很长、命中率异常、思考膨胀或要开不相关新任务时使用。
+name: dsh-context-handoff
+description: 判断一个 DSH 会话何时该总结并迁移到新会话（含缓存命中率体检、上下文窗口与思考膨胀读数）；提供量化阈值、无损交接模板与自过滤规则；并在每次会话收尾时生成 TODO handoff 注释 + 迁移摘要。当对话很长、命中率异常、思考膨胀、要开不相关新任务或会话收尾时使用。
 ---
 
 # 会话交接（DSH 版）
 
 Operit 版 `conversation_handoff` 的 DSH 移植：阈值来自实测，数据源换成 DSH 自己的会话日志。
+
+## 每次会话收尾：自动生成迁移摘要
+
+只要是最新对话里的开发/调研工作，收尾（用户要结束、换新对话、上下文接近上限、
+任务闭环换目标）时**先落盘迁移摘要，再结束旧对话**。不要等用户提醒。
+
+摘要固定结构（详见 `/root/workspace/agent-pap/docs/SESSION_HANDOFF_PLAN.md`）：
+
+1. 当前进度到哪了
+2. 关键设计决策和原因
+3. 为什么这么解
+4. 踩坑记录
+5. 下一步的隐含约束（例如“这个接口暂时别动，下游三个模块依赖它”）
+
+落盘路径：`/root/workspace/handoff/<主题>-<日期>.md`。
+写待做时在每个大步骤边界插入 `<!-- handoff ... -->` 注释（`step/progress/
+decision/why/pitfall/constraint`），可用
+`python3 /root/workspace/agent-pap/tools/handoff_summary.py` 直接生成摘要。
+不要只依赖旧对话的上下文；摘要要能让新会话独立推进。
 
 ## 数据源（先跑，不要凭感觉）
 
@@ -46,7 +65,7 @@ node ~/.dsh/skills/dsh_context_handoff/scripts/context_gauge.mjs --current --jso
 4. 新会话首条消息 = 背景 + 当前目标 + 交接文档路径
 5. 旧会话不删
 
-## 交接文档模板
+## 长期交接文档模板（需要更完整背景时）
 
 ```markdown
 # 交接：<主题>

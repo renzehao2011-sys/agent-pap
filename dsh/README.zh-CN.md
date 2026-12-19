@@ -21,7 +21,7 @@
 
 | 路径 | 用途 |
 |---|---|
-| `skills/dsh_context_handoff/SKILL.md` | 交接判定：阈值、7 节无损模板、自过滤、校验清单 |
+| `skills/dsh_context_handoff/SKILL.md` | 交接判定：阈值、7 节无损模板、自过滤、校验清单；每次会话收尾的 5 段迁移摘要 + TODO handoff 注释（技能 id `dsh-context-handoff`） |
 | `skills/dsh_context_handoff/scripts/context_gauge.mjs` | 体检器：窗口 / 命中率 / 思考膨胀 / 交接判定 |
 | `skills/dsh_ui_anchors/SKILL.md` | 手机 UI 锚点规范：先裁剪再决策、靠编号而不是坐标 |
 | `skills/dsh_ui_anchors/scripts/ui_prune.py` | UI dump XML → 锚点列表（`C` 可点 / `L` 长按 / `S` 可滚 / `K` 可勾选 / `E` 选中） |

@@ -2,7 +2,7 @@
 
 > **给接手的 AI 的说明书。** 先读完这一页，再动手。
 >
-> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 425 测试 ｜ 19 道门禁
+> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 431 测试 ｜ 19 道门禁
 
 ---
 
@@ -49,7 +49,7 @@ agent-pap/
 │   ├── cases/*.json         26 条金标任务
 │   ├── run.py               单条跑 + 五步记录
 │   └── repeat.py            重复度量
-├── tests/                  425 个测试
+├── tests/                  431 个测试
 ├── tools/                  19 道门禁里的 13 道 + 自检工具
 ├── experiments/            44 个实验脚本
 │   └── out/                 结果 JSON + log.tsv（实验日志）
@@ -90,7 +90,7 @@ agent-pap/
 
 ---
 
-## 4. 文档地图（六份规划别混）
+## 4. 文档地图（规划别混）
 
 | 文档 | 管什么 |
 |---|---|
@@ -100,6 +100,7 @@ agent-pap/
 | `docs/ROADMAP_FULL.md` | 远期 P0–P8（假设约束全解除） |
 | `docs/TWO_LINES.md` | **轻重线**：Light（手机能跑）/ Heavy（离线调参） |
 | `docs/OPTIMIZATION_ROADMAP.md` | 方法论评估：哪些算法已证伪 |
+| [`docs/SESSION_HANDOFF_PLAN.md`](./SESSION_HANDOFF_PLAN.md) | 会话交接：TODO `handoff` 注释 + 迁移摘要生成器；工作区 `AGENTS.md` 放收尾规则 |
 
 **容易搞混的三点**：
 1. `TODO.md` 有两种视图（按分类 L/X/H、按来源 A–H），同一编号出现两次。**状态以 ✅ 为准，两处必须一致**，由 `tools/lint_todo.py` 强制
@@ -113,7 +114,7 @@ agent-pap/
 | 项 | 值 |
 |---|---|
 | 版本 | v1.6.1 |
-| 测试 | **425 通过** |
+| 测试 | **431 通过** |
 | 门禁 | **19 道**（`bash run.sh`） |
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 15 个全部可覆盖 |
@@ -343,7 +344,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。
 
-**T20 / T21 已完成（2026-12-19）；剩余 8 项缺数据、要实验或改架构。** 上一批（S3/T18/D19/D23）也都做完了。
+**T20 / T21 / T22 已完成（2026-12-19）；剩余 8 项缺数据、要实验或改架构。** 上一批（S3/T18/D19/D23）也都做完了。
 
 ---
 

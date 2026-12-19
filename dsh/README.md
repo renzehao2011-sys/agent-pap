@@ -21,7 +21,7 @@ Why the thinking metric had to change: "thinking as a share of message text" fir
 
 | Path | What it does |
 |---|---|
-| `skills/dsh_context_handoff/SKILL.md` | Hand-off decision: thresholds, 7-section lossless template, self-filtering, checklist |
+| `skills/dsh_context_handoff/SKILL.md` | Hand-off decision: thresholds, 7-section lossless template, self-filtering, checklist; every-session-end 5-section migration summary + TODO handoff comments (skill id `dsh-context-handoff`) |
 | `skills/dsh_context_handoff/scripts/context_gauge.mjs` | Gauge: window / hit rate / thinking growth / hand-off verdict |
 | `skills/dsh_ui_anchors/SKILL.md` | Phone UI anchor rules: prune before reasoning, use element ids instead of coordinates |
 | `skills/dsh_ui_anchors/scripts/ui_prune.py` | UI dump XML → anchor list (`C` clickable / `L` long-press / `S` scrollable / `K` checkable / `E` selected) |

@@ -13,7 +13,7 @@ python3 tools/lint_todo.py --list    # 真正未完成的是哪几项
 python3 -m pytest tests -q           # 测试数
 ```
 
-**当前真实状态**（2026-12-19 核对）：425 测试、19 道门禁全绿、v1.6.1，
+**当前真实状态**（2026-12-19 核对）：431 测试、19 道门禁全绿、v1.6.1，
 未完成 **8 项** —— D13 D14 **D16** **D17** H1 H2 T7 T9。
 已迁出 **3 项**：T10 / T15 / T19 → [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
@@ -22,7 +22,7 @@ python3 -m pytest tests -q           # 测试数
 > 2026-12-18 修：状态只看第一格。
 
 **这 8 项没有一项是「纯代码、不依赖数据、不改架构」的。**
-T20 / T21 已完成（2026-12-19），上一批能做的（S3 / T18 / D19 / D23）也都已完成。
+T20 / T21 / T22 已完成（2026-12-19），上一批能做的（S3 / T18 / D19 / D23）也都已完成。
 
 按依赖顺序：
 
@@ -47,6 +47,35 @@ T20 / T21 已完成（2026-12-19），上一批能做的（S3 / T18 / D19 / D23�
 T9 可在 v1.7.0 后开工；T15 需要 v1.7.1 + T9。
 2026-12-19：`pap/context.py`（archive/budget/tiers）与 `pap/context_policy.py`（claims/progress/audit 保留信号）已落并带测试；**runner/长程 driver 接入待做**。
 
+<!-- handoff
+step: T7-v1.7.0-context-core
+progress: v1.7.0 内核 + 保留信号已落盘（pap/context.py、pap/context_policy.py、tests）；runner/长程 driver 尚未接入。
+decision: 上下文核心放 L2，跨模块信号适配放 L4；信号通过 pin/boost/protect 注入。
+decision: 自审查只调整压缩力度，不掌握事实来源或删除权。
+why: 低层不能 import 高层；原文可达和保守回收优先于压缩率。
+pitfall: 参考实现 baseline 按旧到新遍历，预算不够时会静默丢弃新摘要。
+pitfall: 压缩占位符依赖内部 seq 才能 expand，模型只看得到 §C 指针。
+constraint: context 禁止 import claims/audit；所有信号必须在入口层计算后传入。
+constraint: pinned 永不 drop；drop/compact 只改状态，expand 永远返回原文。
+constraint: v1.7.0 尚未接 runner，不要把它当成当前对话已经启用的上下文管理。
+-->
+
+### T22 会话交接 · v1
+
+格式与工具见 [`SESSION_HANDOFF_PLAN.md`](./SESSION_HANDOFF_PLAN.md)。
+工作区收尾规则在 `/root/workspace/AGENTS.md`。
+
+<!-- handoff
+step: T22-session-handoff-v1
+progress: v1 已落盘：TODO handoff 注释规范、tools/handoff_summary.py、工作区 AGENTS 收尾规则、技能模板；v2 宿主级钩子未做。
+decision: 交接信息先写进 TODO 大步骤边界的 HTML 注释；摘要由固定字段渲染，不调用模型。
+why: 新对话缺的是决策和约束，不是旧对话全文；让仓库承载可验证的结论。
+pitfall: 旧技能名 dsh_context_handoff 含下划线，DSH 只认 kebab-case，导致技能根本没被加载；已改为 dsh-context-handoff。
+pitfall: 注释里写“见上文”会让新对话仍然缺上下文；行内代码示例也会被误识别，所以解析只认行首注释。
+constraint: 五个字段必填，缺字段 fail-loud；摘要只写结论和依据，不塞 think 或原始工具输出。
+constraint: 第一版由工作区 AGENTS 指令和技能驱动，不是宿主 hook；不要声称会话结束被强制触发。
+-->
+
 ---
 
 ## 两条线归属（2026-12-06 重排）
@@ -62,6 +91,7 @@ MVP 跑通后，D/T 的优先级变了：**参数标定的业务价值已验证�
 |---|---|---|
 | **T20 ✅** | ~~Q-FP 审查质量门禁~~ **已完成**（2026-12-19）：`docs/QFP.md` + `tools/qfp.py`（第 18 道门禁）；19 例（clean 2 / partial 7 / multi 4 / false_symptom 4 / cheat 2，holdout 5）；假阳性 0/6、检出 13/13、定位精确/召回 17/17、正确部分保留 116/116；`evaluate(judge, repeats>=3)` 供模型审查报 m/n | 补上「审查器本身可信」。第一版接 `audit`；子 agent 的 plan/diff 语料归 `pap-longrun` O4，复用同一指标口径 |
 | **T21 ✅** | ~~金标设计规范 + lint~~ **已完成**（2026-12-19）：`docs/GOLDEN_NORM.md` + `tools/lint_golden.py`（第 17 道门禁）；新金标强制 `reference` 并实际跑 pytest，旧 26 条列 `golden/legacy_no_reference.txt` 豁免；测试防篡改守卫 `golden/guard.py` 已接入两个 golden runner | 现在可做；`pap-longrun` 的长程验收复用同一规范 |
+| **T22 ✅** | ~~会话交接 v1~~ **已完成**（2026-12-19）：`docs/SESSION_HANDOFF_PLAN.md`；`tools/handoff_summary.py` 把 TODO 的 `<!-- handoff ... -->` 注释生成迁移摘要（进度 / 决策和原因 / 为什么这么解 / 踩坑 / 下一步隐含约束）；工作区 AGENTS + 技能模板补会话结束规则 | 新对话不丢“为什么这么定”。v2 的宿主级自动钩子单列，不阻塞 v1 |
 | **D19 ✅** | 记账门禁：记了账的 run 必须带 `tokens_out > 0` | ERR-023 的补丁，纯代码 + 测试 |
 | **D21 ✅** | 门禁副作用门禁：跑完 `run.sh` 后 `app.db` 的 step 不许回退 | ERR-024 的补丁，纯代码 + 测试 |
 | **T14** ✅ | ~~独立审查（读 diff / 测试 / hash），零模型调用~~ **已完成**（2026-12-06） | `pap/inspect.py` 六项检查，已接入 `run_task` | E1 说了没做 / E2 编造结果 / E3 证据失效 / E4 越界 / E5 拿旧结果充新 / E6 STALE 当有效。11 条测试全是「构造欺骗必须抓到」，反向验证过 |
