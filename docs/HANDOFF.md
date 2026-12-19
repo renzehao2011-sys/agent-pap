@@ -338,7 +338,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 要跑实验 | `D17` T8b 重测（◐） | `guard_budget` 已重测；`MAX_BAD_RETRY` 仍需 ≥5 条金标 × n≥6 |
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
-| 架构 | `T7` v1.7 上下文管理 | 前置已具备（T12 结论） |
+| 架构 | `T7` v1.7 上下文管理 | 前置已具备（T12 结论）；分版见 [`docs/T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | 架构 | `T9` v2.0 引导提问 | 依赖 T7 + **D13** |
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。

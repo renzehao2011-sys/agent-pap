@@ -78,3 +78,17 @@ PAP 的 tokens_used 有上限（400/1600），根本到不了 85%。**没有压�
 
 **注意优先级**：这些都在解决「上下文管理」，而 PAP 当前瓶颈是**温度和失败归因**（3d/3e）。
 B1/B2 只有在 3d 做完、基线可信之后才有意义 —— 否则改完也测不出效果，还会被波动淹没。
+
+---
+
+## 2026-12-19 复核：长上下文下两个真实的丢点
+
+参考 `@elvisw/dsh-magic-context` 0.18.16：
+
+1. 压缩段 `[compacted §C<n>§]` 不能被 `ctx_expand` 的 `message` 定位；
+   只能靠 DSH 日志 `seq` 的 `start/end` range，而模型通常只看到 `§C<n>§`。
+   原文在日志里，但模型没有可发现的入口。T7 必须支持按 compartment id 展开原始 transcript。
+2. `renderBaseline` 的预算按旧→新遍历，紧预算时保留旧摘要、静默丢新摘要
+   （实测 3 段、budget 28 时 C3 丢）。T7 改为新/重要优先选择、按时间渲染、omitted 显式。
+
+T7 的分版、第一版范围和验收见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md)。

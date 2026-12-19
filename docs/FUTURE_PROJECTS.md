@@ -57,6 +57,9 @@ HSIC / ReSum / MUF / BOHB / 图结构 BO 等方法全部写进了 P0–P8 阶段
 
 ## v1.7 上下文管理优化（参考 magic context）
 
+> 2026-12-19：分版与第一版范围见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md)。
+> 参考插件 0.18.16 的两个丢内容点（压缩段不可寻址、baseline 预算新丢旧留）在该计划 §0 先修。
+
 **做什么**：把上下文管理从「两段式锚点」扩展成完整的**可回溯压缩**。
 
 参考 magic context 的做法：
