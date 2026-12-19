@@ -37,10 +37,11 @@
 - 注册 `t7_context` 工具：
   - `search`：关键词匹配 archive，返回 pointer + snippet + omitted；
   - `expand`：按 `§E<n>§` 返回原文；
-  - `stats`：条目数 / 估算 token / 当前压力带。
+  - `stats`：条目数 / 估算 token / 当前压力带；
+  - `flush`：手动执行一次受保护的 force 回收，用于受控 live 验证。
 - 回调全部 fail-open，单个 T7 错误不会卡住宿主回合。
-- 默认 `config.reclaim=false`：force 自动 drop 代码已写，但当前安装**不开启**
-  自动改写 surface；先让 archive + search/expand 只读链路跑起来。
+- 当前安装 `config.reclaim=true`：force 带会自动 drop；该路径先在
+  `reclaim=false` 下做了 live 验证，再打开。
 
 ## 本 spike 明确没做
 
@@ -54,19 +55,23 @@
 ## 验证
 
 - 离线 Node 测试：`cd dsh/t7-context && node --test test/t7.test.mjs`
-  （4 passed：阈值/保护窗口、archive search+expand、force drop+工具、
-  `t7_context` 结果排除）；
+  （5 passed：阈值/保护窗口、archive search+expand、force drop+工具、
+  `t7_context` 结果排除、手动 flush）；
 - 宿主 API 以运行中的 DSH 0.3.0-rc.2 的 `cordis_inspect` 目录为准；
 - 已安装到当前 `web` profile：`agent-pap-t7-context` / entry
   `include:agent-pap-t7-context`，`application: applied`；`cordis_inspect`
   的 `Tool.listTools` 已能看到 `t7_context`；
-- 当前安装 `reclaim=false`，没有对当前会话做 force surface 改写；真实会话上的
-  force drop 尚未 live 验证，只在离线测试里跑过。
+- force surface 替换已通过手动 `flush` 在真实 subagent 会话验证；当前安装已
+  打开自动 force（`reclaim=true`）。
 - live 只读验证（独立 subagent，使用 `read` 工具读本计划前 5 行）：
   `t7_context search "DSH"` 命中 `§E2§`；`expand §E2§` 返回原文；
   search/expand 后 `stats` 仍为 2 条，证明 `t7_context` 自身结果没有被再次归档。
 - 第一次 live 验证曾发现 `t7_context` 的 stats 结果会被自己归档并被下一次
   search 命中；已通过 `tool/call` 的 callId 映射排除，离线测试守护。
+- live force 验证：用一个有 9 个 archive 条目的 subagent，临时把
+  `protectTokens` 降到 1000 后调用 `t7_context flush`，报告 dropped 6 条；
+  随后 `search` 仍 9 命中、`expand §E1§` 仍能取回原文、`stats` 仍 9 条。
+  这证明 surface 替换与原文可达在真实 DSH 会话中成立；之后恢复默认保护窗口。
 - 参考 magic-context 0.18.16 仅作为宿主接缝参考，没有直接改它，也没有把它
   装进当前 profile。
 
@@ -75,7 +80,7 @@
 - [x] Host-only bundle 安装到 `web` profile，`t7_context` 进入 Tool.listTools；
 - [x] live 验证只读 archive search/expand；
 - [x] 排除 `t7_context` 自身结果，离线测试守护；
-- [ ] 先做一次受控的 force 回收 live 验证，再打开 `config.reclaim=true`；
+- [x] 先做一次受控的 force 回收 live 验证，再打开 `config.reclaim=true`；
 - [ ] 补 execute 带队列（可由 `t7_context` 的 drop 动作或 DSH 的 compact 信号驱动）；
 - [ ] 决定是否补 historian / p1–p4 compartment / 自动 search hint；
 - [ ] 评估 TS/JS 适配继续移植还是桥接 Python T7；不要把 agent-pap 的

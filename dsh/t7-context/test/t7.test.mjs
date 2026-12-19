@@ -158,3 +158,20 @@ test('t7_context results do not feed back into the archive', async () => {
     { agent: { session } })
   assert.match(real.text, /§E1§/)
 })
+
+test('t7_context flush performs the protected force reclaim immediately', async () => {
+  const session = makeSession(10)
+  session.id = 's3'
+  const { ctx, listeners, tools } = makeCtx({
+    pressureTokens: 1_000,
+    contextWindow: 100_000,
+  })
+  apply(ctx, { reclaim: true })
+  await listeners['agent/pre-step'](
+    { agent: { session }, messages: [], turn: 1, step: 1 },
+    async () => ({ kind: 'enter', messages: [] }),
+  )
+  const tool = tools.find(candidate => candidate.name === 't7_context')
+  const result = await tool.execute({ action: 'flush' }, { agent: { session } })
+  assert.match(result.text, /dropped 2 tool result\(s\)/)
+})

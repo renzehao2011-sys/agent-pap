@@ -12,7 +12,8 @@ It currently:
   execute threshold (65%) / force threshold (85%);
 - at the **force** band, replaces old surface tool results outside the
   protection window with `[T7 dropped §E<n>§]` placeholders;
-- registers a `t7_context` tool with `search`, `expand`, and `stats` actions.
+- registers a `t7_context` tool with `search`, `expand`, `stats`, and `flush`
+  actions (`flush` performs the protected force reclaim immediately).
 
 Not implemented in this spike:
 
@@ -25,6 +26,6 @@ Not implemented in this spike:
 The plugin is deliberately fail-open: every host callback catches its own
 errors so a T7 failure does not wedge a turn.
 
-Installation defaults: `config.reclaim=false` (the installed row only archives and
-offers `t7_context`; set `reclaim: true` only after the tool and rollback path
-have been verified).
+Installed config: `reclaim=true` (automatic force-band reclaim is on; the
+execute-band queue is not yet implemented). `config.protectTokens` is an optional
+test override for the protection budget; omit it to use T7's default window.

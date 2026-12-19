@@ -102,7 +102,7 @@ agent-pap/
 | `docs/OPTIMIZATION_ROADMAP.md` | 方法论评估：哪些算法已证伪 |
 | [`docs/SESSION_HANDOFF_PLAN.md`](./SESSION_HANDOFF_PLAN.md) | 会话交接：TODO `handoff` 注释 + 迁移摘要生成器；工作区 `AGENTS.md` 放收尾规则 |
 | [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T9 引导提问分版：v1 answer 锚点 + v2.0 clarify 已落；planner questioner / D13 值待做 |
-| [`docs/T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) | T23 DSH 宿主适配 spike：已装 web profile，`t7_context` 可见，reclaim=false |
+| [`docs/T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) | T23 DSH 宿主适配 spike：search/expand/force 已 live 验证；自动 force 已开，execute 队列/historian 未做 |
 
 **容易搞混的三点**：
 1. `TODO.md` 有两种视图（按分类 L/X/H、按来源 A–H），同一编号出现两次。**状态以 ✅ 为准，两处必须一致**，由 `tools/lint_todo.py` 强制
@@ -341,7 +341,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 要跑实验 | `D17` T8b 重测（◐） | `guard_budget` 已重测；`MAX_BAD_RETRY` 仍需 ≥5 条金标 × n≥6 |
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
-| 宿主 | `T23` DSH 对话上下文宿主适配（◐ spike） | `dsh/t7-context/` 已装，`t7_context` 的 search/expand 已 live 验证；当前 reclaim=false；见 [`docs/T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) |
+| 宿主 | `T23` DSH 对话上下文宿主适配（◐ spike） | `dsh/t7-context/` 已装，search/expand/force 已 live 验证；自动 force 已开，execute 队列/historian 未做；见 [`docs/T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) |
 | 架构 | `T9` v2.0 引导提问（◐ v1/v2.0 已落） | `answer` 锚点 + clarify/need/runner guard/headless 已落；剩 planner questioner + **D13 值**；计划见 [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。

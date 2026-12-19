@@ -104,11 +104,11 @@ function replaceToolResult(session, seq, pointer) {
   return true
 }
 
-function reclaimForce(ctx, session, state, reading) {
+function reclaimForce(ctx, session, state, reading, protectOverride = null) {
   const nodes = surfaceToolNodes(session)
   if (nodes.length <= DEFAULT_POLICY.protectedCount) return 0
-  const budget = reading.knownWindow
-    ? protectionTokens(reading.window) ?? 0 : 0
+  const budget = protectOverride ?? (reading.knownWindow
+    ? protectionTokens(reading.window) ?? 0 : 0)
   const protectedSeqs = new Set()
   let used = 0
   for (let i = 0; i < nodes.length; i += 1) {
@@ -145,17 +145,17 @@ function searchText(result) {
   return lines.join('\n')
 }
 
-function makeTool(ctx) {
+function makeTool(ctx, protectOverride = null) {
   return {
     name: 't7_context',
     description:
       'Search or expand T7-archived tool results. Use after a T7 dropped placeholder '
       + 'or when earlier tool output may help. Search returns pointer + snippet; expand '
-      + 'returns the exact original text.',
+      + 'returns the exact original text. flush performs the protected force reclaim now.',
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['search', 'expand', 'stats'] },
+        action: { type: 'string', enum: ['search', 'expand', 'stats', 'flush'] },
         query: { type: 'string', description: 'Search words.' },
         tag: { type: 'string', description: 'Pointer such as §E1§.' },
       },
@@ -195,6 +195,14 @@ function makeTool(ctx) {
               + `pressure ${reading.percent}% (${reading.band}).`,
           }
         }
+        if (action === 'flush') {
+          const reading = readReading(ctx, session)
+          const dropped = reclaimForce(ctx, session, state, reading, protectOverride)
+          return {
+            text: `T7: manual force reclaim dropped ${dropped} tool result(s) `
+              + 'outside the protection window.',
+          }
+        }
         return { text: `T7: unknown action ${String(action)}.` }
       } catch (error) {
         return { text: `T7: ${error instanceof Error ? error.message : String(error)}` }
@@ -205,6 +213,8 @@ function makeTool(ctx) {
 
 export function apply(ctx, config = {}) {
   const reclaimEnabled = config?.reclaim === true
+  const protectOverride = Number.isFinite(config?.protectTokens)
+    ? Math.max(0, Math.trunc(config.protectTokens)) : null
   const record = (name, listener) => {
     const dispose = ctx.on(name, listener)
     if (typeof ctx.effect === 'function') ctx.effect(() => dispose)
@@ -234,7 +244,7 @@ export function apply(ctx, config = {}) {
       for (const event of session.snapshotEvents?.() ?? []) ingest(state, event)
       const reading = readReading(ctx, session)
       if (reclaimEnabled && reading.band === 'force') {
-        reclaimForce(ctx, session, state, reading)
+        reclaimForce(ctx, session, state, reading, protectOverride)
       }
     } catch (error) {
       log(ctx, 'warn', `T7: pre-step failed: ${error}`)
@@ -243,7 +253,7 @@ export function apply(ctx, config = {}) {
   })
 
   if (ctx.tools && typeof ctx.tools.register === 'function') {
-    const tool = makeTool(ctx)
+    const tool = makeTool(ctx, protectOverride)
     const register = () => ctx.tools.register(tool)
     try {
       if (typeof ctx.effect === 'function') ctx.effect(register)

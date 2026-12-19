@@ -141,8 +141,9 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
   把旧 tool/result 替换为 T7 占位符，并注册 `t7_context` 搜索/展开工具。
 - 已安装到当前 web profile；`t7_context` 的 search/expand 已在独立 subagent
   会话 live 验证；修复了 `t7_context` 自身结果被 archive 归档的反馈环。
-- 当前 `reclaim=false`，force 自动 drop 只在离线测试验证，execute 带队列 /
-  historian / 自动 hint 仍未做，不能把 spike 当作 T7 已自动作用于 DSH 对话。
+- 受控 live force：9 条 archive 上 flush drop 6 条，search/expand/stats 仍
+  保留 9 条原文；随后打开 `reclaim=true`。
+- execute 带队列 / historian / 自动 hint 仍未做，不能把 spike 当作完整 T7。
 
 ---
 
