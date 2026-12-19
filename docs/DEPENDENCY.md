@@ -1,6 +1,6 @@
 # 模块依赖图（自动生成）
 
-由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，28 个模块。
+由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，29 个模块。
 不是设计意图 —— 谁 import 谁，就是谁依赖谁。
 
 ## 一、分层 × 反向索引（谁在用我）
@@ -17,8 +17,9 @@
 
 [L2]
   code_anchors         ← context, executor
-  context              ← context_policy, runner, step_run
+  context              ← context_policy, historian, runner, step_run
   executor             ← pipeline, runner, runner_dual, step_run
+  historian            ← （入口，无人依赖）
   llm                  ← pipeline, regress, step_run
   runner               ← pipeline, runner_dual, step_run
   runner_dual          ← step_run
@@ -65,6 +66,7 @@ graph TD
         code_anchors[code_anchors]
         context[context]
         executor[executor]
+        historian[historian]
         llm[llm]
         runner[runner]
         runner_dual[runner_dual]
@@ -110,6 +112,7 @@ graph TD
     ledger --> handoff
     notify --> handoff
     store --> handoff
+    context --> historian
     claims --> ledger
     store --> ledger
     build_system --> llm

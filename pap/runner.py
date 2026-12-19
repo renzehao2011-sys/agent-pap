@@ -171,7 +171,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
           call, test_path: str, model: str = "deepseek-flash", max_turns: int = 6,
           budget: int | None = None, dry_run: bool = False,
           context_budget: int | None = None, context_protected: int | None = None,
-          retention=None) -> Result:
+          retention=None, context_archive=None) -> Result:
     """跑一轮完整闭环。call(system, user, max_tokens) -> {"text": ...} 由调用方注入（便于离线测）。
 
     `budget` 默认从 `mandate.budget.tokens_out` 取 —— 原先硬编码 5000，
@@ -191,10 +191,12 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
     retries = int(quirk.get("retry_on_format_error", 1))
     res = Result()
     obs_ctx: dict = {}
-    archive = ctxmod.ContextArchive(protected_tokens=max(0, context_protected))
+    archive = (context_archive if context_archive is not None
+               else ctxmod.ContextArchive(protected_tokens=max(0, context_protected)))
     target_entry: dict[str, int] = {}      # 当前 target 对应的归档条目
     expanded_ids: set[int] = set()         # 当前可按 L3 发送的条目
     forced_ids: set[int] = set()           # 模型用 tag 明确索取的条目（预算不挡）
+    forced_compartments: set[str] = set()   # 模型用 §C 明确索取的 compartment
     last_verify: dict = {}
     empty_streak = 0
     used_retry = 0
@@ -218,18 +220,24 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
             ctx_delta["obs"] = ctx
         if last_verify:
             ctx_delta["verify"] = last_verify      # 上一轮测挂了什么，比「你错了」有用
-        if expanded_ids or forced_ids:
+        if expanded_ids or forced_ids or forced_compartments:
             # T7：观察原文进 ContextArchive；每轮按 token 预算挑 L3 正文，
             # 被预算挡住的条目放进 omitted（不静默丢）。
             selected = archive.select_window(
                 expanded_ids | forced_ids, budget_tokens=context_budget,
                 force_ids=forced_ids)
-            if selected.included:
-                ctx_delta["delta"] = [
-                    {"tag": archive.pointer(eid), "path": archive.entry(eid).key,
-                     "text": archive.entry(eid).raw}
-                    for eid in selected.included
-                ]
+            delta_items = [
+                {"tag": archive.pointer(eid), "path": archive.entry(eid).key,
+                 "text": archive.entry(eid).raw}
+                for eid in selected.included
+            ]
+            for ref in sorted(forced_compartments):
+                delta_items.append({
+                    "tag": ref, "path": "compartment",
+                    "text": archive.expand(ref),
+                })
+            if delta_items:
+                ctx_delta["delta"] = delta_items
             if selected.omitted:
                 ctx_delta["omitted"] = [
                     archive.pointer(eid) for eid in selected.omitted]
@@ -253,7 +261,8 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                          "：本轮禁止再写 need: observe，必须给出 mut 或完整代码块。")
         if archive.entries():
             user += ("\n# 上下文指针\nobs 里的 tag（如 §E1§）指向归档原文；"
-                     "需要被省略的原文或旧版本时写 `need: observe §E1§`。"
+                     "需要被省略的原文或旧版本时写 `need: observe §E1§`；"
+                     "compartment 指针 §C<n>§ 走同一个 observe 语法。"
                      "omitted 是预算暂未放入的指针，不是内容丢失。\n")
         out = call(system, user, budget)
         _ti, _to = int(out.get("tokens_in", 0) or 0), int(out.get("tokens_out", 0) or 0)
@@ -323,9 +332,7 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
                         obs_ctx["__error__"] = f"上下文指针不可用：{target}"
                         continue
                     if kind != "E":
-                        obs_ctx["__error__"] = (
-                            f"{target} 是 compartment 指针，runner 在 v1.7.1 才接；"
-                            f"当前只支持 §E<n>§")
+                        forced_compartments.add(target)
                         continue
                     forced_ids.add(archive.resolve_entry(target))
                     continue

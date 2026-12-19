@@ -5,7 +5,7 @@ import json
 import pathlib
 
 from pap import runner
-from pap.context import RetentionSignals
+from pap.context import ContextArchive, RetentionSignals, TIERS
 
 
 IR = {"intent": "mutate", "scope": {"paths": ["src/a.py", "src/b.py"]},
@@ -107,3 +107,23 @@ def test_retention_pin_keeps_older_entry(tmp_path):
                  context_budget=1, context_protected=0, retention=signals)
     assert "def a" in _line(seen[1], "delta")
     assert not any(line.startswith("omitted=") for line in seen[1].splitlines())
+
+
+def test_compartment_pointer_expands_raw_transcript(tmp_path):
+    root = _ws(tmp_path)
+    archive = ContextArchive()
+    e1 = archive.add("observation", "RAW-A", key="src/a.py")
+    e2 = archive.add("observation", "RAW-B", key="src/b.py")
+    archive.compact([e1, e2], tiers={t: f"summary-{t}" for t in TIERS},
+                    importance=60, created=0)
+    seen: list[str] = []
+
+    def call(_s, u, _m):
+        seen.append(u)
+        return {"text": _need("§C1§")}
+
+    runner.drive(root=root, task="取回压缩段", ir=IR, mandate=IR["mandate"],
+                 slot="v_lean", call=call, test_path="tests/test_a.py", max_turns=2,
+                 context_archive=archive)
+    delta = _line(seen[1], "delta")
+    assert "§C1§" in delta and "RAW-A" in delta and "RAW-B" in delta

@@ -46,6 +46,8 @@ class Compartment:
     tiers: dict[str, str]
     importance: int = 50
     created: int = 0
+    facts: tuple[tuple[str, str], ...] = ()
+    events: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -306,7 +308,9 @@ class ContextArchive:
 
     # ---- compartments ----------------------------------------------------
     def compact(self, covered, *, tiers: dict[str, str], importance: int = 50,
-                created: int = 0) -> int:
+                created: int = 0,
+                facts: tuple[tuple[str, str], ...] | list[tuple[str, str]] = (),
+                events: tuple[str, ...] | list[str] = ()) -> int:
         ids = tuple(dict.fromkeys(covered))
         if not ids:
             raise ValueError("compartment 至少要覆盖一个条目")
@@ -320,7 +324,9 @@ class ContextArchive:
         self._next_compartment += 1
         self._compartments[cid] = Compartment(
             id=cid, covered=ids, tiers=dict(tiers),
-            importance=int(importance), created=int(created))
+            importance=int(importance), created=int(created),
+            facts=tuple((str(k), str(v)) for k, v in facts),
+            events=tuple(str(x) for x in events))
         for eid in ids:
             self._entries[eid].state = "compacted"
         return cid
@@ -341,6 +347,8 @@ class ContextArchive:
             "compartments": [{
                 "id": c.id, "covered": list(c.covered), "tiers": dict(c.tiers),
                 "importance": c.importance, "created": c.created,
+                "facts": [[k, v] for k, v in c.facts],
+                "events": list(c.events),
             } for c in self.compartments()],
         }
 
@@ -368,7 +376,9 @@ class ContextArchive:
                 id=cid, covered=tuple(int(x) for x in row["covered"]),
                 tiers={str(k): str(v) for k, v in row["tiers"].items()},
                 importance=int(row.get("importance", 50)),
-                created=int(row.get("created", 0)))
+                created=int(row.get("created", 0)),
+                facts=tuple((str(k), str(v)) for k, v in row.get("facts", [])),
+                events=tuple(str(x) for x in row.get("events", [])))
             out._next_compartment = max(out._next_compartment, cid + 1)
         return out
 
@@ -390,8 +400,14 @@ def render_compartment(comp: Compartment, now: int = 0,
                        *, force_tier: str | None = None) -> str:
     tier = force_tier or select_tier(comp.importance, max(0, now - comp.created))
     minutes = max(0, round((now - comp.created) / 60_000))
-    return (f"§C{comp.id}§ [{tier}, importance {comp.importance}, {minutes}m ago]\n"
-            f"{comp.tiers[tier]}")
+    lines = [f"§C{comp.id}§ [{tier}, importance {comp.importance}, {minutes}m ago]",
+             comp.tiers[tier]]
+    if comp.facts:
+        lines.append("facts: " + " | ".join(
+            f"[{k}] {v}" if k else v for k, v in comp.facts))
+    if comp.events:
+        lines.append("events: " + " | ".join(comp.events))
+    return "\n".join(lines)
 
 
 @dataclass(frozen=True)

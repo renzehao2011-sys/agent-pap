@@ -84,6 +84,16 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
   新增 `context_budget_tokens`、`context_protected_tokens` 两个参数。
 - 不做 LLM 压缩；historian 留给 v1.7.1。
 
+### T7 v1.7.1：historian 压缩摘要（进行中，未发版）
+
+- 新增 `pap/historian.py`：`p1`–`p4` 一次生成、importance/facts/events 校验；
+  模型调用由调用方注入，测试用 stub，不调真模型。
+- 一次 repair：只有非法输出才重试一次；两次都失败 fail-closed，不改 archive，
+  只返回明确 reason 与 token 成本。
+- `compact_with_historian` 只在摘要验证成功后写入 compartment；
+  `§C<n>§` 直接 expand 被覆盖条目的原始 transcript，不依赖内部日志 seq。
+- compartment 增加 facts/events 与序列化；旧档案仍可读、旧 `§E` 指针仍可 expand。
+
 ### T22：会话交接 v1
 
 - TODO 大步骤边界支持 `<!-- handoff ... -->` 注释；`tools/handoff_summary.py`
