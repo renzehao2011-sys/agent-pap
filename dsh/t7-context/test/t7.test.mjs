@@ -9,11 +9,16 @@ import {
 } from '../core.js'
 import { apply } from '../index.js'
 
-function toolResult(seq, text) {
+function toolResult(seq, text, callId) {
   return {
     seq,
     type: 'tool/result',
-    data: { message: { content: [{ type: 'text', text }] } },
+    data: {
+      message: {
+        ...(callId === undefined ? {} : { toolCallId: callId }),
+        content: [{ type: 'text', text }],
+      },
+    },
   }
 }
 
@@ -127,4 +132,29 @@ test('force band drops old tool results outside protection and keeps raw expanda
   assert.match(searched.text, /§E1§/)
   const stats = await tool.execute({ action: 'stats' }, { agent: { session } })
   assert.match(stats.text, /10 entries/)
+})
+
+test('t7_context results do not feed back into the archive', async () => {
+  const session = makeSession(0)
+  session.id = 's2'
+  session.events.push(
+    { seq: 0, type: 'tool/call', data: { callId: 'c1', name: 't7_context' } },
+    toolResult(1, 'T7 search "T7" — 1 hit(s)', 'c1'),
+    { seq: 2, type: 'tool/call', data: { callId: 'c2', name: 'bash' } },
+    toolResult(3, 'real bash output', 'c2'),
+  )
+  session.surface.nodes = [1, 3]
+  const { ctx, listeners, tools } = makeCtx({ pressureTokens: 1_000, contextWindow: 100_000 })
+  apply(ctx, { reclaim: true })
+  await listeners['agent/pre-step'](
+    { agent: { session }, messages: [], turn: 1, step: 1 },
+    async () => ({ kind: 'enter', messages: [] }),
+  )
+  const tool = tools.find(candidate => candidate.name === 't7_context')
+  const own = await tool.execute({ action: 'search', query: 'T7' },
+    { agent: { session } })
+  assert.match(own.text, /no hits/)
+  const real = await tool.execute({ action: 'search', query: 'bash' },
+    { agent: { session } })
+  assert.match(real.text, /§E1§/)
 })

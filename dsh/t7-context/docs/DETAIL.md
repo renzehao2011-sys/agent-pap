@@ -6,6 +6,8 @@ It currently:
 
 - archives durable `tool/result` events per DSH session in memory, with stable
   `§E<n>§` pointers rebuilt from the session log;
+- excludes this tool's own results from the archive (via the callId → tool name
+  map from `tool/call`), so search/report calls cannot feed back into search;
 - reads pressure from DSH's `tokenMeter.contextPressure` and uses T7's
   execute threshold (65%) / force threshold (85%);
 - at the **force** band, replaces old surface tool results outside the

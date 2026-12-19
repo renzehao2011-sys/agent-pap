@@ -37,7 +37,7 @@ function toolResultText(event) {
 function stateFor(session) {
   let state = archives.get(session.id)
   if (state !== undefined) return state
-  state = { archive: new Archive(), seen: new Set() }
+  state = { archive: new Archive(), seen: new Set(), calls: new Map() }
   archives.set(session.id, state)
   try {
     for (const event of session.snapshotEvents?.() ?? []) ingest(state, event)
@@ -48,9 +48,17 @@ function stateFor(session) {
 }
 
 function ingest(state, event) {
+  if (event?.type === 'tool/call') {
+    const callId = event.data?.callId
+    if (callId !== undefined) state.calls.set(callId, event.data?.name)
+    return
+  }
   if (event?.type !== 'tool/result' || state.seen.has(event.seq)) return
+  const callId = event.data?.message?.toolCallId
+  const toolName = callId === undefined ? undefined : state.calls.get(callId)
   const text = toolResultText(event)
   state.seen.add(event.seq)
+  if (toolName === 't7_context') return
   if (text.length > 0) state.archive.ingest(event.seq, text)
 }
 

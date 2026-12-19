@@ -27,6 +27,8 @@
 - Host-only Cordis bundle，无 Python 运行时依赖，使用 DSH 原生事件。
 - `session/event` 把 `tool/result` 原文写入内存 archive，按日志顺序分配
   `§E<n>§`；插件重启时从 `session.snapshotEvents()` 重建，ID 稳定。
+  同时用 `tool/call` 的 `callId → name` 排除 `t7_context` 自身结果，避免
+  search/stats 输出再次进 archive 形成反馈环。
 - `agent/pre-step` 读取 `ctx.tokenMeter.contextPressure`：
   - 65% / 85% 阈值、保护窗口 `clamp(window × 5%, 8k, 64k)` 与
     “至少最新 8 条”沿用 T7 的默认值；
@@ -52,21 +54,29 @@
 ## 验证
 
 - 离线 Node 测试：`cd dsh/t7-context && node --test test/t7.test.mjs`
-  （3 passed：阈值/保护窗口、archive search+expand、force drop+工具）；
+  （4 passed：阈值/保护窗口、archive search+expand、force drop+工具、
+  `t7_context` 结果排除）；
 - 宿主 API 以运行中的 DSH 0.3.0-rc.2 的 `cordis_inspect` 目录为准；
 - 已安装到当前 `web` profile：`agent-pap-t7-context` / entry
   `include:agent-pap-t7-context`，`application: applied`；`cordis_inspect`
   的 `Tool.listTools` 已能看到 `t7_context`；
 - 当前安装 `reclaim=false`，没有对当前会话做 force surface 改写；真实会话上的
   force drop 尚未 live 验证，只在离线测试里跑过。
+- live 只读验证（独立 subagent，使用 `read` 工具读本计划前 5 行）：
+  `t7_context search "DSH"` 命中 `§E2§`；`expand §E2§` 返回原文；
+  search/expand 后 `stats` 仍为 2 条，证明 `t7_context` 自身结果没有被再次归档。
+- 第一次 live 验证曾发现 `t7_context` 的 stats 结果会被自己归档并被下一次
+  search 命中；已通过 `tool/call` 的 callId 映射排除，离线测试守护。
 - 参考 magic-context 0.18.16 仅作为宿主接缝参考，没有直接改它，也没有把它
   装进当前 profile。
 
 ## 下一步
 
-1. 让当前安装先在 `reclaim=false` 下观察 `t7_context` 的 archive/search/expand
-   行为；确认工具实际可用后，再决定是否把 `reclaim` 打开。
-2. 补 execute 带队列（可由 `t7_context` 的 drop 动作或 DSH 的 compact 信号驱动），
-   再考虑 historian / compartment。
-3. 评估是否把这套 TS/JS 适配与 Python T7 共享同一组行为测试；不要把
-   agent-pap 的 `need: observe/search` 语法硬搬到 DSH 工具调用上。
+- [x] Host-only bundle 安装到 `web` profile，`t7_context` 进入 Tool.listTools；
+- [x] live 验证只读 archive search/expand；
+- [x] 排除 `t7_context` 自身结果，离线测试守护；
+- [ ] 先做一次受控的 force 回收 live 验证，再打开 `config.reclaim=true`；
+- [ ] 补 execute 带队列（可由 `t7_context` 的 drop 动作或 DSH 的 compact 信号驱动）；
+- [ ] 决定是否补 historian / p1–p4 compartment / 自动 search hint；
+- [ ] 评估 TS/JS 适配继续移植还是桥接 Python T7；不要把 agent-pap 的
+  `need: observe/search` 语法硬搬到 DSH 工具调用上。
