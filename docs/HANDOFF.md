@@ -2,7 +2,7 @@
 
 > **给接手的 AI 的说明书。** 先读完这一页，再动手。
 >
-> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 406 测试 ｜ 18 道门禁
+> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 412 测试 ｜ 19 道门禁
 
 ---
 
@@ -49,13 +49,13 @@ agent-pap/
 │   ├── cases/*.json         26 条金标任务
 │   ├── run.py               单条跑 + 五步记录
 │   └── repeat.py            重复度量
-├── tests/                  406 个测试
-├── tools/                  18 道门禁里的 13 道 + 自检工具
+├── tests/                  412 个测试
+├── tools/                  19 道门禁里的 13 道 + 自检工具
 ├── experiments/            44 个实验脚本
 │   └── out/                 结果 JSON + log.tsv（实验日志）
 ├── heavy/                  Heavy 线（可独立安装，见 §6）
 ├── docs/                   设计文档（见 §4）
-├── run.sh                  **总门禁**：18 道，必须 exit 0
+├── run.sh                  **总门禁**：19 道，必须 exit 0
 └── app.db                  运行账本（SQLite）
 ```
 
@@ -63,7 +63,7 @@ agent-pap/
 
 | 文件 | 为什么重要 |
 |---|---|
-| `run.sh` | 18 道门禁。**任何改动后必须跑，exit=0 才算完** |
+| `run.sh` | 19 道门禁。**任何改动后必须跑，exit=0 才算完** |
 | `protocol/v1.yaml` | 协议唯一来源。改了要跑 `snapshot_tool.py --write` |
 | `pap/build_system.py` | **字节冻结**。改动会让 686B 等六个槽位漂移，快照门禁会红 |
 | `docs/TODO.md` | **唯一的待办真相源**。任何"我接下来做什么"只看这个 |
@@ -94,7 +94,7 @@ agent-pap/
 
 | 文档 | 管什么 |
 |---|---|
-| **`docs/TODO.md`** | **唯一待办真相源。** 9 项未完成全在这；T15/T19/T10 已迁 `pap-longrun` |
+| **`docs/TODO.md`** | **唯一待办真相源。** 8 项未完成全在这；T15/T19/T10 已迁 `pap-longrun` |
 | `docs/PLANNING.md` | 五份规划的分工 + 版本排期 + 顺序不能反的 6 条 |
 | `docs/FUTURE_PROJECTS.md` | 近期版本计划（v1.7–v2.2）的设计意图 |
 | `docs/ROADMAP_FULL.md` | 远期 P0–P8（假设约束全解除） |
@@ -113,14 +113,14 @@ agent-pap/
 | 项 | 值 |
 |---|---|
 | 版本 | v1.6.1 |
-| 测试 | **406 通过** |
-| 门禁 | **18 道**（`bash run.sh`） |
+| 测试 | **412 通过** |
+| 门禁 | **19 道**（`bash run.sh`） |
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 15 个全部可覆盖 |
 | 错误档案 | 31 条 ERR + 5 AI-PAT + 3 ADR |
-| 未完成 | **9 项**（`python3 tools/lint_todo.py --list`） |
+| 未完成 | **8 项**（`python3 tools/lint_todo.py --list`） |
 
-### 18 道门禁
+### 19 道门禁
 
 ```
 1  快照字节        tests/snapshot_tool.py --check
@@ -140,7 +140,8 @@ agent-pap/
 15 链路审计        tools/chain_audit.py
 16 变异测试        tools/mutation_check.py --sample 3
 17 金标规范        tools/lint_golden.py
-18 全量测试        pytest tests -q
+18 审查质量        tools/qfp.py
+19 全量测试        pytest tests -q
 ```
 
 ---
@@ -278,7 +279,7 @@ ERR-007 / 009 / 010 / 017 / 024 / 025 全族。
 ### 改代码后必须做的
 
 ```bash
-bash run.sh                 # 18 道门禁，必须 exit=0
+bash run.sh                 # 19 道门禁，必须 exit=0
 ```
 
 **只看 exit code，不要看末尾几行。** 本项目多次出现过「输出好看但 exit=1」。
@@ -325,13 +326,12 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 ---
 
-## 11. 下一步（9 项未完成）
+## 11. 下一步（8 项未完成）
 
 **按依赖顺序**：
 
 | 批 | 项 | 缺什么 |
 |---|---|---|
-| 现在可做 | `T20` Q-FP 审查质量门禁 | 半对半错用例集 + 假阳性/漏报/定位；本地可做 |
 | 缺数据 | `D13` claims ttl 标定 | 库里只有 4 条 claims，需真实使用历史 |
 | 缺数据 | `D14` reasoning_growth 阈值 | 需长思考样本 |
 | 缺数据 | `D16` test_roi 窗口标定 | 需 200+ step 交织数据（现 94），之前误标 ✅ 已拆回 |
@@ -343,7 +343,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。
 
-**当前可做的是 T20；其余 8 项缺数据、要实验或改架构。** T21 已完成（2026-12-19），上一批（S3/T18/D19/D23）也都做完了。
+**T20 / T21 已完成（2026-12-19）；剩余 8 项缺数据、要实验或改架构。** 上一批（S3/T18/D19/D23）也都做完了。
 
 ---
 

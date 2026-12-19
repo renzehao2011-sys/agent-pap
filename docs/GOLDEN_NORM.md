@@ -2,7 +2,7 @@
 
 > [`GOLDEN_SOP.md`](./GOLDEN_SOP.md) 管**流程**（定口径 → 生成/挑战 → 终审）；
 > 本文件管**一条金标必须满足的设计约束**。
-> 机器检查：`python3 tools/lint_golden.py`（`run.sh` 第 18 道）。
+> 机器检查：`python3 tools/lint_golden.py`（`run.sh` 第 17 道）。
 
 ## 1. 文件与字段
 
