@@ -1,8 +1,8 @@
 # T9 · v2.0 引导提问分版
 
 > 2026-12-19。目标：任务有歧义时先问清楚再动手；没有歧义时行为与现在完全一致。
-> 当前已落 v1（answer 锚点证据）+ v2.0（clarify/need/runner guard/headless）；
-> T9 仍是 ◐；D13 的 TTL **值**仍待真实使用数据。
+> 当前已落 v1（answer 锚点证据）+ v2.0（clarify/need/runner guard/headless）
+> + v3 的 planner questioner 模块；T9 仍是 ◐；T15 接线与 D13 的 TTL 值仍待。
 
 ## 边界
 
@@ -33,7 +33,7 @@ D13 的「值」等真实使用历史，但 `answer` 证据链的**机制**可�
 |---|---|---|
 | v1（本次） | `pap/requirements.py`（A 编号解析）；`claims.evidence_hash` 支持 `path#anchor`；`answer` 证据类型；A4 变不改 A3、A3 变才 STALE 的测试 | 测试覆盖；不伪造 D13 值 |
 | v2 | `IR.ambiguity` + ask 状态机 + 问题/答案落盘 + `need` 缺号 + runner 不启动 + 无人值守 `ASSUME`/`ASK_QUEUE.md` | 默认无 ambiguity 行为不变；≤3 问；答案有 claim；无回答器可降级 |
-| v3 | 接 T15 / planner 的 questioner；D13 值标定后移除阻塞 | 真实长跑可降级不阻塞；问题生成可评估 |
+| v3 | planner questioner 模块已落（`pap/questioner.py`）；T15 接线 + D13 值标定待做 | 真实长跑可降级不阻塞；问题生成可评估 |
 
 ## v2.0 实施清单（已落）
 
@@ -58,6 +58,17 @@ D13 的「值」等真实使用历史，但 `answer` 证据链的**机制**可�
 
 ## 仍未做
 
-- planner/questioner：从任务与仓库提出 `ambiguity`（本版只接受已结构化的问题）。
 - T15 把 clarify 状态机接进 driver；`need` 作为计划任务的依赖检查。
+- T15/planner 调用 `questioner.propose_ambiguity` 的接线（模块已提供 API）。
 - D13 的 `claims.ttl_steps` 数值标定。
+
+## v3 questioner 模块（已落）
+
+- `pap/questioner.py`：`propose_ambiguity(task, root, call=..., paths=..., model=...)`
+  从任务、源码锚点和已有 `REQUIREMENTS.md` 生成最多 3 个结构化候选问题。
+- 输出先由 `clarify.parse_questions` 校验（字段、选项、默认值、自由文本兜底）；
+  模型不给 `id` 时不提前分配，留给 clarify 按现有编号分配。
+- 无真模型测试用注入 `call`；输出非法 JSON 或契约不满足时抛
+  `QuestionerOutputError`，不写 REQUIREMENTS、不启动 runner。
+- 问题生成默认使用 compiler 档模型；本身不改 runner/默认无 ambiguity 行为。
+- 测试：`tests/test_questioner.py`（契约、仓库上下文、空 ambiguity、串联 clarify）。

@@ -109,8 +109,15 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
 - `clarify` 状态机：最多 3 问、字段/选项/默认值校验；答案写 `REQUIREMENTS.md`
   与 answer claim；`need: [A1]` 缺号进 `E_NEED_MISSING`；`IR.ambiguity` 非空
   runner 不开工；无人回答时写 `ASSUME` + `ASK_QUEUE.md`。
-- D13 的机制部分已完成；`claims.ttl_steps` 数值仍待真实使用数据，planner
-  questioner 与 T15 接线仍未开始。
+- D13 的机制部分已完成；`claims.ttl_steps` 数值仍待真实使用数据，T15 接线仍未开始。
+
+### T9 v3：planner questioner（实现已落，未发版）
+
+- 新增 `pap/questioner.py`：从任务、源码锚点和已有 REQUIREMENTS 生成最多 3 个
+  结构化候选问题；只产出候选，校验与落盘仍由 clarify 负责。
+- 输出经 `clarify.parse_questions` 校验；模型不预分配 ID，由 clarify 按现有编号
+  统一分配；非法输出抛 `QuestionerOutputError`，不写需求、不启动 runner。
+- 默认使用 compiler 档模型；测试注入 `call` 不联网；当前尚未接进 run_task/T15。
 
 ### T7 v1.7.2：压力与回收（实现已落，未发版）
 

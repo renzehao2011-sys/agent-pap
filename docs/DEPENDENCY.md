@@ -1,6 +1,6 @@
 # 模块依赖图（自动生成）
 
-由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，32 个模块。
+由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，33 个模块。
 不是设计意图 —— 谁 import 谁，就是谁依赖谁。
 
 ## 一、分层 × 反向索引（谁在用我）
@@ -11,17 +11,17 @@
   envelope             ← llm, pipeline, regress, router, runner, runner_dual, step_run
 
 [L1]
-  compiler             ← handoff, pipeline, regress, step_run
+  compiler             ← handoff, pipeline, questioner, regress, step_run
   router               ← pipeline, step_run
   session              ← （入口，无人依赖）
 
 [L2]
-  code_anchors         ← context, executor
+  code_anchors         ← context, executor, questioner
   context              ← context_policy, historian, runner, step_run
   executor             ← pipeline, runner, runner_dual, step_run
   historian            ← （入口，无人依赖）
-  llm                  ← pipeline, regress, step_run
-  pressure             ← （入口，无人依赖）
+  llm                  ← pipeline, questioner, regress, step_run
+  pressure             ← runner
   runner               ← pipeline, runner_dual, step_run
   runner_dual          ← step_run
 
@@ -38,7 +38,7 @@
   store                ← audit, claims, handoff, ledger, notify, pipeline, router, step_run
 
 [L4]
-  clarify              ← （入口，无人依赖）
+  clarify              ← questioner
   context_policy       ← step_run
   reasoning_growth     ← （入口，无人依赖）
   select_tools         ← （入口，无人依赖）
@@ -47,6 +47,7 @@
 [L5]
   gate_selfcheck       ← （入口，无人依赖）
   pipeline             ← （入口，无人依赖）
+  questioner           ← （入口，无人依赖）
   regress              ← （入口，无人依赖）
   step_run             ← （入口，无人依赖）
 
@@ -97,6 +98,7 @@ graph TD
     subgraph L5
         gate_selfcheck[gate_selfcheck]
         pipeline[pipeline]
+        questioner[questioner]
         regress[regress]
         step_run[step_run]
     end
@@ -144,6 +146,10 @@ graph TD
     runner --> pipeline
     store --> pipeline
     claims --> progress
+    clarify --> questioner
+    code_anchors --> questioner
+    compiler --> questioner
+    llm --> questioner
     build_system --> regress
     compiler --> regress
     envelope --> regress
@@ -157,6 +163,7 @@ graph TD
     context --> runner
     envelope --> runner
     executor --> runner
+    pressure --> runner
     build_system --> runner_dual
     envelope --> runner_dual
     executor --> runner_dual

@@ -2,7 +2,7 @@
 
 > **给接手的 AI 的说明书。** 先读完这一页，再动手。
 >
-> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 470 测试 ｜ 19 道门禁
+> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 474 测试 ｜ 19 道门禁
 
 ---
 
@@ -43,13 +43,13 @@ Prompt / 输出 / 上下文管理 / 工具剪枝 / 缓存命中 / 自审查。
 
 ```
 agent-pap/
-├── pap/                    核心包（32 个模块，分层见 §3）
+├── pap/                    核心包（33 个模块，分层见 §3）
 ├── protocol/v1.yaml         协议定义：control_law / 信封 / 预算 / 审计阈值
 ├── golden/
 │   ├── cases/*.json         26 条金标任务
 │   ├── run.py               单条跑 + 五步记录
 │   └── repeat.py            重复度量
-├── tests/                  470 个测试
+├── tests/                  474 个测试
 ├── tools/                  19 道门禁里的 13 道 + 自检工具
 ├── experiments/            44 个实验脚本
 │   └── out/                 结果 JSON + log.tsv（实验日志）
@@ -83,7 +83,7 @@ agent-pap/
 | **L5** 入口 | 全链路、回归、自检 | `pipeline.py` `regress.py` `gate_selfcheck.py` `step_run.py` |
 
 **铁律：低层不许 import 高层。** 由 `tests/test_layer_boundary.py` 强制。
-依赖图由 `tools/gen_deps.py` 生成到 `docs/DEPENDENCY.md`（32 模块 / 77 条边）。
+依赖图由 `tools/gen_deps.py` 生成到 `docs/DEPENDENCY.md`（33 模块 / 82 条边）。
 
 **白名单例外**（刻意保留，别当 bug 修）：
 `(router, claims)` `(router, ledger)` `(router, store)` —— Watchdog 判 drift 要读。
@@ -101,7 +101,7 @@ agent-pap/
 | `docs/TWO_LINES.md` | **轻重线**：Light（手机能跑）/ Heavy（离线调参） |
 | `docs/OPTIMIZATION_ROADMAP.md` | 方法论评估：哪些算法已证伪 |
 | [`docs/SESSION_HANDOFF_PLAN.md`](./SESSION_HANDOFF_PLAN.md) | 会话交接：TODO `handoff` 注释 + 迁移摘要生成器；工作区 `AGENTS.md` 放收尾规则 |
-| [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T9 引导提问分版：v1 answer 锚点 + v2.0 clarify 已落；planner questioner / D13 值待做 |
+| [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T9 引导提问分版：v1 answer 锚点 + v2.0 clarify + v3 questioner 模块已落；T15 接线 / D13 值待做 |
 | [`docs/T23_DSH_ADAPTER_PLAN.md`](./T23_DSH_ADAPTER_PLAN.md) | T23 DSH 宿主适配 ✅（每个对话可用）：profile-wide 插件已装；historian/自动 hint 为可选后续 |
 
 **容易搞混的三点**：
@@ -116,7 +116,7 @@ agent-pap/
 | 项 | 值 |
 |---|---|
 | 版本 | v1.6.1 |
-| 测试 | **470 通过** |
+| 测试 | **474 通过** |
 | 门禁 | **19 道**（`bash run.sh`） |
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 17 个全部可覆盖 |
@@ -341,7 +341,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 要跑实验 | `D17` T8b 重测（◐） | `guard_budget` 已重测；`MAX_BAD_RETRY` 仍需 ≥5 条金标 × n≥6 |
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
-| 架构 | `T9` v2.0 引导提问（◐ v1/v2.0 已落） | `answer` 锚点 + clarify/need/runner guard/headless 已落；剩 planner questioner + **D13 值**；计划见 [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
+| 架构 | `T9` v2.0 引导提问（◐ v1/v2.0/v3 questioner 已落） | `answer` 锚点 + clarify/need/runner guard/headless + questioner 模块已落；剩 T15 接线 + **D13 值**；计划见 [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。
 
