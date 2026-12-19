@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "T7 context adapter (spike)",
+    "description": "Archives tool results, replaces old ones with T7 pointers at the force band, and exposes a t7_context search/expand tool.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "T7 上下文适配（spike）",
+    "description": "归档工具结果，压力到 force 带时替换为 T7 指针，并提供 t7_context 搜索/展开工具。",
+    "detail": "docs/DETAIL.md"
+  }
+}

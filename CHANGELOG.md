@@ -134,6 +134,15 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
   `need: observe §E/§C` 按需 expand。
 - T7 的 v1.7.0–v1.7.3 轴全部落完；DSH 对话宿主适配另记 T23，不在 T7 内核内。
 
+### T23 DSH 宿主适配 spike（未发版）
+
+- 新增 `dsh/t7-context/` Host-only Cordis bundle：监听 `session/event` /
+  `agent/pre-step`，归档 tool/result、读取 DSH tokenMeter 压力、在 force 带
+  把旧 tool/result 替换为 T7 占位符，并注册 `t7_context` 搜索/展开工具。
+- 已安装到当前 web profile，`t7_context` 工具可见；当前 `reclaim=false`，
+  force 自动 drop 只在离线测试验证，execute 带队列 / historian / 自动 hint
+  仍未做，不能把 spike 当作 T7 已自动作用于 DSH 对话。
+
 ---
 
 ## [v1.6.0] - 2026-12-07
