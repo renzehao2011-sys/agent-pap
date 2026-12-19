@@ -1,7 +1,7 @@
 """T9 v2.0 需求澄清状态机（无模型依赖）。
 
 IR.ambiguity 是已经结构化的问题列表；本模块只负责：
-- 校验（最多 3 问、字段、选项、默认值 + 自由文本兜底）；
+- 校验（字段、选项、默认值 + 自由文本兜底；问题数量可按轮限制，不设全局上限）；
 - 写 REQUIREMENTS.md（A<n> 段，回答/来源）；
 - 用注入的 answerer 收答案，或无人值守时写 ASSUME / ASK_QUEUE.md；
 - answer 证据绑 REQUIREMENTS.md#A<n>，已 BACKED 的问题不再问；
@@ -22,7 +22,6 @@ from pap import requirements as R
 
 OTHER = "都不对，我直接说"
 VAGUE = {"随便", "都可以", "你定", "不知道", "都行"}
-MAX_QUESTIONS = 3
 _ANCHOR = re.compile(r"^A\d+$")
 
 
@@ -52,14 +51,15 @@ def _text(value) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
-def parse_questions(raw, existing_text: str = "") -> list[Question]:
+def parse_questions(raw, existing_text: str = "",
+                    max_questions: int | None = None) -> list[Question]:
     """把 IR.ambiguity 规范成 Question；不合契约直接抛 ValueError。"""
     if raw is None:
         return []
     if not isinstance(raw, list):
         raise ValueError("ambiguity 必须是列表")
-    if len(raw) > MAX_QUESTIONS:
-        raise ValueError(f"一次最多 {MAX_QUESTIONS} 个问题，实际 {len(raw)}")
+    if max_questions is not None and len(raw) > int(max_questions):
+        raise ValueError(f"本轮最多 {int(max_questions)} 个问题，实际 {len(raw)}")
     used = set(R.anchors(existing_text))
     batch: set[str] = set()
     out: list[Question] = []
@@ -154,7 +154,8 @@ def _record_answer(conn, root: pathlib.Path, q: Question, answer: str,
 
 
 def clarify(ir: dict, root: str | pathlib.Path, conn, *,
-            answerer=None, allow_assume: bool = False) -> ClarifyResult:
+            answerer=None, allow_assume: bool = False,
+            max_questions: int | None = None) -> ClarifyResult:
     """解析 ambiguity、写需求/答案；失败时返回 ok=False（不抛模型/网络错误）。"""
     root = pathlib.Path(root)
     out_ir = copy.deepcopy(ir)
@@ -163,7 +164,7 @@ def clarify(ir: dict, root: str | pathlib.Path, conn, *,
     raw = out_ir.get("ambiguity") or []
     result = ClarifyResult(ok=True, ir=out_ir)
     try:
-        questions = parse_questions(raw, req_text)
+        questions = parse_questions(raw, req_text, max_questions=max_questions)
     except ValueError as exc:
         result.ok = False
         result.reason = f"invalid-ambiguity: {exc}"

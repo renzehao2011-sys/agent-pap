@@ -13,7 +13,7 @@ python3 tools/lint_todo.py --list    # 真正未完成的是哪几项
 python3 -m pytest tests -q           # 测试数
 ```
 
-**当前真实状态**（2026-12-19 核对）：474 测试、19 道门禁全绿、v1.6.1，
+**当前真实状态**（2026-12-19 核对）：475 测试、19 道门禁全绿、v1.6.1，
 未完成 **7 项** —— D13 D14 **D16** **D17** H1 H2 T9。
 已迁出 **3 项**：T10 / T15 / T19 → [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
@@ -28,7 +28,7 @@ T7 / T20 / T21 / T22 / T23 已完成（2026-12-19），上一批能做的（S3 /
 
 | 顺序 | 项 | 说明 |
 |---|---|---|
-| 1 | T9 → T15 接线 | planner questioner 已落；把 clarify/questioner 接进 T15 driver；D13 值仍等真实数据 |
+| 1 | T9 → T15 接线 | questioner/clarify 已落；接 T15 的 planner→gap check→再问→执行循环；D13 值仍等真实数据 |
 | 2 | T23 可选增强（插空） | pending 持久化、自动 search hint；不阻塞主干 |
 | 3 | T15 / T19（pap-longrun） | 等 T9；T7/T23 已具备，再做长程联调 |
 | 数据 | D13 / D14 / D16 | 真实使用历史、长思考样本、200+ step 交织数据；边跑边攒 |
@@ -113,24 +113,27 @@ constraint: 第一版由工作区 AGENTS 指令和技能驱动，不是宿主 ho
 
 <!-- handoff
 step: T9-v3-questioner
-progress: v1 answer 锚点 + v2.0 clarify 状态机 + v3 questioner 模块已落（`pap/questioner.py`、4 条测试）；剩 T15 接线与 D13 值。
+progress: v1 answer 锚点 + v2.0 clarify 状态机 + v3 questioner 模块已落（`pap/questioner.py`、5 条测试；总问题数无全局上限，支持 plan/gaps 多轮）；剩 T15 接线与 D13 值。
 decision: answer 证据哈希只取 REQUIREMENTS.md 的 A<n> 段，不取整份文件。
 decision: clarify 不改 runner 的执行循环；有 ambiguity 时 runner 不启动，clarify 通过注入 answerer 收答案，清空 ambiguity 并写 requirements 后才放行。
 decision: 已 BACKED 的 answer claim 直接复用，不再问；STALE 才重新问。
 decision: 无回答器且 allow_assume=True 时用默认值继续，同时写 ASK_QUEUE.md。
 decision: questioner 只生成候选问题、不写 REQUIREMENTS、不分配最终 ID；`clarify.parse_questions` 校验，ID 留给 clarify 按现有编号分配。
+decision: 问题数量不设全局上限；每轮可按回答器/界面设 `max_questions`，总轮数由下一个验收节点的信息完备性决定。
+decision: questioner 接受 `plan` 与 `gaps`，T15 planner 生成待做/里程碑后只对缺口发起下一轮。
 decision: questioner 默认用 compiler 档模型；测试注入 call，不联网；非法 JSON/契约错误抛 QuestionerOutputError。
 why: 改 A4 不能把 A3 的答案降级，否则同一问题会被反复问；D13 的数值虽未标定，锚点机制可以先修。
 why: 问题属于进入 runner 前的输入约束，不该混进 observe/act/verify 循环。
 why: 让 planner 先问再执行，但问题生成与状态机分开，避免模型输出直接改需求或重复分配 A 编号。
+why: 长程的验收节点间距会越来越大，一次性问题额度无法覆盖到下一个节点；需要规划后 gap check 再问。
 pitfall: 整文件 hash 会让所有 answer 共享同一个证据，改一处全部 stale；裸 answer（无 files）会 UNBACKED 并触发 audit C4。
 pitfall: 段落边界取到下一个同级/更高级标题，嵌套标题归父段；编号行必须能被 A<n> 识别。
 pitfall: questioner 若直接给 A1 可能与已有 REQUIREMENTS 的 A1 冲突；模型输出不预分配 ID，由 clarify 统一落号。
 pitfall: questioner 可能过度提问或问仓库已能决定的事；prompt 明确限制，输出仍经契约校验；不合法就 fail-loud。
 constraint: D13 的 claims.ttl_steps 值仍待真实使用数据；T9 仍是 ◐，不要声称 T15 已解锁。
-constraint: 无 ambiguity 时行为必须与现在完全一致；ask 状态机最多 3 问且必须有自由文本选项。
+constraint: 无 ambiguity 时行为必须与现在完全一致；问题数无全局上限，每轮最多由调用方按需设限，且必须有自由文本选项。
 constraint: clarify 的答案写回 REQUIREMENTS.md 后才建 claim；缺 need 时 runner 用 E_NEED_MISSING 拦截。
-constraint: questioner 尚未接进 run_task/T15；默认无 ambiguity 行为不变；D13 值仍待真实数据。
+constraint: questioner 尚未接进 run_task/T15；T15 必须做 plan→gap check→再问循环，缺信息不能直接执行；D13 值仍待真实数据。
 -->
 
 ### T23 · DSH 对话上下文宿主适配（profile-wide 已可用）
@@ -229,7 +232,7 @@ MVP 跑通后，D/T 的优先级变了：**参数标定的业务价值已验证�
 | **D13** 值 | claims 数据攒不起来（`run_once` 删库 + subs 去重走 direct），需真实使用历史 |
 | **D16** 值 | 需 200+ step 交织数据，约 2 小时 × 多轮 |
 | **T7 ✅** | ~~v1.7 上下文管理（可回溯压缩）~~ **已完成**（2026-12-19）：v1.7.0 接入 → v1.7.1 historian → v1.7.2 压力/回收/存取 → v1.7.3 关键词检索；DSH 宿主适配另立 T23；见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
-| **T9 ◐** | v2.0 引导提问：v1 answer 锚点 + v2.0 clarify + v3 planner questioner 模块已落；剩 T15 接线 + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
+| **T9 ◐** | v2.0 引导提问：v1 answer 锚点 + v2.0 clarify + v3 planner questioner 模块已落（支持 plan/gaps 多轮）；剩 T15 接线 + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 | **T23 ✅** | ~~DSH 对话上下文宿主适配~~ **已完成（用户验收：每个对话可用）**：profile-wide 插件已装，`t7_context` 与自动 force 可用；historian/自动 hint 等为可选后续 |
 | **P0–P8** | 见 `ROADMAP_FULL.md`，含 GPU 训练层 |
 

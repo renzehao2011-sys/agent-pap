@@ -13,7 +13,8 @@
 
 ## 四条硬约束
 
-1. 问题必须锚定可判定选项，最多 3 个，必须有一个「都不对，我直接说」。
+1. 问题必须锚定可判定选项；**不设全局问题数上限**，每轮可按回答器/界面设置
+   `max_questions`；问题必须有一个「都不对，我直接说」。
 2. 答案落 `REQUIREMENTS.md` 的编号段；任务用 `need: [A1]` 引用；缺号可见。
 3. `answer` 证据只绑 `REQUIREMENTS.md#A3` 这一段，不绑整份文件。
    改 A4 不能把 A3 降 STALE；改 A3 才降。
@@ -37,7 +38,8 @@ D13 的「值」等真实使用历史，但 `answer` 证据链的**机制**可�
 
 ## v2.0 实施清单（已落）
 
-- `pap/clarify.py`：`Question`/`ClarifyResult`；校验最多 3 问、字段、选项、默认值、
+- `pap/clarify.py`：`Question`/`ClarifyResult`；校验字段、选项、默认值（问题数可
+  按轮限制，无全局 3 问上限）、
   自由文本兜底；`clarify(ir, root, conn, answerer=..., allow_assume=...)`。
 - `REQUIREMENTS.md` 写入：`## A<n>` 段、问题/字段/选项/默认/回答/来源/影响；
   回答写回后生成 `answer` claim（`REQUIREMENTS.md#A<n>` 锚点）。
@@ -64,11 +66,27 @@ D13 的「值」等真实使用历史，但 `answer` 证据链的**机制**可�
 
 ## v3 questioner 模块（已落）
 
-- `pap/questioner.py`：`propose_ambiguity(task, root, call=..., paths=..., model=...)`
-  从任务、源码锚点和已有 `REQUIREMENTS.md` 生成最多 3 个结构化候选问题。
+- `pap/questioner.py`：`propose_ambiguity(task, root, call=..., paths=..., model=...,
+  plan=..., gaps=...)` 从任务、源码锚点、已有 `REQUIREMENTS.md` 和当前计划/缺口
+  生成结构化候选问题，数量按下一个验收节点的需要决定。
 - 输出先由 `clarify.parse_questions` 校验（字段、选项、默认值、自由文本兜底）；
   模型不给 `id` 时不提前分配，留给 clarify 按现有编号分配。
 - 无真模型测试用注入 `call`；输出非法 JSON 或契约不满足时抛
   `QuestionerOutputError`，不写 REQUIREMENTS、不启动 runner。
 - 问题生成默认使用 compiler 档模型；本身不改 runner/默认无 ambiguity 行为。
 - 测试：`tests/test_questioner.py`（契约、仓库上下文、空 ambiguity、串联 clarify）。
+
+## 长程多轮澄清（T9/T15 协议）
+
+问题数不再是一次性额度。长程里按验收节点循环：
+
+1. `questioner` 先基于任务、仓库、已有 REQUIREMENTS 生成第一批问题；
+2. `clarify` 收答案、落编号、写 answer claim；
+3. planner 整合当前全部信息，生成待做框架与里程碑，并标出下一个验收节点
+   仍缺的决策；
+4. 有缺口时，把 `plan` / `gaps` 传给 `questioner`，只对缺口发起下一轮；
+5. 没有缺口才进入执行；循环有总轮数/成本上限，撞上限就 BLOCK/写
+   `ASK_QUEUE.md`，不能用粗糙规划直接执行。
+
+问题数量不设全局上限；每一轮可有自己的批量上限（`clarify(max_questions=...)`）。
+这个循环的 driver 在 T15，T9 只提供 questioner 与 clarify 两个可调用部件。

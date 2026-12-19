@@ -30,9 +30,10 @@ def _q(**over):
 def test_parse_questions_adds_free_text_and_rejects_bad_contract():
     qs = Q.parse_questions([_q()])
     assert qs[0].options == ("先满减", "先打折", Q.OTHER)
+    many = [_q(id=f"A{i}", options=[f"o{i}"], default=f"o{i}") for i in range(1, 5)]
+    assert len(Q.parse_questions(many)) == 4
     with pytest.raises(ValueError, match="最多"):
-        Q.parse_questions([_q(id=f"A{i}", options=[f"o{i}"], default=f"o{i}")
-                           for i in range(1, 5)])
+        Q.parse_questions(many, max_questions=3)
     with pytest.raises(ValueError, match="字段"):
         Q.parse_questions([_q(field="")])
     with pytest.raises(ValueError, match="default"):
