@@ -28,7 +28,7 @@ T7 / T20 / T21 / T22 / T23 已完成（2026-12-19），上一批能做的（S3 /
 
 | 顺序 | 项 | 说明 |
 |---|---|---|
-| 1 | T9 → T15 接线 | questioner/clarify 已落；接 T15 的 planner→gap check→再问→执行循环；D13 值仍等真实数据 |
+| 1 | T9 → T15 接线 | questioner/clarify 与 pap-longrun O6 DecisionGate 协议已落；接 T15 driver 的 planner→gap check→再问→执行循环；D13 值仍等真实数据 |
 | 2 | T23 可选增强（插空） | pending 持久化、自动 search hint；不阻塞主干 |
 | 3 | T15 / T19（pap-longrun） | 等 T9；T7/T23 已具备，再做长程联调 |
 | 数据 | D13 / D14 / D16 | 真实使用历史、长思考样本、200+ step 交织数据；边跑边攒 |
