@@ -14,7 +14,7 @@ LAYERS = {
     "audit": "L3", "handoff": "L3", "notify": "L3",
     "reviews": "L3", "reviews_query": "L3",        # T13：写侧与读侧分开列，断言行才有对象
     "select_tools": "L4", "skel_quality": "L4", "reasoning_growth": "L4",
-    "context_policy": "L4",
+    "context_policy": "L4", "clarify": "L4",
     "pipeline": "L5", "regress": "L5", "gate_selfcheck": "L5", "step_run": "L5",
 }
 ORDER = ["L0", "L1", "L2", "L3", "L4", "L5"]

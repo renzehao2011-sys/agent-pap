@@ -2,7 +2,7 @@
 
 > **给接手的 AI 的说明书。** 先读完这一页，再动手。
 >
-> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 450 测试 ｜ 19 道门禁
+> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 456 测试 ｜ 19 道门禁
 
 ---
 
@@ -49,7 +49,7 @@ agent-pap/
 │   ├── cases/*.json         26 条金标任务
 │   ├── run.py               单条跑 + 五步记录
 │   └── repeat.py            重复度量
-├── tests/                  450 个测试
+├── tests/                  456 个测试
 ├── tools/                  19 道门禁里的 13 道 + 自检工具
 ├── experiments/            44 个实验脚本
 │   └── out/                 结果 JSON + log.tsv（实验日志）
@@ -79,11 +79,11 @@ agent-pap/
 | **L1** 编译与路由 | 自然语言 → IR → 派发 | `compiler.py` `router.py` `session.py` |
 | **L2** 执行闭环 | observe → act → verify、上下文归档/摘要 | `runner.py` `executor.py` `code_anchors.py` `llm.py` `runner_dual.py` `context.py` `historian.py` |
 | **L3** 状态与证据 | 账本、claims、需求锚点、进度、审计 | `store.py` `claims.py` `requirements.py` `ledger.py` `progress.py` `audit.py` `handoff.py` `notify.py` |
-| **L4** 工具与质检 | 剪枝、骨架质量、思考量、保留信号 | `select_tools.py` `skel_quality.py` `reasoning_growth.py` `context_policy.py` |
+| **L4** 工具与质检 | 剪枝、骨架质量、思考量、保留信号、需求澄清 | `select_tools.py` `skel_quality.py` `reasoning_growth.py` `context_policy.py` `clarify.py` |
 | **L5** 入口 | 全链路、回归、自检 | `pipeline.py` `regress.py` `gate_selfcheck.py` `step_run.py` |
 
 **铁律：低层不许 import 高层。** 由 `tests/test_layer_boundary.py` 强制。
-依赖图由 `tools/gen_deps.py` 生成到 `docs/DEPENDENCY.md`（30 模块 / 75 条边）。
+依赖图由 `tools/gen_deps.py` 生成到 `docs/DEPENDENCY.md`（31 模块 / 77 条边）。
 
 **白名单例外**（刻意保留，别当 bug 修）：
 `(router, claims)` `(router, ledger)` `(router, store)` —— Watchdog 判 drift 要读。
@@ -101,7 +101,7 @@ agent-pap/
 | `docs/TWO_LINES.md` | **轻重线**：Light（手机能跑）/ Heavy（离线调参） |
 | `docs/OPTIMIZATION_ROADMAP.md` | 方法论评估：哪些算法已证伪 |
 | [`docs/SESSION_HANDOFF_PLAN.md`](./SESSION_HANDOFF_PLAN.md) | 会话交接：TODO `handoff` 注释 + 迁移摘要生成器；工作区 `AGENTS.md` 放收尾规则 |
-| [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T9 引导提问分版：v1 answer 锚点证据已落；ask 状态机 / D13 值待做 |
+| [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | T9 引导提问分版：v1 answer 锚点 + v2.0 clarify 已落；planner questioner / D13 值待做 |
 
 **容易搞混的三点**：
 1. `TODO.md` 有两种视图（按分类 L/X/H、按来源 A–H），同一编号出现两次。**状态以 ✅ 为准，两处必须一致**，由 `tools/lint_todo.py` 强制
@@ -115,7 +115,7 @@ agent-pap/
 | 项 | 值 |
 |---|---|
 | 版本 | v1.6.1 |
-| 测试 | **450 通过** |
+| 测试 | **456 通过** |
 | 门禁 | **19 道**（`bash run.sh`） |
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 17 个全部可覆盖 |
@@ -341,7 +341,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
 | 架构 | `T7` v1.7 上下文管理（◐ v1.7.0/v1.7.1 已落） | 前置已具备（T12 结论）；runner 已接入 + historian 已落，v1.7.2 待做；分版见 [`docs/T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
-| 架构 | `T9` v2.0 引导提问（◐ v1 已落） | v1 `answer` 锚点证据已落；ask 状态机 + **D13 值**待做；计划见 [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
+| 架构 | `T9` v2.0 引导提问（◐ v1/v2.0 已落） | `answer` 锚点 + clarify/need/runner guard/headless 已落；剩 planner questioner + **D13 值**；计划见 [`docs/T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。
 

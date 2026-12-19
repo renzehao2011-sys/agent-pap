@@ -185,11 +185,28 @@ def drive(*, root: str | Path, task: str, ir: dict, mandate: dict, slot: str,
     if context_protected is None:
         context_protected = int(_c("context_protected_tokens", CONTEXT_PROTECTED_TOKENS))
     root = Path(root)
+    res = Result()
+    if ir.get("ambiguity"):
+        res.aborted = "E_AMBIGUITY"
+        res.verify = "FAIL(E_AMBIGUITY)"
+        res.turns.append(Turn(0, "clarify_required",
+                              detail="ambiguity 未清空；先走 clarify，runner 不启动"))
+        return _finish(root, res)
+    needs = ir.get("need") or []
+    if isinstance(needs, str):
+        needs = [needs]
+    requirements = ir.get("requirements") or {}
+    missing_needs = [str(ref) for ref in needs if str(ref) not in requirements]
+    if missing_needs:
+        res.aborted = "E_NEED_MISSING"
+        res.verify = "FAIL(E_NEED_MISSING)"
+        res.turns.append(Turn(0, "need_missing",
+                              detail=f"缺需求回答：{', '.join(missing_needs)}"))
+        return _finish(root, res)
     worker = executor.Worker(root, mandate)
     system = bs.build_system(slot).decode("utf-8")
     quirk = E.quirk(model)
     retries = int(quirk.get("retry_on_format_error", 1))
-    res = Result()
     obs_ctx: dict = {}
     archive = (context_archive if context_archive is not None
                else ctxmod.ContextArchive(protected_tokens=max(0, context_protected)))

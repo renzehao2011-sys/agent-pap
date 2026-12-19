@@ -101,13 +101,16 @@ v1.7 留给上下文管理（T7）与长任务（T15）。
 - 工作区 `AGENTS.md` 在对话收尾时强制落盘迁移摘要；DSH 技能名修正为
   `dsh-context-handoff`（kebab-case 才会被加载）。
 
-### T9 v1：answer 锚点证据（进行中，未发版）
+### T9 v1/v2.0：answer 锚点 + 澄清状态机（进行中，未发版）
 
 - 新增 `pap/requirements.py`：解析 `REQUIREMENTS.md` 的 `A1/A2…` 段；
   `claims.evidence_hash` 支持 `path#anchor`，answer 只绑 `#A3` 这一段。
 - `answer` 证据可带文件 hash 进 BACKED；改 A2 不使 A1 降 STALE，改 A1 才降。
-- D13 的机制部分已完成；`claims.ttl_steps` 数值仍待真实使用数据，T9 的
-  ask 状态机、`IR.ambiguity`、`ASK_QUEUE.md` 仍未开始。
+- `clarify` 状态机：最多 3 问、字段/选项/默认值校验；答案写 `REQUIREMENTS.md`
+  与 answer claim；`need: [A1]` 缺号进 `E_NEED_MISSING`；`IR.ambiguity` 非空
+  runner 不开工；无人回答时写 `ASSUME` + `ASK_QUEUE.md`。
+- D13 的机制部分已完成；`claims.ttl_steps` 数值仍待真实使用数据，planner
+  questioner 与 T15 接线仍未开始。
 
 ---
 

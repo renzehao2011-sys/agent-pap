@@ -1,7 +1,8 @@
 # T9 · v2.0 引导提问分版
 
 > 2026-12-19。目标：任务有歧义时先问清楚再动手；没有歧义时行为与现在完全一致。
-> 当前只落了 v1（answer 锚点证据），T9 仍是 ◐；D13 的 TTL **值**仍待真实使用数据。
+> 当前已落 v1（answer 锚点证据）+ v2.0（clarify/need/runner guard/headless）；
+> T9 仍是 ◐；D13 的 TTL **值**仍待真实使用数据。
 
 ## 边界
 
@@ -31,8 +32,22 @@ D13 的「值」等真实使用历史，但 `answer` 证据链的**机制**可�
 | 版本 | 内容 | 出口 |
 |---|---|---|
 | v1（本次） | `pap/requirements.py`（A 编号解析）；`claims.evidence_hash` 支持 `path#anchor`；`answer` 证据类型；A4 变不改 A3、A3 变才 STALE 的测试 | 测试覆盖；不伪造 D13 值 |
-| v2 | `IR.ambiguity` + ask 状态机 + 问题/答案落盘 + `need` 缺号 + runner 不启动 | 默认无 ambiguity 行为不变；≤3 问；答案有 claim |
-| v3 | 无人值守 `ASSUME` + `ASK_QUEUE.md`；接 T15；D13 值标定后移除阻塞 | 真实长跑可降级不阻塞 |
+| v2 | `IR.ambiguity` + ask 状态机 + 问题/答案落盘 + `need` 缺号 + runner 不启动 + 无人值守 `ASSUME`/`ASK_QUEUE.md` | 默认无 ambiguity 行为不变；≤3 问；答案有 claim；无回答器可降级 |
+| v3 | 接 T15 / planner 的 questioner；D13 值标定后移除阻塞 | 真实长跑可降级不阻塞；问题生成可评估 |
+
+## v2.0 实施清单（已落）
+
+- `pap/clarify.py`：`Question`/`ClarifyResult`；校验最多 3 问、字段、选项、默认值、
+  自由文本兜底；`clarify(ir, root, conn, answerer=..., allow_assume=...)`。
+- `REQUIREMENTS.md` 写入：`## A<n>` 段、问题/字段/选项/默认/回答/来源/影响；
+  回答写回后生成 `answer` claim（`REQUIREMENTS.md#A<n>` 锚点）。
+- 复用：已有 BACKED answer claim 不重复问；STALE 才重新问。
+- 无回答器且 `allow_assume=True`：默认值写回答，来源 `ASSUME`，并写 `ASK_QUEUE.md`。
+- `need: [A1,A3]`：任务里的引用必须在 clarify 后都有回答/假设； runner 缺号不启动。
+- `runner.drive`：`ir.ambiguity` 非空直接 `E_AMBIGUITY`，不调模型；`ir.need`
+  缺对应 `requirements` 直接 `E_NEED_MISSING`。
+- `build_user`：已解析的 `requirements=` 进入 user 段，system 字节不动。
+- 测试全部用 stub answerer，不调真模型；默认无 ambiguity/need 行为不变。
 
 ## v1 验收（已落）
 
@@ -43,6 +58,6 @@ D13 的「值」等真实使用历史，但 `answer` 证据链的**机制**可�
 
 ## 仍未做
 
-- `IR.ambiguity` 字段和 runner 启动前拦截。
-- 提问任务与问答状态机；`REQUIREMENTS.md` 写入器 / `ASK_QUEUE.md`。
+- planner/questioner：从任务与仓库提出 `ambiguity`（本版只接受已结构化的问题）。
+- T15 把 clarify 状态机接进 driver；`need` 作为计划任务的依赖检查。
 - D13 的 `claims.ttl_steps` 数值标定。

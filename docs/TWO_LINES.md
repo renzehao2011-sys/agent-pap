@@ -24,7 +24,7 @@
 | 干什么 | 跑任务：编译 → 路由 → 执行 → 验证 → 记账 | 离线产出：参数搜索、模型训练、大规模评测 |
 | 用户 | 绝大多数部署者 | 项目维护者 / 想自己调优的高级用户 |
 | 需要 GPU | **不需要** | 需要（3B QLoRA 单张 24G 起） |
-| 现在状态 | 已完整（450 测试） | `contract`/`eval`/`search` 可用；`train` 只有接口 |
+| 现在状态 | 已完整（456 测试） | `contract`/`eval`/`search` 可用；`train` 只有接口 |
 
 **关键**：Light 线永远不 import Heavy 线。这条由测试强制（见 §5）。
 
@@ -38,7 +38,7 @@
 pap/          L0–L5 全部模块
 protocol/     协议定义
 golden/       金标（26 条，纯 JSON）
-tests/        450 个测试
+tests/        456 个测试
 tools/        门禁与自检
 experiments/  实验脚本（纯离线 + 少量 API 调用）
 ```
@@ -152,7 +152,7 @@ def test_light_runs_without_config():
 
 ```bash
 git clone <repo> && cd agent-pap
-python3 -m pytest tests -q          # 450 个测试，无需任何第三方
+python3 -m pytest tests -q          # 456 个测试，无需任何第三方
 export PAP_API_KEY=... PAP_BASE_URL=... PAP_OFFLINE=0
 python3 -m pap.pipeline --demo
 ```
@@ -334,7 +334,7 @@ v1.6 搜出的 `ANCHOR_MIN_LINES=48` 拿到 v1.9 上可能反而更差——中�
 
 ### 不改成八层目录的理由
 
-30 个模块已实装六层，且分层由 `tests/test_layer_boundary.py` 强制
+31 个模块已实装六层，且分层由 `tests/test_layer_boundary.py` 强制
 （A 层不得 import B 层）。改成八层目录要搬 26 个模块、改全部测试路径，
 收益只是「目录名和优化目标对齐」——而映射表已经能做到这件事。
 

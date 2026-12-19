@@ -245,6 +245,9 @@ def build_user(ir: dict, ctx_delta: dict | None = None) -> str:
     if (ir.get("task") or "").strip():
         lines.append(ir["task"].strip())          # 任务正文住 user 段，system 段一个字节不动
     lines += ["mandate=" + _sorted_json(head), "accept=" + _sorted_json(accept)]
+    if ir.get("requirements"):
+        # T9：已澄清的需求进入 user 段；system 字节不动。
+        lines.append("requirements=" + _sorted_json(ir["requirements"]))
     ctx = ctx_delta or {}
     if ctx.get("obs"):
         # 执行体代跑观察后回填：只回结构化事实，不回文件全文（回全文会锚定旧接口）

@@ -13,7 +13,7 @@ python3 tools/lint_todo.py --list    # 真正未完成的是哪几项
 python3 -m pytest tests -q           # 测试数
 ```
 
-**当前真实状态**（2026-12-19 核对）：450 测试、19 道门禁全绿、v1.6.1，
+**当前真实状态**（2026-12-19 核对）：456 测试、19 道门禁全绿、v1.6.1，
 未完成 **8 项** —— D13 D14 **D16** **D17** H1 H2 T7 T9。
 已迁出 **3 项**：T10 / T15 / T19 → [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
@@ -45,7 +45,7 @@ T20 / T21 / T22 已完成（2026-12-19），上一批能做的（S3 / T18 / D19 
 | **v1.7.3** | 按需检索 | 归档/compartment 的搜索与预算展开；不先上向量 |
 
 T9 已解锁（v1.7.0 已落）；T15 现在只差 T9 的完整实现（T7 v1.7.1 已落，
-T9 v1 证据链已落，ask 状态机 + D13 值待做）。
+T9 v2.0 澄清状态机已落；剩 planner questioner 与 D13 值）。
 2026-12-19：`pap/context.py`（archive/budget/tiers）、`pap/context_policy.py`
 （claims/progress/audit 保留信号）已落并带测试，**runner 观察/预算/tag 展开已接入**；
 **v1.7.1 historian（p1–p4、一次 repair、fail-closed、§C 原文可达）已落**；
@@ -89,19 +89,24 @@ constraint: 五个字段必填，缺字段 fail-loud；摘要只写结论和依�
 constraint: 第一版由工作区 AGENTS 指令和技能驱动，不是宿主 hook；不要声称会话结束被强制触发。
 -->
 
-### T9 引导提问 · v1
+### T9 引导提问 · v2.0
 
 分版见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md)。
 
 <!-- handoff
-step: T9-v1-answer-anchor
-progress: v1 已落：pap/requirements.py 解析 A 编号；claims.evidence_hash 支持 path#anchor；answer 证据只绑 REQUIREMENTS.md#A3；ask 状态机、IR.ambiguity、ASK_QUEUE、D13 值待做。
+step: T9-v2.0-clarify
+progress: v1 answer 锚点 + v2.0 clarify 状态机已落（requirements 写入、answer claim、need 缺号、runner guard、headless ASSUME/ASK_QUEUE）；剩 planner questioner 与 D13 值。
 decision: answer 证据哈希只取 REQUIREMENTS.md 的 A<n> 段，不取整份文件。
+decision: clarify 不改 runner 的执行循环；有 ambiguity 时 runner 不启动，clarify 通过注入 answerer 收答案，清空 ambiguity 并写 requirements 后才放行。
+decision: 已 BACKED 的 answer claim 直接复用，不再问；STALE 才重新问。
+decision: 无回答器且 allow_assume=True 时用默认值继续，同时写 ASK_QUEUE.md。
 why: 改 A4 不能把 A3 的答案降级，否则同一问题会被反复问；D13 的数值虽未标定，锚点机制可以先修。
+why: 问题属于进入 runner 前的输入约束，不该混进 observe/act/verify 循环。
 pitfall: 整文件 hash 会让所有 answer 共享同一个证据，改一处全部 stale；裸 answer（无 files）会 UNBACKED 并触发 audit C4。
 pitfall: 段落边界取到下一个同级/更高级标题，嵌套标题归父段；编号行必须能被 A<n> 识别。
 constraint: D13 的 claims.ttl_steps 值仍待真实使用数据；T9 仍是 ◐，不要声称 T15 已解锁。
-constraint: 无 ambiguity 时行为必须与现在完全一致；ask 状态机最多 3 问且必须有自由文本选项（v2）。
+constraint: 无 ambiguity 时行为必须与现在完全一致；ask 状态机最多 3 问且必须有自由文本选项。
+constraint: clarify 的答案写回 REQUIREMENTS.md 后才建 claim；缺 need 时 runner 用 E_NEED_MISSING 拦截。
 -->
 
 ---
@@ -177,7 +182,7 @@ MVP 跑通后，D/T 的优先级变了：**参数标定的业务价值已验证�
 | **D13** 值 | claims 数据攒不起来（`run_once` 删库 + subs 去重走 direct），需真实使用历史 |
 | **D16** 值 | 需 200+ step 交织数据，约 2 小时 × 多轮 |
 | **T7 ◐** | v1.7 上下文管理（可回溯压缩）：v1.7.0 runner 接入 + v1.7.1 historian 已落；**v1.7.2 压力与自动回收待做**；分版见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
-| **T9 ◐** | v2.0 引导提问：v1 answer 锚点证据已落；ask 状态机 + D13 值待做；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
+| **T9 ◐** | v2.0 引导提问：v1 answer 锚点 + v2.0 clarify 状态机已落；剩 planner questioner + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) |
 | **P0–P8** | 见 `ROADMAP_FULL.md`，含 GPU 训练层 |
 
 > T15 / T19 / T10 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）。本仓不再有这三项待办。
@@ -285,7 +290,7 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 这几个参数**从来没进过任何表**——`PARAM_SENSITIVITY.md` 只收了「文档里提过的」，
 没被提过的就永远进不来。扫 `pap/` 全部模块常量与函数默认值才翻出来。
 
-| **D13** ◐ | `claims.ttl_steps` 标定（现值 8，估的）<br>T9 v1 已修 `answer` 锚点证据链；**剩 TTL 值仍阻塞 T9 完整验收** | 机制✓，**值只能等真实使用** | ✓ 机制：ttl=4/8/16 时恰好第 4/8/16 步被抓，不早不晚。✗ 值：`run_once` 每次删库（已加 `PAP_KEEP_DB`），且 subs 去重让第二次跑走 direct 提前返回 → claims 攒不起来。demo 循环造数据等于自己设年龄，不算标定 |
+| **D13** ◐ | `claims.ttl_steps` 标定（现值 8，估的）<br>T9 的 `answer` 锚点/clarify 证据链已修；**剩 TTL 值仍阻塞 T9 完整验收** | 机制✓，**值只能等真实使用** | ✓ 机制：ttl=4/8/16 时恰好第 4/8/16 步被抓，不早不晚。✗ 值：`run_once` 每次删库（已加 `PAP_KEEP_DB`），且 subs 去重让第二次跑走 direct 提前返回 → claims 攒不起来。demo 循环造数据等于自己设年龄，不算标定 |
 | **D14** | `reasoning_growth.WATCH=1.8 / INFLATE=2.5` 标定 | 需要真模型的 thinking 样本 | 该测：推理膨胀的两道线，从没标定 |
 | **D15** ✅ | ~~`step_run.BUDGET=5000` 撞限率~~ **实测 14.6% → 改 8000**（2026-12-06） | 48 轮金标实测：p50 717–828，p95 和 max 顶到 5000。**撞限的 3 个任务全 FAIL，全是 `E_UNPARSABLE`（输出被截断）**。改 8000 后撞限 0/48、max 5694 | 已落地 |
 | **D16** ◐ | `ledger.test_roi(window=10)` 窗口标定 | 机制✓，**标定未达稳定样本量**（2026-12-06 撤回 ✅，待用户定是否投 200+ step） | 四次采样 w40 分别 19%/6%/16%/6%，**在 6–19% 之间乱跳**。原因：① 分段执行让波动集中在序列两端（已加 `--interleave`）② 样本量不足，区分 15% 与判据 20% 需 200+ step，现有最多 48。唯一稳定观察：**四次均未超 20%**，故窗口不过分敏感；但 w=10 是否最优无从判断 |
@@ -367,7 +372,7 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 
 | 参数 | 现值 | 该不该测 |
 |---|---|---|
-| `claims.ttl_steps` | 8 | **最该测**：直接触发 C4→NARROW，而 8 是估的；T9 v1 锚点链已修，TTL 值仍待 |
+| `claims.ttl_steps` | 8 | **最该测**：直接触发 C4→NARROW，而 8 是估的；T9 锚点链已修，TTL 值仍待 |
 | `reasoning_growth.WATCH` | 1.8 | 推理膨胀第一道线，没标定 |
 | `reasoning_growth.INFLATE` | 2.5 | 同上 |
 | `step_run.BUDGET` | 5000 | 单步 token 预算 |
@@ -391,7 +396,7 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 | **T11 ✅** | 动态调参页面（已进 `FUTURE_PROJECTS` 版本外基础设施表） | 可独立做（T6 已完成） |
 | **T13** ✅ | 审查归档：`pap/reviews.py`（只写）+ `pap/reviews_query.py`（读）+ `reviews/R###.md` + `INDEX.md`<br>**已完成**见第五节 | — |
 | **T14 ✅** | **独立审查（用户定义的「自审查」）**：① `conf` 三档合成 ② 审查子 agent ③ 关键决策前 1/k 抽检<br>**验收含**：审查者必须读原始证据（diff / 测试结果 / hash），不读被审者自陈的 `PROGRESS.md` | 等 T13：没历史记录，k 只能靠估——正是 v1.5 治过的病。**现在只有「结构化自陈」，生成与审核没隔离** |
-| **T9 ◐** | v2.0 引导提问（`ask` 类任务 + `REQUIREMENTS.md` 编号 + `claims` 的 `answer` 证据）<br>**v1 已落**：`answer` 绑 `REQUIREMENTS.md#A3` 段落，不绑整文件；**剩** ask 状态机 + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | 等 T7 已满足；D13 值仍待 |
+| **T9 ◐** | v2.0 引导提问（`ask` 类任务 + `REQUIREMENTS.md` 编号 + `claims` 的 `answer` 证据）<br>**v1/v2.0 已落**：答案绑段、clarify 状态机、need 门、headless ASSUME；**剩** planner questioner + D13 值；见 [`T9_ASK_PLAN.md`](./T9_ASK_PLAN.md) | 等 T7 已满足；D13 值仍待 |
 
 > T15 / T10（以及 T19）已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
