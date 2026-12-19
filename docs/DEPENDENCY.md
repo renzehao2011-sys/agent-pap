@@ -1,6 +1,6 @@
 # 模块依赖图（自动生成）
 
-由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，26 个模块。
+由 `tools/gen_deps.py` 扫描仓内实际 `import` 生成，28 个模块。
 不是设计意图 —— 谁 import 谁，就是谁依赖谁。
 
 ## 一、分层 × 反向索引（谁在用我）
@@ -16,7 +16,8 @@
   session              ← （入口，无人依赖）
 
 [L2]
-  code_anchors         ← executor
+  code_anchors         ← context, executor
+  context              ← context_policy
   executor             ← pipeline, runner, runner_dual, step_run
   llm                  ← pipeline, regress, step_run
   runner               ← pipeline, runner_dual, step_run
@@ -24,16 +25,17 @@
 
 [L3]
   audit                ← pipeline, step_run
-  claims               ← audit, ledger, pipeline, progress, router, step_run
+  claims               ← audit, context_policy, ledger, pipeline, progress, router, step_run
   handoff              ← pipeline
   ledger               ← audit, handoff, notify, pipeline, router, step_run
   notify               ← handoff, pipeline
-  progress             ← audit, pipeline, step_run
+  progress             ← audit, context_policy, pipeline, step_run
   reviews              ← pipeline, step_run
   reviews_query        ← （入口，无人依赖）
   store                ← audit, claims, handoff, ledger, notify, pipeline, router, step_run
 
 [L4]
+  context_policy       ← （入口，无人依赖）
   reasoning_growth     ← （入口，无人依赖）
   select_tools         ← （入口，无人依赖）
   skel_quality         ← （入口，无人依赖）
@@ -61,6 +63,7 @@ graph TD
     end
     subgraph L2
         code_anchors[code_anchors]
+        context[context]
         executor[executor]
         llm[llm]
         runner[runner]
@@ -78,6 +81,7 @@ graph TD
         store[store]
     end
     subgraph L4
+        context_policy[context_policy]
         reasoning_growth[reasoning_growth]
         select_tools[select_tools]
         skel_quality[skel_quality]
@@ -95,6 +99,10 @@ graph TD
     store --> audit
     store --> claims
     build_system --> compiler
+    code_anchors --> context
+    claims --> context_policy
+    context --> context_policy
+    progress --> context_policy
     build_system --> envelope
     build_system --> executor
     code_anchors --> executor

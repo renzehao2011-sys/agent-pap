@@ -77,6 +77,38 @@ def stats(src: str) -> dict:
             "src_lines": len(src.splitlines()), "anchor_lines": len(a.splitlines())}
 
 
+def summary(src: str) -> str:
+    """L1 一行摘要：文件结构，不含函数体。
+
+    这是四级观察的 L1（见 pap/context.py）。必须确定性、短、不泄漏实现。
+    """
+    lines = len(src.splitlines())
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return f"{lines} 行"
+    funcs = [n.name for n in tree.body
+             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    classes = [n.name for n in tree.body if isinstance(n, ast.ClassDef)]
+    consts = [n.targets[0].id for n in tree.body
+              if isinstance(n, ast.Assign) and len(n.targets) == 1
+              and isinstance(n.targets[0], ast.Name) and n.targets[0].id.isupper()]
+    parts = [f"{lines} 行"]
+    if funcs:
+        parts.append(f"{len(funcs)} 函数")
+    if classes:
+        parts.append(f"{len(classes)} 类")
+    if consts:
+        parts.append(f"{len(consts)} 常量")
+    names = funcs + classes
+    if names:
+        shown = ", ".join(names[:8])
+        if len(names) > 8:
+            shown += f" …(+{len(names) - 8})"
+        parts.append(shown)
+    return " · ".join(parts)
+
+
 def render(src: str) -> str:
     """给模型看的形式：表头 + 锚点表。"""
     return ("# 文件锚点（行号|类型|名字|签名|摘要|调用了谁）\n"

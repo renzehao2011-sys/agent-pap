@@ -13,7 +13,7 @@ python3 tools/lint_todo.py --list    # 真正未完成的是哪几项
 python3 -m pytest tests -q           # 测试数
 ```
 
-**当前真实状态**（2026-12-19 核对）：412 测试、19 道门禁全绿、v1.6.1，
+**当前真实状态**（2026-12-19 核对）：425 测试、19 道门禁全绿、v1.6.1，
 未完成 **8 项** —— D13 D14 **D16** **D17** H1 H2 T7 T9。
 已迁出 **3 项**：T10 / T15 / T19 → [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
@@ -39,12 +39,13 @@ T20 / T21 已完成（2026-12-19），上一批能做的（S3 / T18 / D19 / D23�
 
 | 版本 | 主题 | 出口 |
 |---|---|---|
-| **v1.7.0** | 可回溯底座（第一版） | archive/expand、L0–L3 观察、保护窗口、预算新优先 + omitted、两个丢点回归；不调模型 |
+| **v1.7.0** | 可回溯底座（第一版） | archive/expand、L0–L3 观察、保护窗口、预算新优先 + omitted、保留信号（claims/progress/audit）、两个丢点回归；不调模型 |
 | **v1.7.1** | 压缩摘要 | historian + p1–p4 + `§C` 直接 expand；T15 可开工 |
 | **v1.7.2** | 压力与自动回收 | execute/force 带、按 token 保护窗口、回收带 |
 | **v1.7.3** | 按需检索 | 归档/compartment 的搜索与预算展开；不先上向量 |
 
 T9 可在 v1.7.0 后开工；T15 需要 v1.7.1 + T9。
+2026-12-19：`pap/context.py`（archive/budget/tiers）与 `pap/context_policy.py`（claims/progress/audit 保留信号）已落并带测试；**runner/长程 driver 接入待做**。
 
 ---
 
@@ -117,7 +118,7 @@ MVP 跑通后，D/T 的优先级变了：**参数标定的业务价值已验证�
 |---|---|
 | **D13** 值 | claims 数据攒不起来（`run_once` 删库 + subs 去重走 direct），需真实使用历史 |
 | **D16** 值 | 需 200+ step 交织数据，约 2 小时 × 多轮 |
-| **T7** | v1.7 上下文管理（可回溯压缩）：先做 v1.7.0 可回溯底座，分版与验收见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md)；需要多步长程任务，架构大改 |
+| **T7 ◐** | v1.7 上下文管理（可回溯压缩）：v1.7.0 内核已落（`context` / `context_policy`），**runner 接入待做**；分版与验收见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | **T9** | v2.0 引导提问：需要 `ask` 类任务 + 需求澄清状态机 |
 | **P0–P8** | 见 `ROADMAP_FULL.md`，含 GPU 训练层 |
 
@@ -328,7 +329,7 @@ MVP 之前参数标定是瓶颈，MVP 之后质量保障是瓶颈。
 | # | 任务 | 阻塞在哪 |
 |---|---|---|
 | **T12** ✅ | ~~大文件完成率~~ **已测：大文件不是问题**（2026-12-06） | 3 条 ≥150 行 × 3 次 = 7/9（78%）vs 中小文件 8/9（89%），**差 11 个百分点 < 40% 判据**。g21 是特例（`after_coupon` 出现 10 次 + 精确单行任务）→ 转 D20 |
-| **T7** | v1.7 上下文管理（可回溯压缩） | T12 已结论：大文件不是瓶颈。**上下文管理现在的依据是「observe 撞上限」**（D20 已答：维持 2）；v1.7.0 第一版与分版见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
+| **T7 ◐** | v1.7 上下文管理（可回溯压缩） | T12 已结论：大文件不是瓶颈。**上下文管理现在的依据是「observe 撞上限」**（D20 已答：维持 2）；v1.7.0 内核已落，runner 接入待做；见 [`T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | **T11 ✅** | 动态调参页面（已进 `FUTURE_PROJECTS` 版本外基础设施表） | 可独立做（T6 已完成） |
 | **T13** ✅ | 审查归档：`pap/reviews.py`（只写）+ `pap/reviews_query.py`（读）+ `reviews/R###.md` + `INDEX.md`<br>**已完成**见第五节 | — |
 | **T14 ✅** | **独立审查（用户定义的「自审查」）**：① `conf` 三档合成 ② 审查子 agent ③ 关键决策前 1/k 抽检<br>**验收含**：审查者必须读原始证据（diff / 测试结果 / hash），不读被审者自陈的 `PROGRESS.md` | 等 T13：没历史记录，k 只能靠估——正是 v1.5 治过的病。**现在只有「结构化自陈」，生成与审核没隔离** |

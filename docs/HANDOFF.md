@@ -2,7 +2,7 @@
 
 > **给接手的 AI 的说明书。** 先读完这一页，再动手。
 >
-> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 412 测试 ｜ 19 道门禁
+> 生成时间：2026-12-10 ｜ 版本 v1.6.1 ｜ 425 测试 ｜ 19 道门禁
 
 ---
 
@@ -49,7 +49,7 @@ agent-pap/
 │   ├── cases/*.json         26 条金标任务
 │   ├── run.py               单条跑 + 五步记录
 │   └── repeat.py            重复度量
-├── tests/                  412 个测试
+├── tests/                  425 个测试
 ├── tools/                  19 道门禁里的 13 道 + 自检工具
 ├── experiments/            44 个实验脚本
 │   └── out/                 结果 JSON + log.tsv（实验日志）
@@ -77,13 +77,13 @@ agent-pap/
 |---|---|---|
 | **L0** 契约（字节冻结） | system 段组装、信封解析 | `build_system.py` `envelope.py` |
 | **L1** 编译与路由 | 自然语言 → IR → 派发 | `compiler.py` `router.py` `session.py` |
-| **L2** 执行闭环 | observe → act → verify | `runner.py` `executor.py` `code_anchors.py` `llm.py` `runner_dual.py` |
+| **L2** 执行闭环 | observe → act → verify、上下文归档 | `runner.py` `executor.py` `code_anchors.py` `llm.py` `runner_dual.py` `context.py` |
 | **L3** 状态与证据 | 账本、claims、进度、审计 | `store.py` `claims.py` `ledger.py` `progress.py` `audit.py` `handoff.py` `notify.py` |
-| **L4** 工具与质检 | 剪枝、骨架质量、思考量 | `select_tools.py` `skel_quality.py` `reasoning_growth.py` |
+| **L4** 工具与质检 | 剪枝、骨架质量、思考量、保留信号 | `select_tools.py` `skel_quality.py` `reasoning_growth.py` `context_policy.py` |
 | **L5** 入口 | 全链路、回归、自检 | `pipeline.py` `regress.py` `gate_selfcheck.py` `step_run.py` |
 
 **铁律：低层不许 import 高层。** 由 `tests/test_layer_boundary.py` 强制。
-依赖图由 `tools/gen_deps.py` 生成到 `docs/DEPENDENCY.md`（26 模块 / 66 条边）。
+依赖图由 `tools/gen_deps.py` 生成到 `docs/DEPENDENCY.md`（28 模块 / 70 条边）。
 
 **白名单例外**（刻意保留，别当 bug 修）：
 `(router, claims)` `(router, ledger)` `(router, store)` —— Watchdog 判 drift 要读。
@@ -113,7 +113,7 @@ agent-pap/
 | 项 | 值 |
 |---|---|
 | 版本 | v1.6.1 |
-| 测试 | **412 通过** |
+| 测试 | **425 通过** |
 | 门禁 | **19 道**（`bash run.sh`） |
 | 金标 | 26 条（6 条 ≥150 行） |
 | 参数 | 15 个全部可覆盖 |
@@ -338,7 +338,7 @@ export PAP_API_KEY=... PAP_BASE_URL=https://api.deepseek.com/v1 PAP_OFFLINE=0
 | 要跑实验 | `D17` T8b 重测（◐） | `guard_budget` 已重测；`MAX_BAD_RETRY` 仍需 ≥5 条金标 × n≥6 |
 | 要跑实验 | `H1` 任务粒度治字段漂移 | ~10 次真模型调用 |
 | 要跑实验 | `H2` 任务粒度是否触及「不出码」 | ~15 次，必须报三态 |
-| 架构 | `T7` v1.7 上下文管理 | 前置已具备（T12 结论）；分版见 [`docs/T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
+| 架构 | `T7` v1.7 上下文管理（◐ 内核已落） | 前置已具备（T12 结论）；runner 接入待做；分版见 [`docs/T7_CONTEXT_PLAN.md`](./T7_CONTEXT_PLAN.md) |
 | 架构 | `T9` v2.0 引导提问 | 依赖 T7 + **D13** |
 
 > `T15` / `T19` / `T10` 已迁往 [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)（2026-12-19）；本仓不再有这三项。

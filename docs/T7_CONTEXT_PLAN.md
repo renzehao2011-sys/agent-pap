@@ -3,6 +3,9 @@
 > 2026-12-19。T7 的总目标：把上下文管理从「两段式锚点」扩展成**可回溯压缩**。
 > 不一次性搬 magic-context；按版本推进，每个版本只增加一个轴，并且都必须保住「原文可达」。
 > 参考实现：`@elvisw/dsh-magic-context` **0.18.16**（MIT）。只迁 `core` 逻辑，不迁 DSH 宿主接缝。
+>
+> **2026-12-19 进展**：v1.7.0 的内核已落 `pap/context.py` + `pap/context_policy.py`；
+> runner/长程 driver 的实际接入还没做（T7 仍是 ◐）。
 
 ## 0. 先修参考实现的两个丢点
 
@@ -23,7 +26,8 @@
      （`src/core/compartments.ts:401`）。
    - 实测（直接加载 TS 模块）：三个 compartment、预算 28 时，C1(old)/C2(mid) 保留、
      C3(new) 丢弃；与代码注释「older m[0] compartments … drop out」相反。
-   - **T7 要求**：选择阶段新/重要优先，渲染阶段再按时间顺序；被省略的段必须
+   - **T7 要求**：选择阶段 importance 高优先、同重要度新的优先，渲染阶段再按时间顺序；
+     被省略的段必须
      显式列出 id，且仍可 expand；**禁止静默省略**。
 
 ## 1. 边界
@@ -62,13 +66,32 @@ class ContextArchive:
 `context_schema_version`：数据格式版本与 agent-pap 发布版本独立；默认只前向迁移；
 旧档案必须仍能 expand；读到更新的 schema 要 fail-loud，不能猜测解析。
 
+## 2.5 和其他模块互相打通：保留信号
+
+context 只做存储与渲染，不认识状态层；由 `pap/context_policy.py`（L4）把
+claims / progress / audit 的**结构化**结果转成 `RetentionSignals`，再注入 archive。
+依赖方向仍是 `L4 policy → L2 context`，不反向；runner（L2）不直接 import L4，
+由入口层在调用前组装信号。
+
+| 来源 | 信号 | 动作 |
+|---|---|---|
+| `claims` | STALE / due（答案要重验） | pin 该 claim 及其证据文件 |
+| `claims` | BACKED 且被 NOW / DONE 引用 | importance +10，证据文件 +5 |
+| `progress` | `CUT` 里的路径片段 | 匹配的条目 importance −10 |
+| `audit` | 任一检查非 PASS，或 action != PROCEED | 保护窗口 ×2（压缩更保守） |
+| 内容 | 原文完全相同的 live 条目 | 只保留 pin/高重要/最新的一份；原文仍可 expand |
+
+安全边界：**自审查只是压缩力度的信号，不是事实来源，也不是删除权**。
+pinned 条目永远不 drop；任何信号都不能改原文；重复项去重后仍可用
+旧指针 expand。自审越异常，策略越保守（保护窗口变大），而不是越激进地删。
+
 ## 3. 版本切片
 
 > 版本号用 agent-pap 的发布版本；每版只做一个轴，前一版的档案和 API 在后一版仍可用。
 
 | 版本 | 主题 | 交付 | 出口判据 | 解锁 |
 |---|---|---|---|---|
-| **v1.7.0** | **可回溯底座（第一版）** | `ContextArchive`（原文只追加 + id + expand）；四级观察 L0 tag / L1 摘要 / L2 锚点 / L3 全文；保护窗口（按 token，先配置化）；baseline 预算「新/重要优先、按时间渲染、omitted 显式」；context schema v1；runner 的观察路径接入（先不启用 LLM 摘要） | 两个丢点各有一条回归测试（压缩后 expand 原文、预算丢旧保新）；指针可达率 100%；无 LLM 调用；不改 system 字节快照 | **T9 可开工**（存储/展开 API 稳定） |
+| **v1.7.0** | **可回溯底座（第一版）** | `ContextArchive`（原文只追加 + id + expand）；四级观察 L0 tag / L1 摘要 / L2 锚点 / L3 全文；保护窗口（按 token，先配置化）；baseline 预算「新/重要优先、按时间渲染、omitted 显式」；保留信号 `context_policy`（claims/progress/audit）；context schema v1；runner 的观察路径接入（先不启用 LLM 摘要） | 两个丢点各有一条回归测试（压缩后 expand 原文、预算丢旧保新）；指针可达率 100%；无 LLM 调用；不改 system 字节快照；保留信号测试 | **T9 可开工**（存储/展开 API 稳定） |
 | **v1.7.1** | **压缩摘要** | historian 调用契约（失败 fail-closed、一次 repair、明确 reason）；p1–p4 摘要与 compartment；`§C<n>§` 可直接 expand 原始 transcript；预算省略标记；参考实现迁移测试（含压缩占位符拒绝的旧行为改为新行为） | 假模型（stub）能生成并校验 p1–p4；真实模型调用单独记录成本/失败；原文仍在、可 expand；不引入静默省略 | **T15（长程编排）可开工**（配合 T9；见 pap-longrun） |
 | **v1.7.2** | **压力与自动回收** | token 压力估算；execute/force 两档阈值；保护窗口按 token（参考插件 5% 窗口、clamp 8k–64k 与至少 N 条）；工具输出排队的回收带；cache prefix 稳定性记录 | 压力读数/窗口未知时的行为与参考实现一致；受保护内容不回收；只在允许的 band 改写 surface；写入与崩溃恢复测试 | T15/T19 的长跑验收可用 |
 | **v1.7.3** | **按需检索** | archive/compartment 的搜索（先短词/关键词 + FTS，不先上向量）；搜索结果预算与 expand 指针；模型按需取回而不是全量注入 | 搜不到时必须明确「没有命中」；命中可 expand 且原文精确；不把全量历史塞回上下文 | 长期上下文可用性评估 |

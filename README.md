@@ -42,7 +42,7 @@
 | 依赖 | 标准库 + pytest | torch / transformers / optuna / vllm |
 | 干什么 | 跑任务：编译 → 路由 → 执行 → 验证 → 记账 | 离线产出：参数搜索、模型训练、大规模评测 |
 | 需要 GPU | **不需要** | 3B QLoRA 单张 24G 起 |
-| 现在状态 | 已完整（412 测试） | `contract`/`eval`/`search` 可用，`train` 只有接口 |
+| 现在状态 | 已完整（425 测试） | `contract`/`eval`/`search` 可用，`train` 只有接口 |
 
 **核心原则：算力可以集中，成果可以分发。**
 
@@ -520,7 +520,7 @@ v1.4 做的是**把它显式化**，让「我在哪一档」不再是隐含假�
 bash run.sh
 
 # 单独跑
-python3 -m pytest tests -q              # 412 条测试
+python3 -m pytest tests -q              # 425 条测试
 python3 golden/run.py                   # 26 条金标（确定性，无模型调用）
 python3 tools/mutation_check.py --sample 3   # 变异测试
 
@@ -566,7 +566,7 @@ python3 -m pap.pipeline --model=deepseek-flash --demo
 
 ```
 agent-pap/
-├── pap/                    26 个核心模块（2026-12-06 从根目录收进来）
+├── pap/                    28 个核心模块（原 26 个 + T7 的 context / context_policy）
 │   ├── build_system.py     L0  system 段装配（字节冻结）        ← 一、五
 │   ├── envelope.py         L0  三区信封                          ← 二
 │   ├── compiler.py         L1  自然语言 → IR
@@ -580,7 +580,7 @@ agent-pap/
 │   └── pipeline.py         L5  全链路编排
 ├── golden/                 26 条金标（6 条 ≥150 行）+ 重复度量                  ← 六
 ├── tools/                  门禁脚本（lint / 变异 / 依赖图）      ← 六
-├── tests/                  412 条测试
+├── tests/                  425 条测试
 ├── docs/                   架构、待办、参数敏感性、检查清单
 │   └── archive/            历史计划（PLAN / STATE，已作废）
 ├── dsh/                    dsh-go 适配（v0.0.2 引入）
