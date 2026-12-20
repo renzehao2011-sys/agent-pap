@@ -28,9 +28,9 @@ T7 / T20 / T21 / T22 / T23 已完成（2026-12-19），上一批能做的（S3 /
 
 | 顺序 | 项 | 说明 |
 |---|---|---|
-| 1 | T9 → T15 接线 | questioner/clarify、O6 DecisionGate 与 T15 初始规划循环（真实 T9 集成测试）已落；继续 T15 driver 的 plan.md/DAG/门禁/审查/执行；D13 值仍等真实数据 |
+| 1 | T15 driver 接线 | T15 初始规划、O1–O3、O5、O6、O4 driver 均已落；下一是把 plan/DAG/门禁/审查/DecisionGate 串成 T15 driver；O4 真实子 agent 与 T20 校准在验收接；T9 剩 D13 值 |
 | 2 | T23 可选增强（插空） | pending 持久化、自动 search hint；不阻塞主干 |
-| 3 | T15 / T19（pap-longrun） | 等 T9；T7/T23 已具备，再做长程联调 |
+| 3 | T15 driver / T19（pap-longrun） | T15 driver 下一；T7/T23 已具备；O4 真实子 agent 与 T20 校准在验收接 |
 | 数据 | D13 / D14 / D16 | 真实使用历史、长思考样本、200+ step 交织数据；边跑边攒 |
 | 实验 | D17 → H1 / H2 | 真模型调用；等代码稳定后跑，H1/H2 判据在 `HYPOTHESES_GRAIN.md` |
 | 复核 | H3 前期负结论复查 | 清单 `EARLY_NEGATIVE_RECHECK.md`；旧结论不直接当定论，需真模型调用与预注册判据 |
