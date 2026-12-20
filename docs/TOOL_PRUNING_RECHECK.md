@@ -59,3 +59,19 @@
   bottleneck，只能作理论/实现参考，不能直接当 LLM 上下文方案）
 
 用户也会补充参考仓库；等两边资料齐了，再决定是否立成正式实验任务。
+
+
+## 5. 实验设计修复（2026-12-21）
+
+已修 `experiments/tool_prune.py`：
+
+- `preserve_core(task, tools)`：先保留 `observe`/`act`/`verify`，再追加触发器命中的
+  其它工具；选择结果永不删除能力边界。
+- `condition_tools(task, tools)`：预注册三条件 — 全量 12、核心 3、
+  任务选择（核心 + 命中工具）。
+- `main()` 现在跑三条件并分别报告 PASS/token/中位输出；仍使用真模型，当前只完成
+  实验设计代码与测试，真实复跑和结果归档尚未执行。
+- 相关红线测试仍在 `tests/test_select_tools.py`：选择结果不得进 system。
+
+下一步：按当前错误集/门禁复跑三条件，至少 n=5，分开报告能力边界与噪声；不能
+再用旧 `tool_prune.json` 直接下结论。

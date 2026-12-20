@@ -51,8 +51,29 @@ TOOLS = {
                       "triggers": ["定时", "cron"]},
 }
 
+CORE_TOOLS = ("observe", "act", "verify")
+
 FULL = "\n".join(f"- {n}: {s['desc_cn']}" for n, s in sorted(TOOLS.items()))
 BODY = PB.strip_to_contracts(PB.BASELINE)
+
+
+def preserve_core(task: str, tools: dict) -> list[str]:
+    """Select tools for the recheck while never dropping observe/act/verify."""
+    picked = ST.select_tools(task, tools)
+    names = [name for name in CORE_TOOLS if name in tools]
+    for name in picked:
+        if name not in names:
+            names.append(name)
+    return names
+
+
+def condition_tools(task: str, tools: dict) -> dict[str, list[str]]:
+    """The three pre-registered conditions: full / core / selected+core."""
+    return {
+        "full": sorted(tools),
+        "core": [name for name in CORE_TOOLS if name in tools],
+        "selected": preserve_core(task, tools),
+    }
 
 
 def run(cond: str, block: str) -> list[dict]:
@@ -74,35 +95,56 @@ def run(cond: str, block: str) -> list[dict]:
 
 def main() -> int:
     probe = "修改 src/coupon.py 的 stack，给出完整新内容"
-    picked = ST.select_or_all(probe, TOOLS)
-    block = "\n".join(f"- {n}: {TOOLS[n]['desc_cn']}" for n in picked)
-    print(f"── 选择器（示例任务）──\n  命中 {picked}，{len(picked)}/{len(TOOLS)} 个")
-    print(f"  全量 {len(FULL)} 字节 → 剪枝 {len(block)} 字节")
+    conditions = condition_tools(probe, TOOLS)
+    labels = (
+        ("full", "全量12"),
+        ("core", "核心3"),
+        ("selected", "选中(含核心)"),
+    )
+    blocks = {
+        label: "\n".join(
+            f"- {n}: {TOOLS[n]['desc_cn']}" for n in conditions[key])
+        for key, label in labels
+    }
+    selected = conditions["selected"]
+    print("── 选择器（示例任务）──")
+    print(f"  全量/核心/选中 = {len(conditions['full'])}/"
+          f"{len(conditions['core'])}/{len(selected)} 个")
+    print(f"  选中 {selected}")
 
-    rows = run("全量12", FULL) + run("选中的", block)
+    rows: list[dict] = []
+    for key, label in labels:
+        rows += run(label, blocks[label])
 
-    print("\n── 工具剪枝（coupon 6×5）──")
-    print(f"{'条件':8s} {'工具数':>5} {'字节':>6} {'PASS':>8} {'out中位':>8} {'打满':>5}")
+    print("\n── 工具剪枝（coupon 6×5，三条件）──")
+    print(f"{'条件':16s} {'工具数':>5} {'字节':>6} {'PASS':>8} {'out中位':>8} {'打满':>5}")
     stat = {}
-    for cond, block_text, n in (("全量12", FULL, 12), ("选中的", block, len(picked))):
-        sel = [r for r in rows if r["cond"] == cond]
+    for key, label in labels:
+        block_text = blocks[label]
+        n = len(conditions[key])
+        sel = [r for r in rows if r["cond"] == label]
         p = sum(x["pass"] for x in sel)
         om = statistics.median(x["out"] for x in sel)
         full = sum(1 for x in sel if x["out"] >= BUDGET)
-        stat[cond] = {"n_tools": n, "bytes": len(block_text), "pass": p,
-                      "total": len(sel), "med": om, "full": full}
-        print(f"{cond:8s} {n:5d} {len(block_text):6d} {p:3d}/{len(sel)} {om:8.0f} {full:3d}/{len(sel)}")
+        stat[label] = {"n_tools": n, "bytes": len(block_text), "pass": p,
+                       "total": len(sel), "med": om, "full": full}
+        print(f"{label:16s} {n:5d} {len(block_text):6d} "
+              f"{p:3d}/{len(sel)} {om:8.0f} {full:3d}/{len(sel)}")
 
-    a, b = stat["全量12"], stat["选中的"]
-    drop = (a["n_tools"] - b["n_tools"]) / a["n_tools"] * 100
+    a, b, c = stat["全量12"], stat["核心3"], stat["选中(含核心)"]
+    drop_full = (a["n_tools"] - c["n_tools"]) / a["n_tools"] * 100
+    drop_core = (b["n_tools"] - c["n_tools"]) / b["n_tools"] * 100
     print("\n── 判据 ──")
-    print(f"  注入工具数降 {drop:.0f}%（{a['n_tools']} → {b['n_tools']}）")
-    print(f"  PASS {a['pass']}/{a['total']} → {b['pass']}/{b['total']}")
-    ok = b["pass"] >= a["pass"] and drop >= 50
-    print(f"  ⇒ {'成立：剪枝不掉质量' if ok else '不成立：选少了会掉质量，别剪'}")
+    print(f"  对全量削减 {drop_full:.0f}%（{a['n_tools']} → {c['n_tools']}）")
+    print(f"  对核心削减 {drop_core:.0f}%（{b['n_tools']} → {c['n_tools']}）")
+    print(f"  PASS 全量/核心/选中 = {a['pass']}/{a['total']} / "
+          f"{b['pass']}/{b['total']} / {c['pass']}/{c['total']}")
+    ok = c["pass"] >= a["pass"] and drop_full >= 50
+    print(f"  ⇒ {'成立：保留能力边界后剪枝不掉质量' if ok else '不成立：仍需更多样本/改进选择器'}")
     (ROOT / "results" / "tool_prune.json").write_text(
-        json.dumps({"model": MODEL, "picked": picked, "stat": stat, "rows": rows},
-                   ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps({"model": MODEL, "conditions": conditions, "stat": stat,
+                    "rows": rows}, ensure_ascii=False, indent=2),
+        encoding="utf-8")
     return 0
 
 
