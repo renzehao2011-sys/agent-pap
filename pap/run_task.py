@@ -32,7 +32,10 @@ from pap import compiler, inspect as insp, ledger, llm, runner, store
 from pap import build_system as bs
 
 HINT = ("\n\n# 输出格式（必须遵守）\n每一轮回复必须以 `=== META ===` 开头，"
+        "逐字照抄 META 七行（字段名+冒号，不许省略、合并或改顺序），"
         "按三区给：META / DELTA / NOTE；代码块放在 NOTE 之后。\n"
+        "不要用 Markdown 代码围栏包住整个回复，不要输出 tool_call，"
+        "不要在 META 前后加解释或尾随文字。\n"
         "# 改源码的写法\nDELTA 写 `- mut: <路径>#/函数名`，代码块只放那一个函数的完整源码。\n"
         "# 只改 docstring 时：写 `- mut: <路径>#/函数名.__doc__`，代码块里只放 docstring 字符串。\n"
         "# 路径\n路径必须逐字照抄任务里给出的那个，不要自己拼。\n")
