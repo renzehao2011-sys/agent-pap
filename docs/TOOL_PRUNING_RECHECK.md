@@ -130,3 +130,23 @@ coupon 任务 × 5 次 × 3 条件 = 90 calls，预算 5000，原始行见
 - 默认 system / `v_lean` 未改，`select_tools` 仍未接入生产；生产侧只保留
   `select_with_core` 这一安全候选实现与红线测试。门禁 `./run.sh` 跑前后均须
   全绿。
+
+
+## 7. T15 任务契约（2026-12-21，针对 limit 歧义）
+
+给 T15 的 R2 任务必须明确以下语义，验收测试按同一契约：
+
+- 只改 `pap/select_tools.py` 与 `experiments/tool_prune.py`，不改测试和 system；
+- `pap.select_tools.select_with_core(task, tools, limit=None, core=...)`：
+  - 先按 `core` 顺序保留 tools 中存在的核心工具（默认 observe/act/verify），
+    再追加按 task 文本 triggers 命中的其它工具；
+  - **`limit` 是返回列表的总工具数上限**，不是“核心外额外工具数”；
+  - 核心工具永不删；若 `limit` 小于当前核心工具数，仍返回全部核心工具
+    （此时总数可超过 limit）；`limit=0` 等同只保留核心；
+  - `limit=None` 不截断。
+- 用例至少覆盖：`limit` 小于核心数（保留全部核心）、等于核心数、大于核心数
+  （按总数截断但核心不丢）。
+- `experiments/tool_prune.py` 对每个 `ab.TASKS` 用自己的任务文本计算
+  full/core/selected；`condition_tools` 的 selected 使用
+  `select_with_core`；main 写 `experiments/results/tool_prune_recheck.json`。
+- 不改旧 `tool_prune.json`、不调用真实模型、不改 v_lean/默认 system。

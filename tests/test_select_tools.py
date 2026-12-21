@@ -55,6 +55,16 @@ def test_select_with_core_limit_never_cuts_core():
         "observe", "act", "verify"]
 
 
+def test_select_with_core_limit_is_total_and_core_never_cut():
+    task = "发布部署并测试"
+    assert ST.select_with_core(task, TOOLS, limit=1) == [
+        "observe", "act", "verify"]
+    assert ST.select_with_core(task, TOOLS, limit=3) == [
+        "observe", "act", "verify"]
+    assert ST.select_with_core(task, TOOLS, limit=4) == [
+        "observe", "act", "verify", "deploy"]
+
+
 def test_select_with_core_no_hit_still_keeps_core():
     assert ST.select_with_core("今天天气如何", TOOLS) == [
         "observe", "act", "verify"]
