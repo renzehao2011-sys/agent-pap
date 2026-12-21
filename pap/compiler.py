@@ -90,13 +90,27 @@ def _intent(task: str) -> str:
 
 
 def _risk(task: str, readonly: bool) -> str:
-    # Ignore an explicitly negated destructive phrase such as “永不删除”.
-    cleaned = re.sub(
-        r"(?:永不|不要|不得|禁止|勿|无需|不需要|不用)\s*(?:"
-        + "|".join(re.escape(word) for word in _L2_WORDS) + ")",
-        " ", task)
-    if any(w in cleaned for w in _L2_WORDS):
-        return "L2"
+    """L2 when a destructive word appears in a non-negated clause.
+
+    A clause ending at punctuation/hyphen boundaries is checked for negation
+    (不/未/勿/禁止/永不/无需/...); "旧结果未被修改或删除" is safe, while
+    "不要保留，删除它" still has a second non-negated clause and is L2.
+    """
+    negations = ("不", "未", "勿", "禁止", "永不", "无需", "不用", "不得")
+    boundaries = "，。；,;.!！?？\n"
+    for word in _L2_WORDS:
+        start = 0
+        while True:
+            index = task.find(word, start)
+            if index < 0:
+                break
+            left = index
+            while left > 0 and task[left - 1] not in boundaries:
+                left -= 1
+            clause = task[left:index]
+            if not any(neg in clause for neg in negations):
+                return "L2"
+            start = index + len(word)
     return "L0" if readonly else "L1"
 
 
