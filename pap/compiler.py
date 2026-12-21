@@ -78,17 +78,24 @@ def _h(s: str) -> str:
 
 
 def _intent(task: str) -> str:
-    if any(w in task for w in ("查", "确认", "看看", "统计", "判断")):
+    # Code literals / quoted identifiers are data, not user intent.
+    text = re.sub(r"`[^`]*`|[\"'][^\"']*[\"']", " ", task)
+    if any(w in text for w in ("查", "确认", "看看", "统计", "判断")):
         return "query"
-    if any(w in task for w in ("验证", "跑测试", "verify")):
+    if any(w in text for w in ("验证", "跑测试")) or re.search(r"\bverify\b", text):
         return "verify"
-    if any(w in task for w in ("交接", "交给")):
+    if any(w in text for w in ("交接", "交给")):
         return "handoff"
     return "mutate"
 
 
 def _risk(task: str, readonly: bool) -> str:
-    if any(w in task for w in _L2_WORDS):
+    # Ignore an explicitly negated destructive phrase such as “永不删除”.
+    cleaned = re.sub(
+        r"(?:永不|不要|不得|禁止|勿|无需|不需要|不用)\s*(?:"
+        + "|".join(re.escape(word) for word in _L2_WORDS) + ")",
+        " ", task)
+    if any(w in cleaned for w in _L2_WORDS):
         return "L2"
     return "L0" if readonly else "L1"
 
