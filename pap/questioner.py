@@ -25,9 +25,11 @@ QUESTIONER_SYSTEM = (
     "不要输出 id；编号由 clarify 按现有 REQUIREMENTS 统一分配。\n"
     "不要自己添加「其他/直接说」选项，clarify 会自动补自由文本兜底。\n"
     "没有真正歧义就返回 {\"ambiguity\":[]}。\n"
-    "只返回一个 JSON 对象：{\"ambiguity\":[{\"field\":\"...\","
+    "只返回一个合法 JSON 对象：{\"ambiguity\":[{\"field\":\"...\","
     "\"question\":\"...\",\"options\":[\"...\"],\"default\":\"...\","
-    "\"impact\":\"...\"}]}。不要输出解释或 Markdown。"
+    "\"impact\":\"...\"}]}。不要输出解释、Markdown、代码围栏或尾随文字；"
+    "不要尾随逗号；JSON 字符串里的双引号必须转义；如果无法提出问题时返回 "
+    "{\"ambiguity\":[]}，不要返回空文本。"
 )
 
 
@@ -139,7 +141,8 @@ def build_questioner_prompt(task: str, root: str | pathlib.Path, *,
         f"# 仓库锚点\n{context}\n\n"
         f"# 已有 REQUIREMENTS\n{existing or '（无）'}\n\n"
         f"{plan_block}{gap_block}"
-        "只提出真正影响本次改动/验证的问题。按 JSON 契约返回。"
+        "只提出真正影响本次改动/验证的问题。只输出一个合法 JSON 对象，"
+        "不要代码块、解释或尾随文字。"
     )
 
 
