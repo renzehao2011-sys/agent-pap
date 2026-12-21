@@ -43,6 +43,23 @@ def test_render_is_one_line_per_tool():
     assert out == "- act: 产出变更"
 
 
+def test_select_with_core_keeps_capability_boundary():
+    picked = ST.select_with_core("发布部署并测试", TOOLS)
+    assert picked[:3] == ["observe", "act", "verify"]
+    assert "deploy" in picked
+    assert "notify" not in picked
+
+
+def test_select_with_core_limit_never_cuts_core():
+    assert ST.select_with_core("发布部署并测试", TOOLS, limit=2) == [
+        "observe", "act", "verify"]
+
+
+def test_select_with_core_no_hit_still_keeps_core():
+    assert ST.select_with_core("今天天气如何", TOOLS) == [
+        "observe", "act", "verify"]
+
+
 def test_never_in_system():
     """核心不变量：任何 build_system() 产物都不含选择结果。"""
     proto = bs.load_protocol()

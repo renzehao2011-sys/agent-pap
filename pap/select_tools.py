@@ -19,10 +19,12 @@
 它不得出现在任何 build_system() 产物里 —— 一旦进了 system，就等于按任务改写 system，
 前缀缓存全废，v_lean 的字节锁定也被打破。
 
-设计上的三个保守选择：
+设计上的四条保守选择：
 1. 一个都没命中就回退全量，不猜。选错工具的代价比多给几个高。
 2. 只按 triggers 精确匹配，不做模糊相似度。可解释、可测、不依赖模型。
 3. **默认不裁剪**（limit=None）：排序是安全的，裁剪没有依据。
+4. 需要按任务裁剪时用 `select_with_core`：`observe`/`act`/`verify`
+   是能力边界，永远优先保留；只追加触发器命中的其它工具。
 
 第 3 条的由来：原默认 limit=3，但这个数从没测过。项目里唯一相关的早期实验
 （experiments/tool_prune.py，12 个工具裁到 1 个）报 30/30 → 26/30；但那是
@@ -34,6 +36,9 @@
 from __future__ import annotations
 
 from typing import Iterable
+
+
+CORE_TOOLS = ("observe", "act", "verify")
 
 
 def score(task: str, spec: dict) -> int:
@@ -63,6 +68,22 @@ def select_or_all(task: str, tools: dict, limit: int | None = None) -> list[str]
     """选了就用选的；一个都没命中就回退全量。"""
     picked = select_tools(task, tools, limit)
     return picked or sorted(tools)
+
+
+def select_with_core(task: str, tools: dict, limit: int | None = None,
+                     core: Iterable[str] = CORE_TOOLS) -> list[str]:
+    """任务选择但永不丢能力边界：核心工具优先，命中工具追加在后。
+
+    ``limit`` 限制总返回数，但不会截掉 tools 中已存在的核心工具；
+    若 limit 小于核心数，则至少返回全部核心工具。
+    """
+    core_names = [name for name in core if name in tools]
+    picked = [name for name in select_tools(task, tools)
+              if name not in core_names]
+    names = core_names + picked
+    if limit is not None:
+        names = names[:max(int(limit), len(core_names))]
+    return names
 
 
 def render(task: str, tools: dict, limit: int | None = None) -> str:

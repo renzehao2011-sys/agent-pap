@@ -1,4 +1,4 @@
-"""tool_prune.py —— 工具清单剪枝：全量 vs 按任务选。
+"""tool_prune.py —— 工具清单剪枝复核：全量 / 核心 / 任务选择。
 
 本机 protocol 只有 observe/act/verify 三个，且三个都真需要，砍了必掉质量 —— 测不出收益。
 所以模拟真实仓库的规模：3 个真工具 + 9 个与本任务无关的工具。
@@ -6,7 +6,8 @@
 注意这两组都**看得见同样的任务与同样的参考实现**，唯一差别是工具清单长短。
 这样测的才是「工具噪声」本身，不是「给不给工具」。
 
-判据（PLAN Sprint 2a）：剪枝后 PASS 不低于全量；注入工具数降 ≥50%。
+预注册三条件：全量 12、核心 observe/act/verify、核心 + 任务命中工具；
+每个任务的工具条件按该任务文本计算，不再用固定 probe。
 """
 from __future__ import annotations
 
@@ -51,51 +52,51 @@ TOOLS = {
                       "triggers": ["定时", "cron"]},
 }
 
-CORE_TOOLS = ("observe", "act", "verify")
-
 FULL = "\n".join(f"- {n}: {s['desc_cn']}" for n, s in sorted(TOOLS.items()))
 BODY = PB.strip_to_contracts(PB.BASELINE)
-
-
-def preserve_core(task: str, tools: dict) -> list[str]:
-    """Select tools for the recheck while never dropping observe/act/verify."""
-    picked = ST.select_tools(task, tools)
-    names = [name for name in CORE_TOOLS if name in tools]
-    for name in picked:
-        if name not in names:
-            names.append(name)
-    return names
 
 
 def condition_tools(task: str, tools: dict) -> dict[str, list[str]]:
     """The three pre-registered conditions: full / core / selected+core."""
     return {
         "full": sorted(tools),
-        "core": [name for name in CORE_TOOLS if name in tools],
-        "selected": preserve_core(task, tools),
+        "core": [name for name in ST.CORE_TOOLS if name in tools],
+        "selected": ST.select_with_core(task, tools),
     }
 
 
-def run(cond: str, block: str) -> list[dict]:
+def task_text(spec: dict) -> str:
+    return ("修改 src/coupon.py 的 stack(price, coupons)。" + spec["spec"] +
+            "\n现有内容：\n```python\n" + BODY + "```\n给出完整新内容。")
+
+
+def condition_block(task: str, key: str, tools: dict = TOOLS) -> str:
+    names = condition_tools(task, tools)[key]
+    return "\n".join(f"- {name}: {tools[name]['desc_cn']}" for name in names)
+
+
+def run(cond_key: str, label: str) -> list[dict]:
     rows = []
     for spec in ab.TASKS:
-        task = ("修改 src/coupon.py 的 stack(price, coupons)。" + spec["spec"] +
-                "\n现有内容：\n```python\n" + BODY + "```\n给出完整新内容。")
+        task = task_text(spec)
+        names = condition_tools(task, TOOLS)[cond_key]
+        block = condition_block(task, cond_key)
         user = task + "\n可用工具：\n" + block + "\n"
         for i in range(1, REPEATS + 1):
             r = ab._call("你输出代码，不解释。", user, BUDGET, MODEL)
             code = ab._extract_code(r["text"])
             ok, _ = ab._apply_and_test(spec, code) if code else (False, "")
-            rows.append({"cond": cond, "task": spec["id"], "run": i,
-                         "out": r["out"], "pass": ok})
-            print(f"{cond} {spec['id']:12s} #{i} out={r['out']:4d} pass={'y' if ok else 'n'}",
+            rows.append({"cond": label, "task": spec["id"], "run": i,
+                         "out": r["out"], "pass": ok,
+                         "n_tools": len(names), "block_bytes": len(block)})
+            print(f"{label} {spec['id']:12s} #{i} out={r['out']:4d} pass={'y' if ok else 'n'}",
                   flush=True)
     return rows
 
 
 def main() -> int:
-    probe = "修改 src/coupon.py 的 stack，给出完整新内容"
-    conditions = condition_tools(probe, TOOLS)
+    example = task_text(ab.TASKS[0])
+    conditions = condition_tools(example, TOOLS)
     labels = (
         ("full", "全量12"),
         ("core", "核心3"),
@@ -114,21 +115,24 @@ def main() -> int:
 
     rows: list[dict] = []
     for key, label in labels:
-        rows += run(label, blocks[label])
+        rows += run(key, label)
 
     print("\n── 工具剪枝（coupon 6×5，三条件）──")
     print(f"{'条件':16s} {'工具数':>5} {'字节':>6} {'PASS':>8} {'out中位':>8} {'打满':>5}")
     stat = {}
     for key, label in labels:
         block_text = blocks[label]
-        n = len(conditions[key])
         sel = [r for r in rows if r["cond"] == label]
         p = sum(x["pass"] for x in sel)
         om = statistics.median(x["out"] for x in sel)
         full = sum(1 for x in sel if x["out"] >= BUDGET)
-        stat[label] = {"n_tools": n, "bytes": len(block_text), "pass": p,
+        n = round(statistics.mean(
+            x.get("n_tools", len(conditions[key])) for x in sel), 1)
+        block_bytes = round(statistics.mean(
+            x.get("block_bytes", len(block_text)) for x in sel), 1)
+        stat[label] = {"n_tools": n, "bytes": block_bytes, "pass": p,
                        "total": len(sel), "med": om, "full": full}
-        print(f"{label:16s} {n:5d} {len(block_text):6d} "
+        print(f"{label:16s} {n:5.1f} {block_bytes:6.1f} "
               f"{p:3d}/{len(sel)} {om:8.0f} {full:3d}/{len(sel)}")
 
     a, b, c = stat["全量12"], stat["核心3"], stat["选中(含核心)"]

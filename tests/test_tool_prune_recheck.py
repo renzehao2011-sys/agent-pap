@@ -27,13 +27,21 @@ def test_selected_condition_adds_relevant_non_core_tool():
     assert "notify" not in conditions["selected"]
 
 
+def test_condition_blocks_use_the_current_task_text():
+    assert "deploy" in tool_prune.condition_block(
+        "发布部署并测试", "selected")
+    assert "deploy" not in tool_prune.condition_block(
+        "修改 coupon 并给出完整新内容", "selected")
+
+
 def test_main_runs_three_conditions_without_model(monkeypatch, tmp_path):
     calls = []
 
-    def fake_run(cond, block):
-        calls.append(cond)
-        return [{"cond": cond, "task": "T1", "run": 1,
-                 "out": 10, "pass": True}]
+    def fake_run(cond_key, label):
+        calls.append(label)
+        return [{"cond": label, "task": "T1", "run": 1,
+                 "out": 10, "pass": True, "n_tools": 3,
+                 "block_bytes": 20}]
 
     (tmp_path / "results").mkdir()
     monkeypatch.setattr(tool_prune, "run", fake_run)
