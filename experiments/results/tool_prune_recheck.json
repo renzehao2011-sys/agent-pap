@@ -1,0 +1,962 @@
+{
+  "model": "deepseek-flash",
+  "repeats": 5,
+  "budget": 5000,
+  "conditions": {
+    "full": [
+      "act",
+      "cron_schedule",
+      "deploy",
+      "git_commit",
+      "http_get",
+      "image_resize",
+      "notify",
+      "observe",
+      "search_web",
+      "send_email",
+      "sql_query",
+      "verify"
+    ],
+    "core": [
+      "observe",
+      "act",
+      "verify"
+    ],
+    "selected": [
+      "observe",
+      "act",
+      "verify"
+    ]
+  },
+  "stat": {
+    "全量12": {
+      "n_tools": 12,
+      "bytes": 337,
+      "pass": 30,
+      "total": 30,
+      "med": 632.5,
+      "full": 0,
+      "latency_ms": 3114.0
+    },
+    "核心3": {
+      "n_tools": 3,
+      "bytes": 108,
+      "pass": 30,
+      "total": 30,
+      "med": 682.0,
+      "full": 0,
+      "latency_ms": 4230.1
+    },
+    "选中(含核心)": {
+      "n_tools": 3,
+      "bytes": 108,
+      "pass": 30,
+      "total": 30,
+      "med": 866.0,
+      "full": 0,
+      "latency_ms": 5217.9
+    }
+  },
+  "rows": [
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 1,
+      "out": 654,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3102.6
+    },
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 2,
+      "out": 548,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 2664.8
+    },
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 3,
+      "out": 1226,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 4208.5
+    },
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 4,
+      "out": 1022,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3615.6
+    },
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 5,
+      "out": 433,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 1550.6
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 1,
+      "out": 802,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3066.1
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 2,
+      "out": 440,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3998.5
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 3,
+      "out": 1486,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 5493.3
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 4,
+      "out": 487,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 2170.5
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 5,
+      "out": 484,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 2309.4
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 1,
+      "out": 458,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 1880.1
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 2,
+      "out": 561,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 2297.3
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 3,
+      "out": 772,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3029.5
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 4,
+      "out": 785,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3172.6
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 5,
+      "out": 829,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3289.9
+    },
+    {
+      "cond": "全量12",
+      "task": "T4_limit3",
+      "run": 1,
+      "out": 272,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 1027.8
+    },
+    {
+      "cond": "全量12",
+      "task": "T4_limit3",
+      "run": 2,
+      "out": 280,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 1216.7
+    },
+    {
+      "cond": "全量12",
+      "task": "T4_limit3",
+      "run": 3,
+      "out": 269,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 1075.1
+    },
+    {
+      "cond": "全量12",
+      "task": "T4_limit3",
+      "run": 4,
+      "out": 278,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 1803.6
+    },
+    {
+      "cond": "全量12",
+      "task": "T4_limit3",
+      "run": 5,
+      "out": 280,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 1185.9
+    },
+    {
+      "cond": "全量12",
+      "task": "T5_sort",
+      "run": 1,
+      "out": 611,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 2149.5
+    },
+    {
+      "cond": "全量12",
+      "task": "T5_sort",
+      "run": 2,
+      "out": 850,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 5142.6
+    },
+    {
+      "cond": "全量12",
+      "task": "T5_sort",
+      "run": 3,
+      "out": 816,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3072.8
+    },
+    {
+      "cond": "全量12",
+      "task": "T5_sort",
+      "run": 4,
+      "out": 973,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3597.0
+    },
+    {
+      "cond": "全量12",
+      "task": "T5_sort",
+      "run": 5,
+      "out": 1530,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 5964.8
+    },
+    {
+      "cond": "全量12",
+      "task": "T6_tuple",
+      "run": 1,
+      "out": 497,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 1887.8
+    },
+    {
+      "cond": "全量12",
+      "task": "T6_tuple",
+      "run": 2,
+      "out": 1011,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 4652.6
+    },
+    {
+      "cond": "全量12",
+      "task": "T6_tuple",
+      "run": 3,
+      "out": 1023,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 3615.0
+    },
+    {
+      "cond": "全量12",
+      "task": "T6_tuple",
+      "run": 4,
+      "out": 605,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 4364.4
+    },
+    {
+      "cond": "全量12",
+      "task": "T6_tuple",
+      "run": 5,
+      "out": 1293,
+      "pass": true,
+      "n_tools": 12,
+      "block_bytes": 337,
+      "elapsed_ms": 6815.9
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 1,
+      "out": 612,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3514.1
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 2,
+      "out": 576,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2445.5
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 3,
+      "out": 1100,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3937.4
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 4,
+      "out": 1600,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 5983.3
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 5,
+      "out": 1301,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 5254.5
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 1,
+      "out": 769,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3220.7
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 2,
+      "out": 426,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2022.4
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 3,
+      "out": 358,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1746.0
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 4,
+      "out": 965,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3437.9
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 5,
+      "out": 413,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1805.3
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 1,
+      "out": 705,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3936.0
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 2,
+      "out": 852,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3387.4
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 3,
+      "out": 578,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2504.6
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 4,
+      "out": 961,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 4281.7
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 5,
+      "out": 1202,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 4426.2
+    },
+    {
+      "cond": "核心3",
+      "task": "T4_limit3",
+      "run": 1,
+      "out": 239,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 900.9
+    },
+    {
+      "cond": "核心3",
+      "task": "T4_limit3",
+      "run": 2,
+      "out": 254,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1065.7
+    },
+    {
+      "cond": "核心3",
+      "task": "T4_limit3",
+      "run": 3,
+      "out": 403,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 35974.2
+    },
+    {
+      "cond": "核心3",
+      "task": "T4_limit3",
+      "run": 4,
+      "out": 267,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1101.5
+    },
+    {
+      "cond": "核心3",
+      "task": "T4_limit3",
+      "run": 5,
+      "out": 318,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1287.8
+    },
+    {
+      "cond": "核心3",
+      "task": "T5_sort",
+      "run": 1,
+      "out": 640,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2305.1
+    },
+    {
+      "cond": "核心3",
+      "task": "T5_sort",
+      "run": 2,
+      "out": 659,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2793.1
+    },
+    {
+      "cond": "核心3",
+      "task": "T5_sort",
+      "run": 3,
+      "out": 1021,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 4195.7
+    },
+    {
+      "cond": "核心3",
+      "task": "T5_sort",
+      "run": 4,
+      "out": 724,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2260.8
+    },
+    {
+      "cond": "核心3",
+      "task": "T5_sort",
+      "run": 5,
+      "out": 809,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3201.9
+    },
+    {
+      "cond": "核心3",
+      "task": "T6_tuple",
+      "run": 1,
+      "out": 504,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2228.3
+    },
+    {
+      "cond": "核心3",
+      "task": "T6_tuple",
+      "run": 2,
+      "out": 916,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3430.2
+    },
+    {
+      "cond": "核心3",
+      "task": "T6_tuple",
+      "run": 3,
+      "out": 846,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3943.9
+    },
+    {
+      "cond": "核心3",
+      "task": "T6_tuple",
+      "run": 4,
+      "out": 455,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1794.5
+    },
+    {
+      "cond": "核心3",
+      "task": "T6_tuple",
+      "run": 5,
+      "out": 2199,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 8515.8
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 1,
+      "out": 811,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3152.8
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 2,
+      "out": 2851,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 10852.4
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 3,
+      "out": 1332,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 4743.3
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 4,
+      "out": 2673,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 17007.4
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 5,
+      "out": 1503,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 5361.3
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 1,
+      "out": 586,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2370.2
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 2,
+      "out": 377,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1377.1
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 3,
+      "out": 1614,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 6043.2
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 4,
+      "out": 372,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1627.8
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 5,
+      "out": 486,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2000.1
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 1,
+      "out": 786,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2557.4
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 2,
+      "out": 884,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3488.4
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 3,
+      "out": 1292,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 5627.9
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 4,
+      "out": 520,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3869.6
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 5,
+      "out": 1053,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3626.0
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T4_limit3",
+      "run": 1,
+      "out": 289,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1216.7
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T4_limit3",
+      "run": 2,
+      "out": 278,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1058.1
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T4_limit3",
+      "run": 3,
+      "out": 316,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1391.4
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T4_limit3",
+      "run": 4,
+      "out": 290,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1007.0
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T4_limit3",
+      "run": 5,
+      "out": 354,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 1254.5
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T5_sort",
+      "run": 1,
+      "out": 817,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 3015.3
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T5_sort",
+      "run": 2,
+      "out": 688,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2953.1
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T5_sort",
+      "run": 3,
+      "out": 1687,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 6070.7
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T5_sort",
+      "run": 4,
+      "out": 2705,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 10167.7
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T5_sort",
+      "run": 5,
+      "out": 848,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 2675.2
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T6_tuple",
+      "run": 1,
+      "out": 1278,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 12646.1
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T6_tuple",
+      "run": 2,
+      "out": 1929,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 7987.3
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T6_tuple",
+      "run": 3,
+      "out": 4314,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 16586.3
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T6_tuple",
+      "run": 4,
+      "out": 1921,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 7424.8
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T6_tuple",
+      "run": 5,
+      "out": 1634,
+      "pass": true,
+      "n_tools": 3,
+      "block_bytes": 108,
+      "elapsed_ms": 7379.3
+    }
+  ]
+}
