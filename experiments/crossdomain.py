@@ -1,12 +1,12 @@
 """crossdomain.py —— 换域重测：v_lean 的优势是不是只在数值工具域成立。
 
 已知（数值工具域，step_run.SPECS）：
-  v_simple 2100B（带信封）0/3；v_lean 686B 3/3。
+  v_simple 2100B（带信封）0/6；v_lean 686B 2/6（已归档 crossdomain.json）。
 
 这里换到 coupon 域（ab.TASKS，6 个递进任务），只改 system，user 用裸任务
 （user 结构已证明无损：6/6）。
 
-两域都成立 → 结论可以写成「跨两个域」；只有一域成立 → 结论必须限定域。
+本脚本是单轮产出测量，不包含当前 runner 的信封/HINT 路径；结果不能直接外推到 T15。
 """
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def main() -> int:
         sel = [x for x in rows if x["system"] == name]
         print(f"  {name:16s} 出码 {sum(x['code'] for x in sel)}/{len(sel)} "
               f"PASS {sum(x['pass'] for x in sel)}/{len(sel)}")
-    (ROOT / "crossdomain.json").write_text(
+    (ROOT / "experiments" / "results" / "crossdomain.json").write_text(
         json.dumps({"rows": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0
 

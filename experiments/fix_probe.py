@@ -3,7 +3,7 @@
 ablation.py 已定位：主因在 system（0/6），user 结构无损（6/6）。
 这里把 system 逐段拿掉，找凶手，顺便验证修复方向。
 
-  V0 全文（v_simple）                    —— 已知 0/6
+  V0 全文（v_simple）                    —— 已知 0/3（fix_probe.json；ablation 的 S1 为 0/6）
   V1 去掉 # ENVELOPE 段（三区模板 + 禁 tool_call）
   V2 再去掉 # TOOLS 段
   V3 只留 # CONTROL LAW + slot
@@ -65,7 +65,7 @@ def main() -> int:
         sel = [x for x in rows if x["variant"] == name]
         print(f"  {name:26s} {len(system.encode()):5d}B  出码 {sum(x['code'] for x in sel)}/{len(sel)} "
               f"PASS {sum(x['pass'] for x in sel)}/{len(sel)}")
-    (ROOT / "fix_probe.json").write_text(
+    (ROOT / "experiments" / "results" / "fix_probe.json").write_text(
         json.dumps({"rows": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0
 

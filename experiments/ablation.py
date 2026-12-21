@@ -1,7 +1,7 @@
 """ablation.py —— 2×2 消融：是 system 还是 user 压掉了产出。
 
 已知两个端点（同一批任务、同一模型、装置已修）：
-  裸 system + 裸 user      → 15/15 全过
+  裸 system + 裸 user      → 6/6 全过（当前 ablation.json；旧 15/15 是另一批样本）
   完整 v_simple + build_user → 0/3（模型只输出空信封）
 
 中间那一步没测过，所以只能笼统说「信封压掉产出」。这个实验把它拆开：
@@ -93,7 +93,7 @@ def main() -> int:
     else:
         print("  → 四格都不掉，与已知端点矛盾，先查装置。")
 
-    (ROOT / "ablation.json").write_text(
+    (ROOT / "experiments" / "results" / "ablation.json").write_text(
         json.dumps({"model": "deepseek-flash", "budget": BUDGET,
                     "repeats": REPEATS, "rows": rows}, ensure_ascii=False, indent=2),
         encoding="utf-8")
