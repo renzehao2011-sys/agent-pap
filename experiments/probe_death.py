@@ -109,7 +109,7 @@ def main() -> int:
           + ("→ 达到可投入门槛（≥30%），B 层值得修。"
              if b_share >= 0.3 else "→ 未达门槛，先修任务粒度或换样本，别投 B 层。"))
 
-    (ROOT / "probe_death.json").write_text(
+    (ROOT / "experiments" / "results" / "probe_death.json").write_text(
         json.dumps({"model": MODEL, "budget": BUDGET, "repeats": REPEATS, "rows": rows},
                    ensure_ascii=False, indent=2), encoding="utf-8")
     return 0

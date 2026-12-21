@@ -83,7 +83,7 @@ def main() -> int:
     print(f"  coupon PASS ≈ 25/30：{p_c}/30 {'是' if ok_c else '否'}")
     print(f"  numeric PASS = 15/15：{p_n}/15 {'是' if ok_n else '否'}")
     print(f"  → 步骤 0 {'通过，可以进 compiler' if (ok_drift and ok_c and ok_n) else '未通过，停在这里'}")
-    (ROOT / "accept_probe.json").write_text(
+    (ROOT / "experiments" / "results" / "accept_probe.json").write_text(
         json.dumps({"model": MODEL, "rows": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0
 

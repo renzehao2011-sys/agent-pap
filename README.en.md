@@ -33,19 +33,25 @@ actually does any work**.
 
 ### Measured
 
-| Ablation | Result |
+| Ablation (n=6/cell) | Result |
 |---|---|
 | Full protocol system | **0/6** |
 | Bare system | 6/6 |
 | Structured user | 6/6 |
 
-**The protocol system block was actively hurting.** Cutting it down segment by segment:
+**The protocol system block was actively hurting.** Cutting it down segment by segment
+(3 tasks x 1 sample per variant):
 
 ```
-2100B → drop ENVELOPE 1064B (1/3) → drop TOOLS 705B (2/3) → control law only 686B (3/3)
+2100B → drop ENVELOPE 1064B (1/3) → drop ENVELOPE+TOOLS 705B (2/3)
+                                    └ control law+slot 705B (3/3, identical condition)
 ```
 
-That 686-byte control law is now the default slot, `v_lean`.
+The two 705B variants are the same bytes (`v_simple` has no CONTEXT PACK); the 2/3 vs 3/3
+difference is model noise. The current default `v_lean` is 686B and was not measured in this
+batch — the old "686B 3/3" line is not a result of this experiment. The current `v_lean` only has
+the single-sample cross-domain result 2/6 (vs `v_simple` 0/6); see
+[`docs/EARLY_OPTIMIZATION_AUDIT.md`](./docs/EARLY_OPTIMIZATION_AUDIT.md).
 
 ### Carrier effect
 
@@ -76,16 +82,15 @@ Forced a three-zone envelope instead of free prose:
 
 ### Measured
 
-| | |
+| Metric (`output_ab.py`, n=30/arm, single turn) | Result |
 |---|---|
-| Output length | **33.5% longer** |
-| Structural compliance | 3/3 |
-| Multi-turn drift | 0 |
+| Output length | **33.5% longer** (tokens_out median 2987 -> 3988) |
+| PASS (same batch) | 11/30 -> 10/30 |
+| Structural compliance / multi-turn drift | early self-report, **no archived script or raw data** |
 
 **The cost is explicit**: the envelope makes output a third longer.
-What it buys is that **the next agent can parse it directly** instead of guessing from prose.
-
-That trade-off is written here so nobody quietly reverts it.
+The parser is guarded by unit tests, but the multi-turn benefit has not been measured on the
+current runner. R1 remains in [`docs/EARLY_NEGATIVE_RECHECK.md`](./docs/EARLY_NEGATIVE_RECHECK.md).
 
 ---
 
@@ -126,18 +131,25 @@ Fixed to `[expand[k] for k in expand]`: **g12 went from 0/3 (9–16 turns) to 3/
 
 ### What we did
 
-A dose-response experiment: start with 12 tools, cut down to 1, watch what happens.
+Only two conditions have archived raw JSON: all 12 tools, and the "selected" condition that
+kept only `act` (it also removed `observe`/`verify`). The two intermediate rows have no data.
 
-### Measured (a negative result, stated first)
+### Measured (early negative result; caveat below)
 
-| Tools | PASS |
+| Condition | PASS (n=30) |
 |---|---|
 | 12 | **30/30** |
-| act + verify | 29/30 |
-| act + observe | 27/30 |
+| act + verify | 29/30 (no raw JSON/script) |
+| act + observe | 27/30 (no raw JSON/script) |
 | act only | **26/30** |
 
-**Fewer tools, worse results — monotonically.**
+**On the two conditions with raw data, 12 -> 1 lost 4/30.** The missing middle rows and the
+removed capability boundary (observe/verify) mean this is not a monotonic dose-response result.
+
+The 2026-12-21 re-check (6 tasks x 5 runs x 3 conditions, n=30 each) got full/core/selected =
+30/30, with selected == core on these coupon tasks; it supports "remove unrelated tools while
+keeping core capabilities", not "intelligent selection outside core". See
+[`docs/TOOL_PRUNING_RECHECK.md`](./docs/TOOL_PRUNING_RECHECK.md).
 
 ### What you can prune
 
@@ -146,7 +158,7 @@ You can prune **the size of observational data** (if it stays expandable). You c
 
 | Approach | Result |
 |---|---|
-| Prune the tool list | 30/30 → 26/30 ❌ |
+| Prune the tool list (including observe/verify) | 30/30 -> 26/30 ❌ (early two-condition run) |
 | Prune observation volume (two-stage kept) | works ✅ |
 | Contract-preserving prune (922B → 656B) | PASS 29/30 ✅ |
 
@@ -348,10 +360,10 @@ agent-pap/
 |---|---|
 | Byte-freeze the system block | Cache hits on 128-token blocks; one changed byte kills the block |
 | Two-stage anchors instead of full text | 71% context saved, and detail is still reachable |
-| Never prune the tool list | Measured 12→1: PASS fell from 30/30 to 26/30 |
+| Never prune the tool list (default) | Early 12->1 run lost 4/30 but also removed observe/verify; R2 re-check only supports removing unrelated tools while keeping core |
 | No 100% mutation requirement | Golden cases are targeted; demanding 100% invites filler assertions |
 | "Not capable" is a banned phrase | Four times "couldn't", four times the pipeline dropped information |
-| Accept 33.5% longer output | Buys a parseable hand-off for the next agent |
+| Accept 33.5% longer output | Buys a parseable three-zone structure; multi-turn benefit not yet measured on the current runner |
 
 ---
 

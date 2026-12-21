@@ -116,7 +116,7 @@ def main() -> int:
           f"漂移 {sum(1 for r in rows if r['class']=='字段漂移')} | "
           f"不出码 {sum(1 for r in rows if r['class']=='不出码')}")
     print("  对照：B=25/30（不出码 5） D=9/30（不出码 17） ACCEPT=9/30（不出码 19）")
-    (ROOT / "grain_e.json").write_text(
+    (ROOT / "experiments" / "results" / "grain_e.json").write_text(
         json.dumps({"model": MODEL, "rows": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0
 

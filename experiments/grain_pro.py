@@ -55,7 +55,7 @@ def main() -> int:
         print(f"  {cond:7s} PASS {sum(r['pass'] for r in sel)}/{len(sel)} | "
               f"漂移 {sum(1 for r in sel if r['class']=='字段漂移')} | "
               f"不出码 {sum(1 for r in sel if r['class']=='不出码')}")
-    (ROOT / "grain_pro.json").write_text(
+    (ROOT / "experiments" / "results" / "grain_pro.json").write_text(
         json.dumps({"model": "deepseek-v4-pro", "rows": rows}, ensure_ascii=False, indent=2),
         encoding="utf-8")
     return 0

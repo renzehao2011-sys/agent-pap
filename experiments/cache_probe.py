@@ -19,12 +19,23 @@ if str(_ROOT) not in _sys.path:
 
 import json
 import os
+import pathlib
 import time
 import urllib.request
 
 from pap import build_system as bs
 
 MODEL = os.environ.get("PAP_PROBE_MODEL", "deepseek-flash")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+RESULT = ROOT / "experiments" / "results" / "cache_probe.json"
+_ROWS: list[dict] = []
+
+
+def _save() -> None:
+    RESULT.parent.mkdir(parents=True, exist_ok=True)
+    RESULT.write_text(json.dumps({"model": MODEL, "rows": _ROWS},
+                                 ensure_ascii=False, indent=2),
+                      encoding="utf-8")
 
 
 def call(system: str, user: str, max_tokens: int = 48, timeout: int = 120) -> dict:
@@ -49,8 +60,11 @@ def call(system: str, user: str, max_tokens: int = 48, timeout: int = 120) -> di
     else:
         raise SystemExit(f"探测失败，暴露实际报错：{last!r}")
     u = d["usage"]
-    return {"hit": u.get("prompt_cache_hit_tokens", 0), "miss": u.get("prompt_cache_miss_tokens", 0),
-            "total": u.get("prompt_tokens", 0), "out": u.get("completion_tokens", 0)}
+    r = {"hit": u.get("prompt_cache_hit_tokens", 0), "miss": u.get("prompt_cache_miss_tokens", 0),
+         "total": u.get("prompt_tokens", 0), "out": u.get("completion_tokens", 0)}
+    _ROWS.append({"system_bytes": len(system.encode("utf-8")),
+                  "user_chars": len(user), **r})
+    return r
 
 
 def row(tag: str, r: dict) -> str:
@@ -99,6 +113,7 @@ def matrix() -> int:
                   f"{rate:6.3f} {c1:9.6f} {c10:9.6f}")
             summary.append((slot, kind, rate, c10))
     print("\n读法：命中率 = 该 system 在真实请求里的实际贡献；10 跳元 = 同前缀被复用 10 次的累计成本。")
+    _save()
     return 0
 
 
@@ -156,6 +171,7 @@ def series(slot: str = "v_lean", n: int = 6) -> int:
     print(f"  后续 {len(rest)} 跳均值 {avg_rest:.3f}（{min(rest):.3f}–{max(rest):.3f}）")
     print(f"  若把首条算进去：{avg_all:.3f} —— 这就是旧读数的口径误差来源")
     print(f"  {n} 跳累计 {cum:.6f} 元；按旧口径每跳成本会被高估 {(avg_all and (avg_rest - avg_all) / avg_all * 100):.0f}%")
+    _save()
     return 0
 
 

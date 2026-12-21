@@ -123,7 +123,11 @@ def check_report(meta: dict) -> tuple[bool, list[str]]:
 
 
 def check(text: str) -> None:
-    """正则校验：META 定长、NOTE ≤120、无「正在分析」类文案。"""
+    """正则校验：分区顺序、META 定长、报告齐全、NOTE ≤120、无「正在分析」类文案。"""
+    headers = [m.group(1) for ln in text.splitlines()
+               if (m := re.match(r"^===\s*(META|DELTA|NOTE)\s*===$", ln.strip()))]
+    if headers != ["META", "DELTA", "NOTE"]:
+        raise ValueError(f"分区顺序应为 META/DELTA/NOTE，实为 {headers}")
     zones = split_zones(text)
     if set(zones) != {"META", "DELTA", "NOTE"}:
         raise ValueError(f"zones 缺失或多余: {list(zones)}")
@@ -131,11 +135,16 @@ def check(text: str) -> None:
     # 报告四键可整段省略 → META 允许 7..11 行；前缀行必须严格按序
     if not (MIN_META_LINES <= len(lines) <= len(META_FIELDS)):
         raise ValueError(f"META 行数应为 {MIN_META_LINES}~{len(META_FIELDS)}，实为 {len(lines)}")
+    meta: dict[str, str] = {}
     for (key, _w), ln in zip(META_FIELDS, lines):
         if not ln.startswith(key + ":"):
             raise ValueError(f"META 顺序错：期望 {key}，得到 {ln[:16]!r}")
         if _META_LINE.match(ln) is None:
             raise ValueError(f"META 行不可解析: {ln!r}")
+        meta[key] = ln.split(":", 1)[1].strip()
+    ok, fails = check_report(meta)
+    if not ok:
+        raise ValueError("报告字段不完整：" + "；".join(fails))
     if len(zones["NOTE"].strip()) > NOTE_LIMIT:
         raise ValueError("NOTE 超 120 字")
     if ENV_SPEC.get("empty_ok_is_invalid", True):
@@ -216,6 +225,10 @@ def parse(text: str, kind: str = "strict_json") -> Envelope:
         artifacts=arts,
         delta=delta,
         note=note[:NOTE_LIMIT],
+        scope=meta.get("scope", "").strip(),
+        function=meta.get("function", "").strip(),
+        boundary=meta.get("boundary", "").strip(),
+        cost=meta.get("cost", "").strip(),
     )
 
 

@@ -125,7 +125,9 @@ def build_system(slot: str = "v_lean", protocol: dict | None = None, *,
                  overrides: dict | None = None) -> bytes:
     """纯函数：入参决定输出字节，别无其它输入。
 
-    默认槽是 v_lean（686B，不带 ENVELOPE/TOOLS）：实测带信封段会把产出率从 3/3 压到 0/3。
+    默认槽是 v_lean（686B，不带 ENVELOPE/TOOLS）。早期单轮实验（n=3/变体）里
+    v_simple 2100B 0/3，去掉 ENVELOPE/TOOLS 的 705B 档 3/3；那批 705B 用的是
+    v_simple 的槽体，不是当前 686B v_lean（见 docs/EARLY_OPTIMIZATION_AUDIT.md）。
 
     参数化（D9，2026-12-06）：槽从「6 个整段配方」升级为「5 个可组合部件」，
     这样才扫得动「控制律多长」「信封要不要」。

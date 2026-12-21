@@ -13,7 +13,7 @@ python3 tools/lint_todo.py --list    # 真正未完成的是哪几项
 python3 -m pytest tests -q           # 测试数
 ```
 
-**当前真实状态**（2026-12-19 核对）：475 测试、19 道门禁全绿、v1.6.1，
+**当前真实状态**（2026-12-22 核对）：493 测试、19 道门禁全绿、v1.6.1，
 未完成 **8 项** —— D13 D14 **D16** **D17** H1 H2 H3 T9。
 已迁出 **3 项**：T10 / T15 / T19 → [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
@@ -245,6 +245,18 @@ pitfall: 不能只拿旧 JSON 宣布“仍成立”；不能把 H3 和八算法�
 pitfall: R1/R3/R4/R5 也各有样本量、格式、模型和任务混杂，必须按域分开报告。
 constraint: H3 需要真模型调用和参考仓库；先列清单/预注册，不立即开跑。
 constraint: 复查前不改 v_lean、预算等已冻结默认值；如结果推翻旧结论，另开变更评审。
+-->
+
+<!-- handoff
+step: early-optimization-audit-2026-12-22
+progress: 早期输出/prompt-v_lean/工具剪枝与 R1–R7 复核落盘 docs/EARLY_OPTIMIZATION_AUDIT.md；修 envelope 的三处缺口（报告四键 parse 回填、emit/check 四段齐全、分区顺序）并加 3 条测试；README/README.en/多份旧文档去掉 686B 3/3、结构合规 3/3、多轮 drift 0、工具剪枝单调变差等无证据口径；R3/R4 等 7 个实验输出路径统一到 experiments/results，cache_probe 补落盘；v_lean runner 预注册对照已跑（60 runs，结果在 experiments/results/v_lean_runner_review.json）；测试 493 passed。
+decision: v_lean 暂不改默认、槽正文不改字节；其“705B，3/3”旧数字留待单独评审。
+decision: 以原始 JSON 为准，没有归档脚本/数据的早期结论一律降级为“自述/无证据”。
+why: R5 的 fix_probe V2/V3 逐字节相同，686B 槽不在该批条件；当前 runner 对照显示 HINT 是强混杂因素。
+why: envelope 报告字段原先只写不收、四段齐全和区顺序也没校验，属于输出优化实现的真实缺口。
+pitfall: 真实 runner 只用 E.parse 不用 E.check，HINT 要求代码块放 NOTE 后会绕过 NOTE 120 字限制；协议未改。
+pitfall: R1/R3/R4/R6/R7 未重跑；不要用 n=3 简单任务宣称 v_lean 或 v_simple 谁更好。
+constraint: 不改 accepted 夹具；不改 v_lean/system 字节；不改 T15 R2 已完成修复；真实模型实验先预注册并报告 n/预算/HINT 条件。
 -->
 
 ---
@@ -690,8 +702,8 @@ T15（长任务自规划）和 T10（并行子 agent）都在 v2 尾段，抢同
 
 | 项 | 为什么不做 |
 |---|---|
-| 缓存命中率继续优化 | 所有槽已贴结构天花板，没有空间 |
-| 工具列表继续裁剪 | 实测 12→1 变差（30/30 → 26/30） |
+| 缓存命中率继续优化 | 可命中的 v_project/v_rich 已贴结构天花板；v_lean 结构性零命中；历史读数仍缺归档原始 JSON（R7） |
+| 工具列表继续裁剪 | 早期两条件 12→1 掉 4/30，但混入砍掉 observe/verify；R2 90 calls 只证明保留核心后删无关工具不掉 PASS，核心外智能选择仍待新实验 |
 | 追求变异 kill rate 100% | 会逼出凑数断言，金标变成全量回归 |
 | 补全七阶段金标 SOP | 只跑得动三阶段 |
 | 5 次采样判稳定 | T8b 已证 n=5 不够（D12） |

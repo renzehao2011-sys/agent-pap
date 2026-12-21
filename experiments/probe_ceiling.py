@@ -87,7 +87,7 @@ def main() -> int:
     else:
         print("  两次都不截断 ⇒ 预算能解开，等长实验值得跑。")
         verdict = "testable"
-    (ROOT / "probe_ceiling.json").write_text(
+    (ROOT / "experiments" / "results" / "probe_ceiling.json").write_text(
         json.dumps({"verdict": verdict, "rows": out}, ensure_ascii=False, indent=2),
         encoding="utf-8")
     return 0

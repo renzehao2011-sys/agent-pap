@@ -5,8 +5,8 @@
 `runner.py` 里工具是直接写进 system 段的，**不经过本模块**。全仓调用方只有
 `experiments/tool_prune.py` 与 `tests/test_select_tools.py`。
 
-保留它是因为：它记录了「工具该不该按任务裁剪」这个问题的实测答案
-（裁得越狠越差），而且红线测试守着「选择结果不许进 system」。
+保留它是因为：它记录了「工具该不该按任务裁剪」的早期问题与后续复核，
+而且红线测试守着「选择结果不许进 system」。
 
 **不要以为它在跑。** 见 docs/DELETION_AUDIT.md。
 
@@ -26,10 +26,11 @@
 4. 需要按任务裁剪时用 `select_with_core`：`observe`/`act`/`verify`
    是能力边界，永远优先保留；只追加触发器命中的其它工具。
 
-第 3 条的由来：原默认 limit=3，但这个数从没测过。项目里唯一相关的早期实验
-（experiments/tool_prune.py，12 个工具裁到 1 个）报 30/30 → 26/30；但那是
-单次早期实验，而且实际把 observe/verify 也砍了，混杂了能力边界。当前只能
-把它当作“早期负结果、待复核”，不能当“智能排序无用”的定论。
+第 3 条的由来：原默认 limit=3 没测过。早期 experiments/tool_prune.py 只存档了
+full 与 selected 两条件；selected 实际只留 act（把 observe/verify 也砍了），
+报 30/30 → 26/30。2026-12-21 的 90-call 复核（full/core/selected）三者均 30/30，
+但 selected 在这批 coupon 任务上等于 core：只验证了“保留核心后删无关工具不掉 PASS”，
+没有验证核心外智能选择。见 docs/TOOL_PRUNING_RECHECK.md。
 
 需要裁剪时显式传 limit，并自己承担风险。
 """

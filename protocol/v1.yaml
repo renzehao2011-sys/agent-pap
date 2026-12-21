@@ -15,8 +15,11 @@ control_law: |
 slots:
   order: [v_lean, v_simple, v_project, v_rich, v_agent, v_rescue]
   # 只有这些槽在 system 里携带 ENVELOPE 模板与 TOOLS 说明。
-  # 实测（fix_probe.py）：这两段共约 1400B，会把模型压进「汇报模式」——
-  #   全文 2100B → 0/3；去掉 ENVELOPE → 1/3；再去掉 TOOLS → 3/3（705B，仅控制律+槽）。
+  # 早期单轮测量（fix_probe.py，每变体 n=3）：这两段共约 1400B。
+  #   全文 2100B → 0/3；去掉 ENVELOPE 1064B → 1/3；去掉 ENVELOPE+TOOLS 705B → 2/3。
+  #   注意：fix_probe 的 V3「只留控制律+槽」与去 ENVELOPE+TOOLS 是同一段文本
+  #   （v_simple 无 CONTEXT PACK），其 3/3 与 2/3 的差异是模型波动；当前 686B
+  #   v_lean 不在该批条件里。
   # 信封是「交接」用的，不该常驻前缀。
   carries_envelope: [v_simple, v_project, v_rich, v_agent, v_rescue]
   carries_context: [v_rich]        # 只有富槽吃 context_pack：轻量槽保持 1.7KB

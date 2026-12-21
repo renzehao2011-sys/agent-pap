@@ -1,0 +1,1204 @@
+{
+  "model": "deepseek-flash",
+  "budget": 5000,
+  "repeats": 5,
+  "max_turns": 6,
+  "conditions": [
+    {
+      "name": "lean_hint",
+      "slot": "v_lean",
+      "hint": true
+    },
+    {
+      "name": "simple_hint",
+      "slot": "v_simple",
+      "hint": true
+    },
+    {
+      "name": "simple_plain",
+      "slot": "v_simple",
+      "hint": false
+    },
+    {
+      "name": "lean_plain",
+      "slot": "v_lean",
+      "hint": false
+    }
+  ],
+  "rows": [
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 1,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 515,
+      "tokens_out": 1337,
+      "elapsed_s": 5.5
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 2,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 515,
+      "tokens_out": 1347,
+      "elapsed_s": 5.8
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 3,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 515,
+      "tokens_out": 857,
+      "elapsed_s": 3.7
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 4,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 515,
+      "tokens_out": 1093,
+      "elapsed_s": 4.8
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 5,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 515,
+      "tokens_out": 1275,
+      "elapsed_s": 4.6
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 1,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 508,
+      "tokens_out": 1155,
+      "elapsed_s": 4.7
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 2,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 508,
+      "tokens_out": 1279,
+      "elapsed_s": 5.5
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 3,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "empty",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 1016,
+      "tokens_out": 2793,
+      "elapsed_s": 12.1
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 4,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 508,
+      "tokens_out": 3638,
+      "elapsed_s": 15.2
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 5,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "bad_mut_form",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 1016,
+      "tokens_out": 2993,
+      "elapsed_s": 13.1
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 1,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 520,
+      "tokens_out": 541,
+      "elapsed_s": 2.6
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 2,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 520,
+      "tokens_out": 1112,
+      "elapsed_s": 4.8
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 3,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 520,
+      "tokens_out": 958,
+      "elapsed_s": 4.2
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 4,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 520,
+      "tokens_out": 1172,
+      "elapsed_s": 5.3
+    },
+    {
+      "cond": "lean_hint",
+      "slot": "v_lean",
+      "hint": true,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 5,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 520,
+      "tokens_out": 1488,
+      "elapsed_s": 6.6
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 1,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 928,
+      "tokens_out": 803,
+      "elapsed_s": 3.2
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 2,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 928,
+      "tokens_out": 871,
+      "elapsed_s": 4.4
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 3,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 928,
+      "tokens_out": 2199,
+      "elapsed_s": 9.1
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 4,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 928,
+      "tokens_out": 1286,
+      "elapsed_s": 6.3
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 5,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 928,
+      "tokens_out": 1371,
+      "elapsed_s": 5.9
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 1,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 921,
+      "tokens_out": 1068,
+      "elapsed_s": 4.6
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 2,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 921,
+      "tokens_out": 1083,
+      "elapsed_s": 5.1
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 3,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 921,
+      "tokens_out": 993,
+      "elapsed_s": 4.3
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 4,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 921,
+      "tokens_out": 714,
+      "elapsed_s": 3.4
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 5,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 921,
+      "tokens_out": 1296,
+      "elapsed_s": 5.8
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 1,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 933,
+      "tokens_out": 721,
+      "elapsed_s": 3.4
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 2,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 933,
+      "tokens_out": 950,
+      "elapsed_s": 4.3
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 3,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 933,
+      "tokens_out": 632,
+      "elapsed_s": 3.0
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 4,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 933,
+      "tokens_out": 573,
+      "elapsed_s": 3.2
+    },
+    {
+      "cond": "simple_hint",
+      "slot": "v_simple",
+      "hint": true,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 5,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 933,
+      "tokens_out": 600,
+      "elapsed_s": 4.8
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 1,
+      "verify": "FAIL(E_NO_RUN)",
+      "pass": false,
+      "turns": [
+        "bad_mut_form",
+        "bad_mut_form",
+        "observe",
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form"
+      ],
+      "fmt_errors": 0,
+      "aborted": "E_MAX_TURNS",
+      "tokens_in": 4965,
+      "tokens_out": 6955,
+      "elapsed_s": 29.8
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 2,
+      "verify": "FAIL(E1)",
+      "pass": false,
+      "turns": [
+        "bad_mut_form",
+        "bad_mut_form",
+        "no_code",
+        "mutate",
+        "no_code",
+        "mutate",
+        "bad_mut_form",
+        "bad_mut_form"
+      ],
+      "fmt_errors": 0,
+      "aborted": "E_MAX_TURNS",
+      "tokens_in": 4728,
+      "tokens_out": 10146,
+      "elapsed_s": 44.5
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 3,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "bad_mut_form",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 1486,
+      "tokens_out": 2655,
+      "elapsed_s": 12.8
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 4,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 743,
+      "tokens_out": 1946,
+      "elapsed_s": 6.9
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_1.py",
+      "run": 5,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "no_code",
+        "mutate",
+        "bad_mut_form",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 2409,
+      "tokens_out": 3725,
+      "elapsed_s": 26.7
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 1,
+      "verify": "FAIL(E1)",
+      "pass": false,
+      "turns": [
+        "observe",
+        "no_code",
+        "mutate",
+        "bad_mut_form",
+        "no_code",
+        "mutate",
+        "no_code",
+        "mutate",
+        "no_code",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "E_MAX_TURNS",
+      "tokens_in": 5516,
+      "tokens_out": 5233,
+      "elapsed_s": 22.2
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 2,
+      "verify": "FAIL(E1)",
+      "pass": false,
+      "turns": [
+        "no_code",
+        "mutate",
+        "bad_mut_form",
+        "no_code",
+        "mutate",
+        "no_code",
+        "mutate",
+        "no_code",
+        "mutate",
+        "wrong_func_name",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "E_MAX_TURNS",
+      "tokens_in": 4741,
+      "tokens_out": 7430,
+      "elapsed_s": 30.5
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 3,
+      "verify": "FAIL(E1)",
+      "pass": false,
+      "turns": [
+        "bad_mut_form",
+        "observe",
+        "bad_mut_form",
+        "no_code",
+        "mutate",
+        "bad_mut_form",
+        "no_code",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "E_MAX_TURNS",
+      "tokens_in": 5218,
+      "tokens_out": 6114,
+      "elapsed_s": 25.9
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 4,
+      "verify": "FAIL(E1)",
+      "pass": false,
+      "turns": [
+        "no_code",
+        "mutate",
+        "no_code",
+        "mutate",
+        "bad_mut_form",
+        "observe",
+        "bad_mut_form",
+        "bad_mut_form"
+      ],
+      "fmt_errors": 0,
+      "aborted": "E_MAX_TURNS",
+      "tokens_in": 5077,
+      "tokens_out": 5548,
+      "elapsed_s": 29.8
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_2.py",
+      "run": 5,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 736,
+      "tokens_out": 1363,
+      "elapsed_s": 5.5
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 1,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "wrong_func_name",
+        "mutate",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 1583,
+      "tokens_out": 2601,
+      "elapsed_s": 10.9
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 2,
+      "verify": "FAIL(E1)",
+      "pass": false,
+      "turns": [
+        "no_code",
+        "no_code",
+        "no_code",
+        "mutate",
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form"
+      ],
+      "fmt_errors": 0,
+      "aborted": "E_MAX_TURNS",
+      "tokens_in": 4768,
+      "tokens_out": 8097,
+      "elapsed_s": 33.4
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 3,
+      "verify": "FAIL(E_NO_RUN)",
+      "pass": false,
+      "turns": [
+        "bad_mut_form",
+        "observe",
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form"
+      ],
+      "fmt_errors": 0,
+      "aborted": "E_MAX_TURNS",
+      "tokens_in": 5168,
+      "tokens_out": 5043,
+      "elapsed_s": 22.5
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 4,
+      "verify": "FAIL(E1)",
+      "pass": false,
+      "turns": [
+        "observe",
+        "empty",
+        "no_code",
+        "no_code",
+        "no_code",
+        "mutate",
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form"
+      ],
+      "fmt_errors": 0,
+      "aborted": "E_MAX_TURNS",
+      "tokens_in": 5506,
+      "tokens_out": 6973,
+      "elapsed_s": 28.9
+    },
+    {
+      "cond": "simple_plain",
+      "slot": "v_simple",
+      "hint": false,
+      "system_bytes": 2100,
+      "task": "mod_3.py",
+      "run": 5,
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form",
+        "bad_mut_form",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "tokens_in": 4488,
+      "tokens_out": 8705,
+      "elapsed_s": 33.3
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 1,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 685,
+      "tokens_out": 1760,
+      "elapsed_s": 7.9
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 2,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 685,
+      "tokens_out": 1339,
+      "elapsed_s": 5.9
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 3,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 685,
+      "tokens_out": 2008,
+      "elapsed_s": 9.1
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 4,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 685,
+      "tokens_out": 1763,
+      "elapsed_s": 8.1
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_1.py",
+      "run": 5,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 685,
+      "tokens_out": 1617,
+      "elapsed_s": 7.0
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 1,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 671,
+      "tokens_out": 2196,
+      "elapsed_s": 9.3
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 2,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 671,
+      "tokens_out": 1838,
+      "elapsed_s": 8.9
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 3,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 671,
+      "tokens_out": 2726,
+      "elapsed_s": 11.8
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 4,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 671,
+      "tokens_out": 1346,
+      "elapsed_s": 6.8
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_2.py",
+      "run": 5,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 671,
+      "tokens_out": 1052,
+      "elapsed_s": 6.5
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 1,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 695,
+      "tokens_out": 1568,
+      "elapsed_s": 7.3
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 2,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 695,
+      "tokens_out": 1542,
+      "elapsed_s": 8.7
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 3,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 695,
+      "tokens_out": 1835,
+      "elapsed_s": 132.2
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 4,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 695,
+      "tokens_out": 2538,
+      "elapsed_s": 10.9
+    },
+    {
+      "cond": "lean_plain",
+      "slot": "v_lean",
+      "hint": false,
+      "system_bytes": 686,
+      "task": "mod_3.py",
+      "run": 5,
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "tokens_in": 695,
+      "tokens_out": 1969,
+      "elapsed_s": 9.1
+    }
+  ]
+}

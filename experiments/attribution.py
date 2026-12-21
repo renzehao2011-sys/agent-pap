@@ -84,7 +84,7 @@ def main() -> int:
         print(f"{name:22s} PASS {sum(x['pass'] for x in sel)}/{len(sel)} | "
               f"出码 {sum(x['code'] for x in sel)}/{len(sel)} | "
               f"截断 {sum(1 for x in sel if x['finish']=='length')}/{len(sel)}")
-    (ROOT / "attribution.json").write_text(
+    (ROOT / "experiments" / "results" / "attribution.json").write_text(
         json.dumps({"model": "deepseek-flash", "budget": BUDGET, "rows": rows},
                    ensure_ascii=False, indent=2), encoding="utf-8")
     S.WS = ws_bak

@@ -75,9 +75,9 @@ def call(model: str, system: bytes, user: str, max_tokens: int | None = None,
     assert_no_secret_in(system.decode("utf-8", "ignore"))
     base = os.environ["PAP_BASE_URL"].rstrip("/")
     key = os.environ["PAP_API_KEY"]
-    # temperature：之前没设，全部实验跑在 provider 默认温度下，
-    # 导致同一任务两轮之间结论翻转（金标三轮失败集合全不同）。
-    # 默认 0 让测试确定；要复现旧的随机行为用 PAP_TEMPERATURE 显式覆盖。
+    # temperature：R6 的旧 endpoint 实测称 t=0 仍翻转、端点忽略该字段。
+    # 该结论未在现 endpoint 复验（R6 待做）；这里保留默认 0 只为固定配置，
+    # 不能据此宣称确定性。要试旧随机行为用 PAP_TEMPERATURE 显式覆盖。
     temp = float(os.environ.get("PAP_TEMPERATURE", "0"))
     payload = {
         "model": os.environ.get("PAP_MODEL_ID", model),

@@ -225,7 +225,7 @@ def main() -> int:
     rows = run_domain("coupon", ab.TASKS, coupon_task, conds=("A", "B", "C", "D"))
     rows += run_domain("numeric", S.SPECS, num_task)
     summary(rows)
-    (ROOT / "granularity.json").write_text(
+    (ROOT / "experiments" / "results" / "granularity.json").write_text(
         json.dumps({"model": MODEL, "budget": BUDGET, "repeats": REPEATS, "rows": rows},
                    ensure_ascii=False, indent=2), encoding="utf-8")
     return 0

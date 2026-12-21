@@ -33,10 +33,10 @@ cat errors/README.md        # 31 条的索引
 Prompt / 输出 / 上下文管理 / 工具剪枝 / 缓存命中 / 自审查。
 
 **实测结论**（不要重新发明）：
-- system 段从 2100B 缩到 686B，通过率从 2/3 升到 3/3（`docs/PARAM_SENSITIVITY.md`）
+- system 段早期单轮切除：2100B 0/3 → 705B 3/3（每变体 n=3；V2/V3 同字节，2/3 与 3/3 是波动）；当前 686B `v_lean` 不在该批条件里（见 `docs/EARLY_OPTIMIZATION_AUDIT.md`）
 - 工具剪枝早期负结果（单次、且 observe/verify 被一起砍，待复核）：
   12 工具 30/30 → 1 工具 26/30（同前）
-- 缓存有结构上限 `(blocks-1)/blocks`，`v_lean` 已到 0.674/0.667（同前）
+- 缓存有结构上限 `(blocks-1)/blocks`，`v_project` 已到 0.674/0.667；`v_lean` 686B 只有 1 块，结构性零命中
 
 ---
 
