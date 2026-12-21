@@ -147,6 +147,13 @@ coupon 任务 × 5 次 × 3 条件 = 90 calls，预算 5000，原始行见
 - 用例至少覆盖：`limit` 小于核心数（保留全部核心）、等于核心数、大于核心数
   （按总数截断但核心不丢）。
 - `experiments/tool_prune.py` 对每个 `ab.TASKS` 用自己的任务文本计算
-  full/core/selected；`condition_tools` 的 selected 使用
-  `select_with_core`；main 写 `experiments/results/tool_prune_recheck.json`。
+  full/core/selected；
+  - `condition_tools(task, tools)` 返回 dict：`full`（全部工具排序）、`core`
+    （核心工具）、`selected`（`select_with_core(task, tools)` 结果）；
+  - `condition_block(task, key, tools=TOOLS)` 返回该条件下 `- name: desc`
+    的工具说明文本；
+  - `run(cond_key, label)` 每行返回 `cond/task/run/out/pass/n_tools/block_bytes/elapsed_ms`；
+  - `main()` 以 full/核心3/选中(含核心) 三个标签调用 run 并写
+    `experiments/results/tool_prune_recheck.json`（顶层含 model/repeats/budget/
+    conditions/stat/rows）；旧 `tool_prune.json` 不动。
 - 不改旧 `tool_prune.json`、不调用真实模型、不改 v_lean/默认 system。
