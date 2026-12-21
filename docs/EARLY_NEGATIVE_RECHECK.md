@@ -55,6 +55,9 @@
 
 ### R5 · 协议 system / ENVELOPE / TOOLS 段负贡献（2026-11-22–26）
 
+> 用户 2026-12-21 对当前 `v_lean` 槽有疑点；先记录，待与 R5、
+> build_system 输出和真实调用一起复查，暂不改默认。
+
 - 旧结论：完整协议 system 0/6、裸 system 6/6；去掉 ENVELOPE/TOOLS 后
   逐步升到 3/3，默认槽定为 `v_lean`（686B）。
 - 证据：[`experiments/results/ablation.json`](../experiments/results/ablation.json)

@@ -119,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     mandate = dict(ir["mandate"])
     mandate["intent"] = ir["intent"]
     mandate["scope"]["paths"] = paths
+    mandate["allowlist"] = list(paths)  # ok: paths 是已解析的文件列表，不是 dict
     log(f"[1] intent={ir['intent']} risk={mandate['risk']} paths={paths} test={test_path}")
 
     # 3. 装配

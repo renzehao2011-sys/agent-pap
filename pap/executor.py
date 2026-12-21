@@ -90,7 +90,10 @@ class Worker:
 
     # —— allowlist 是唯一门禁，不在表里直接拒绝 ——
     def _allowed(self, rel: str) -> bool:
-        if not any(fnmatch.fnmatch(rel, p) for p in ALLOW):
+        allow = self.mandate.get("allowlist", ALLOW)
+        if isinstance(allow, str):
+            allow = [allow]
+        if not allow or not any(fnmatch.fnmatch(rel, p) for p in allow):
             return False
         return not any(fnmatch.fnmatch(rel, p) for p in DENY)
 
