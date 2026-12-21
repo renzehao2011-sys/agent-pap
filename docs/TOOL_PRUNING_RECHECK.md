@@ -83,3 +83,23 @@
 
 下一步：按当前错误集/门禁复跑三条件，至少 n=5，分开报告能力边界与噪声；不能
 再用旧 `tool_prune.json` 直接下结论。
+
+
+## 6. 预注册与实际运行记录（2026-12-21）
+
+预注册（跑前固定）：
+
+- 模型 `deepseek-flash`；`ab.TASKS` 的 6 个 coupon 任务；每条件每任务 5 次重复；
+  每次输出预算 5000；`ab._call` 温度 0；同一任务同一参考实现，只改 user 侧的
+  工具清单。
+- 三条件：full（12 工具）、core（observe/act/verify）、selected（按该任务文本
+  经 `select_with_core` 选出的工具，核心永不丢）。
+- 判据/报告：主看 selected 的 PASS 不低于 full；同时报告 core 对照、PASS 分数、
+  out token 中位数、延迟、实际工具数和注入字节；若 selected 与 core 在这批
+  coupon 任务上相同，必须明确说明它没有测到“核心之外的相关工具”收益。
+- 结果写 `experiments/results/tool_prune_recheck.json`，不覆盖旧
+  `experiments/results/tool_prune.json`；旧 README 中缺原始 JSON 的两行只作
+  历史记录，不作当前证据。
+- 跑前/跑后运行 agent-pap 当前测试/门禁；不修改 `v_lean` 或默认 system。
+
+结果与分析见下方实际运行补记（运行后填写）。

@@ -41,11 +41,11 @@ def test_main_runs_three_conditions_without_model(monkeypatch, tmp_path):
         calls.append(label)
         return [{"cond": label, "task": "T1", "run": 1,
                  "out": 10, "pass": True, "n_tools": 3,
-                 "block_bytes": 20}]
+                 "block_bytes": 20, "elapsed_ms": 100}]
 
     (tmp_path / "results").mkdir()
     monkeypatch.setattr(tool_prune, "run", fake_run)
     monkeypatch.setattr(tool_prune, "ROOT", tmp_path)
     assert tool_prune.main() == 0
     assert calls == ["全量12", "核心3", "选中(含核心)"]
-    assert (tmp_path / "results" / "tool_prune.json").is_file()
+    assert (tmp_path / "results" / "tool_prune_recheck.json").is_file()

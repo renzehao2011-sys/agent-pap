@@ -15,6 +15,7 @@ import json
 import pathlib
 import statistics
 import sys
+import time
 
 import ab
 import prune_baseline as PB
@@ -54,6 +55,7 @@ TOOLS = {
 
 FULL = "\n".join(f"- {n}: {s['desc_cn']}" for n, s in sorted(TOOLS.items()))
 BODY = PB.strip_to_contracts(PB.BASELINE)
+RESULT_FILE = "tool_prune_recheck.json"
 
 
 def condition_tools(task: str, tools: dict) -> dict[str, list[str]]:
@@ -83,12 +85,15 @@ def run(cond_key: str, label: str) -> list[dict]:
         block = condition_block(task, cond_key)
         user = task + "\n可用工具：\n" + block + "\n"
         for i in range(1, REPEATS + 1):
+            start = time.monotonic()
             r = ab._call("你输出代码，不解释。", user, BUDGET, MODEL)
+            elapsed_ms = round((time.monotonic() - start) * 1000, 1)
             code = ab._extract_code(r["text"])
             ok, _ = ab._apply_and_test(spec, code) if code else (False, "")
             rows.append({"cond": label, "task": spec["id"], "run": i,
                          "out": r["out"], "pass": ok,
-                         "n_tools": len(names), "block_bytes": len(block)})
+                         "n_tools": len(names), "block_bytes": len(block),
+                         "elapsed_ms": elapsed_ms})
             print(f"{label} {spec['id']:12s} #{i} out={r['out']:4d} pass={'y' if ok else 'n'}",
                   flush=True)
     return rows
@@ -118,7 +123,8 @@ def main() -> int:
         rows += run(key, label)
 
     print("\n── 工具剪枝（coupon 6×5，三条件）──")
-    print(f"{'条件':16s} {'工具数':>5} {'字节':>6} {'PASS':>8} {'out中位':>8} {'打满':>5}")
+    print(f"{'条件':16s} {'工具数':>5} {'字节':>6} {'PASS':>8} "
+          f"{'out中位':>8} {'打满':>5} {'延迟':>9}")
     stat = {}
     for key, label in labels:
         block_text = blocks[label]
@@ -130,10 +136,14 @@ def main() -> int:
             x.get("n_tools", len(conditions[key])) for x in sel), 1)
         block_bytes = round(statistics.mean(
             x.get("block_bytes", len(block_text)) for x in sel), 1)
+        latency_ms = round(statistics.mean(
+            x.get("elapsed_ms", 0) for x in sel), 1)
         stat[label] = {"n_tools": n, "bytes": block_bytes, "pass": p,
-                       "total": len(sel), "med": om, "full": full}
+                       "total": len(sel), "med": om, "full": full,
+                       "latency_ms": latency_ms}
         print(f"{label:16s} {n:5.1f} {block_bytes:6.1f} "
-              f"{p:3d}/{len(sel)} {om:8.0f} {full:3d}/{len(sel)}")
+              f"{p:3d}/{len(sel)} {om:8.0f} {full:3d}/{len(sel)} "
+              f"{latency_ms:8.1f}ms")
 
     a, b, c = stat["全量12"], stat["核心3"], stat["选中(含核心)"]
     drop_full = (a["n_tools"] - c["n_tools"]) / a["n_tools"] * 100
@@ -145,9 +155,10 @@ def main() -> int:
           f"{b['pass']}/{b['total']} / {c['pass']}/{c['total']}")
     ok = c["pass"] >= a["pass"] and drop_full >= 50
     print(f"  ⇒ {'成立：保留能力边界后剪枝不掉质量' if ok else '不成立：仍需更多样本/改进选择器'}")
-    (ROOT / "results" / "tool_prune.json").write_text(
-        json.dumps({"model": MODEL, "conditions": conditions, "stat": stat,
-                    "rows": rows}, ensure_ascii=False, indent=2),
+    (ROOT / "results" / RESULT_FILE).write_text(
+        json.dumps({"model": MODEL, "repeats": REPEATS, "budget": BUDGET,
+                    "conditions": conditions, "stat": stat, "rows": rows},
+                   ensure_ascii=False, indent=2),
         encoding="utf-8")
     return 0
 
