@@ -62,6 +62,29 @@
 - 记录：每跳 hit/miss/total/out；首跳与后续均值分开；系统字节。
 - 判据：只报当前 endpoint 的命中序列，不要求复现旧 0.93。
 
+## 补充预注册（第三轮，2026-12-22）
+
+### R1b · 多轮 drift
+
+- 脚本：`experiments/r1b_multiturn_drift.py`
+- 输出：`experiments/results/r1b_multiturn_drift.json`
+- 条件：`ladder_l2`（50 行）与 `ladder_l3`（80 行）两任务各 5 次；
+  system=v_lean + `run_task.HINT`；deepseek-flash，预算 5000，最多 6 轮，温度 0。
+- 每次模型调用记录：`E.parse`、`E.check`、`META.intent` 与 `mandate.intent`
+  是否漂移、NOTE 长度、action_channel、tokens。
+- 判据：报多轮总调用数、parse/check、intent drift、PASS；不预设 drift=0。
+
+### R2-ext · 核心外工具选择（文本工具表范式）
+
+- 脚本：`experiments/r2_core_external.py`
+- 输出：`experiments/results/tool_prune_core_external_recheck.json`
+- 条件：T1/T2/T3 三个 coupon 任务各附加 sql_query / notify / git_commit
+  触发词；full（12 工具）/ core（3）/ selected（core + 命中的非核心工具）；
+  每条件每任务 5 次（45 calls）；deepseek-flash，预算 5000，温度 0。
+- 跑前断言：selected 必须不等于 core 且包含预期非核心工具；否则 fail-loud。
+- 判据：只报告文本工具描述下的 PASS 与 selected 工具数；不冒充真实
+  tool-call harness，也不能据此宣称工具调用能力有效。
+
 ## 运行状态
 
 - [x] 预注册写入本文件与各脚本文件头
