@@ -1,0 +1,29 @@
+{
+  "model": "deepseek-flash",
+  "rows": [
+    {
+      "slot": "v_lean",
+      "system_bytes": 686,
+      "prompt_tokens": 198,
+      "hit": 0,
+      "miss": 198,
+      "out": 2
+    },
+    {
+      "slot": "v_project",
+      "system_bytes": 1943,
+      "prompt_tokens": 577,
+      "hit": 384,
+      "miss": 193,
+      "out": 8
+    },
+    {
+      "slot": "v_rich",
+      "system_bytes": 3761,
+      "prompt_tokens": 1081,
+      "hit": 896,
+      "miss": 185,
+      "out": 2
+    }
+  ]
+}

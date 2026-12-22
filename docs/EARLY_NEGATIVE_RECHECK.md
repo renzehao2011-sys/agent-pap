@@ -31,6 +31,9 @@
   PASS 11/30→10/30”。README 曾写的“结构合规 3/3 / 多轮 drift 0”在仓内找不到
   脚本或原始数据；`output_ab.py` 的 B 只是单轮把模板拼在 user 后，没有经过
   `envelope.check()`，也没有多轮。
+- **2026-12-22 复跑**（[r1_output_recheck.json](../experiments/results/r1_output_recheck.json)）：
+  A/B tokens_out 中位 1544/1676（+8.6%）、PASS 13/30 vs 14/30；B 的 parse/check
+  28/30、NOTE 最大 60；旧“+33.5%”未复现，多轮 drift 仍未测。
 
 ### R2 · 工具列表剪枝 / select_tools（2026-11-25）
 
@@ -57,6 +60,9 @@
 - **审查（2026-12-22）**：`accept_probe.json` rows=45：coupon 9/30、不出码 19、
   numeric 15/15；与 `granularity.json` 的 B 基线 25/30（独立文件）同批可比性
   需在复跑时确认。脚本原写仓库根，已改到 `experiments/results/`。
+- **2026-12-22 复跑**（[accept_recheck.json](../experiments/results/accept_recheck.json)）：
+  B 与 ACCEPT 均为 coupon 28/30、numeric 15/15、字段漂移 0；旧
+  “ACCEPT 9/30 vs B 25/30”未复现，不能再用旧数字作当前证据。
 
 ### R4 · v4-pro 可测性 / ACCEPT（2026-11-23）
 
@@ -67,8 +73,10 @@
 - 复查：当前模型/预算下重做可测性，先保证任务和工具不成为混杂因素；
   不能把“当前不可测”当成“方向无效”。
 - **审查（2026-12-22）**：归档只有 n=1/条件（B stop/PASS，ACCEPT length/FAIL，
-  reasoning=out=16000）；脚本原写仓库根，已改到 `experiments/results/`；
-  当前模型尚未复跑。
+  reasoning=out=16000）；脚本原写仓库根，已改到 `experiments/results/`。
+- **2026-12-22 复跑**（[probe_ceiling_recheck.json](../experiments/results/probe_ceiling_recheck.json)）：
+  B/ACCEPT 都 finish=stop、PASS（reasoning 12270/12011，out 12394/12314）；
+  verdict=testable，旧 untestable 未复现（当前 endpoint/模型下）。
 
 ### R5 · 协议 system / ENVELOPE / TOOLS 段负贡献（2026-11-22–26）
 
@@ -88,6 +96,9 @@
   （v_simple 无 CONTEXT PACK），2/3 与 3/3 的差异只能来自模型波动；当前
   686B `v_lean` 不在该批条件里（那批用的是 v_simple 的槽体）。槽文本的
   “705B，3/3”已于 2026-12-22 第二轮等字节替换（仍 686B），快照已重建。
+- **2026-12-22 当前 runner 对照**（[v_lean_runner_review.json](../experiments/results/v_lean_runner_review.json)）：
+  v_lean+HINT 15/15、v_simple+HINT 15/15、v_simple 无 HINT 6/15、v_lean 无 HINT
+  0/15；HINT 是强混杂因素，不能把单轮结论外推到 runner。
 
 ### R6 · 温度控制假设被推翻（2026-11-26）
 
@@ -100,7 +111,9 @@
   仍是唯一办法，别把旧 endpoint 行为当永久结论。
 - **审查（2026-12-22）**：无独立结果 JSON；`llm.py` 当前仍发
   `temperature=0`，注释却写“让测试确定”，与旧结论“端点忽略温度”冲突。
-  R6 未在当前 endpoint 复验。
+- **2026-12-22 复跑**（[temperature_recheck.json](../experiments/results/temperature_recheck.json)）：
+  温度 0.0/1.0 各 3 任务 ×3 次，所有 9 组都是 3/3 不同输出（temp=0 也一样）；
+  旧“t=0 仍翻转、重复采样”的现象仍成立；不能据此断言端点机制。
 
 ### R7 · 缓存命中率 0.93 未复现（2026-11-26）
 
@@ -113,6 +126,9 @@
 - **审查（2026-12-22）**：`cache_probe.py` 只打印、不落 JSON，0.658/0.674/0.834
   在仓内没有可追溯原始档；README “所有槽贴天花板”只覆盖 v_project/v_rich，
   v_lean 686B 低于两块，是结构性零命中。
+- **2026-12-22 复跑**（[cache_recheck.json](../experiments/results/cache_recheck.json)）：
+  18 跳；v_lean hit 恒 0；v_project 后续 hit=384、总命中率 0.522；v_rich
+  hit=896、总命中率 0.723；与旧 PLAN 的总率一致，旧 0.93 仍未复现。
 
 ## 3. 已撤销/已被证明是实验装置的，不列入复查
 

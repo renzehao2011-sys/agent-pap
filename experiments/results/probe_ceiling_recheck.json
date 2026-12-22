@@ -1,0 +1,26 @@
+{
+  "model": "deepseek-v4-pro",
+  "verdict": "testable",
+  "rows": [
+    {
+      "cond": "B",
+      "budget": 16000,
+      "finish": "stop",
+      "reasoning": 12270,
+      "out": 12394,
+      "code": true,
+      "pass": true,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "ACCEPT",
+      "budget": 16000,
+      "finish": "stop",
+      "reasoning": 12011,
+      "out": 12314,
+      "code": true,
+      "pass": true,
+      "why": "3 passed in 0.02s"
+    }
+  ]
+}

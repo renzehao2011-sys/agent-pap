@@ -1,0 +1,191 @@
+{
+  "model": "deepseek-flash",
+  "hops": 6,
+  "slots": [
+    "v_lean",
+    "v_project",
+    "v_rich"
+  ],
+  "rows": [
+    {
+      "slot": "v_lean",
+      "hop": 1,
+      "system_bytes": 686,
+      "user_chars": 418,
+      "hit": 0,
+      "miss": 357,
+      "total": 357,
+      "out": 48
+    },
+    {
+      "slot": "v_lean",
+      "hop": 2,
+      "system_bytes": 686,
+      "user_chars": 418,
+      "hit": 0,
+      "miss": 357,
+      "total": 357,
+      "out": 48
+    },
+    {
+      "slot": "v_lean",
+      "hop": 3,
+      "system_bytes": 686,
+      "user_chars": 418,
+      "hit": 0,
+      "miss": 357,
+      "total": 357,
+      "out": 48
+    },
+    {
+      "slot": "v_lean",
+      "hop": 4,
+      "system_bytes": 686,
+      "user_chars": 418,
+      "hit": 0,
+      "miss": 357,
+      "total": 357,
+      "out": 48
+    },
+    {
+      "slot": "v_lean",
+      "hop": 5,
+      "system_bytes": 686,
+      "user_chars": 418,
+      "hit": 0,
+      "miss": 357,
+      "total": 357,
+      "out": 48
+    },
+    {
+      "slot": "v_lean",
+      "hop": 6,
+      "system_bytes": 686,
+      "user_chars": 418,
+      "hit": 0,
+      "miss": 357,
+      "total": 357,
+      "out": 48
+    },
+    {
+      "slot": "v_project",
+      "hop": 1,
+      "system_bytes": 1943,
+      "user_chars": 418,
+      "hit": 0,
+      "miss": 736,
+      "total": 736,
+      "out": 48
+    },
+    {
+      "slot": "v_project",
+      "hop": 2,
+      "system_bytes": 1943,
+      "user_chars": 418,
+      "hit": 384,
+      "miss": 352,
+      "total": 736,
+      "out": 48
+    },
+    {
+      "slot": "v_project",
+      "hop": 3,
+      "system_bytes": 1943,
+      "user_chars": 418,
+      "hit": 384,
+      "miss": 352,
+      "total": 736,
+      "out": 48
+    },
+    {
+      "slot": "v_project",
+      "hop": 4,
+      "system_bytes": 1943,
+      "user_chars": 418,
+      "hit": 384,
+      "miss": 352,
+      "total": 736,
+      "out": 48
+    },
+    {
+      "slot": "v_project",
+      "hop": 5,
+      "system_bytes": 1943,
+      "user_chars": 418,
+      "hit": 384,
+      "miss": 352,
+      "total": 736,
+      "out": 48
+    },
+    {
+      "slot": "v_project",
+      "hop": 6,
+      "system_bytes": 1943,
+      "user_chars": 418,
+      "hit": 384,
+      "miss": 352,
+      "total": 736,
+      "out": 48
+    },
+    {
+      "slot": "v_rich",
+      "hop": 1,
+      "system_bytes": 3761,
+      "user_chars": 418,
+      "hit": 0,
+      "miss": 1240,
+      "total": 1240,
+      "out": 48
+    },
+    {
+      "slot": "v_rich",
+      "hop": 2,
+      "system_bytes": 3761,
+      "user_chars": 418,
+      "hit": 896,
+      "miss": 344,
+      "total": 1240,
+      "out": 48
+    },
+    {
+      "slot": "v_rich",
+      "hop": 3,
+      "system_bytes": 3761,
+      "user_chars": 418,
+      "hit": 896,
+      "miss": 344,
+      "total": 1240,
+      "out": 48
+    },
+    {
+      "slot": "v_rich",
+      "hop": 4,
+      "system_bytes": 3761,
+      "user_chars": 418,
+      "hit": 896,
+      "miss": 344,
+      "total": 1240,
+      "out": 48
+    },
+    {
+      "slot": "v_rich",
+      "hop": 5,
+      "system_bytes": 3761,
+      "user_chars": 418,
+      "hit": 896,
+      "miss": 344,
+      "total": 1240,
+      "out": 48
+    },
+    {
+      "slot": "v_rich",
+      "hop": 6,
+      "system_bytes": 3761,
+      "user_chars": 418,
+      "hit": 896,
+      "miss": 344,
+      "total": 1240,
+      "out": 48
+    }
+  ]
+}

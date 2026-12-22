@@ -65,8 +65,83 @@
 ## 运行状态
 
 - [x] 预注册写入本文件与各脚本文件头
-- [ ] R1
-- [ ] R3
-- [ ] R4
-- [ ] R6
-- [ ] R7
+- [x] R1
+- [x] R3
+- [x] R4
+- [x] R6
+- [x] R7
+
+## 结果
+
+### R1 · 输出信封 / NOTE 封顶（2026-12-22）
+
+`experiments/results/r1_output_recheck.json`：6 任务 ×5 次，A 裸输出 / B 附模板。
+
+| 条件 | tokens_out 中位 | 字符中位 | 出码 | PASS | parse_ok | check_ok | NOTE 中位/最大 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| A 裸输出 | 1544 | 665 | 28/30 | 13/30 | — | — | — |
+| B 信封 | 1676 | 584 | 17/30 | 14/30 | 28/30 | 28/30 | 44 / 60 |
+
+- 当前 B 的 tokens_out 中位仍高于 A，但差距约 +8.6%，旧“+33.5%”没有复现；
+  “NOTE 封顶省输出”仍不成立。
+- 结构合规从旧“自述 3/3”改为实测：`E.parse` 28/30、`E.check` 28/30，
+  2 次 5000 token 截断没有 META；NOTE 均在 120 内。
+- B 的出码块验收率 17/30 明显低于 A 的 28/30（PASS 反而 14 vs 13），说明
+  “信封更易解析”不等于“产出更多可应用代码”；多轮 drift 仍未测。
+- 旧结论里“结构合规 3/3 / 多轮 drift 0”继续不能引用。
+
+### R3 · ACCEPT 末尾禁令（2026-12-22）
+
+`experiments/results/accept_recheck.json`（system=v_lean，deepseek-flash）：
+
+| 条件 | coupon PASS | coupon 漂移/不出码/其它 | numeric PASS |
+|---|---:|---|---:|
+| B（骨架+docstring） | **28/30** | 0 / 2 / 28 | **15/15** |
+| ACCEPT（B+末尾硬约束） | **28/30** | 0 / 2 / 28 | **15/15** |
+
+当前 endpoint 下 ACCEPT 没有压低 PASS；旧记录“ACCEPT 9/30、B 25/30”没有复现
+（B 本身也从 25/30 升到 28/30）。两域都无字段漂移。不能再用旧 9/30 作“末尾
+禁令有害”的当前证据；它只保留了 2026-11 早期快照的史料价值。
+
+### R4 · deepseek-v4-pro 可测性（2026-12-22）
+
+`experiments/results/probe_ceiling_recheck.json`：
+
+| 条件 | finish | reasoning | out | PASS |
+|---|---|---:|---:|---|
+| B | stop | 12270 | 12394 | y |
+| ACCEPT | stop | 12011 | 12314 | y |
+
+verdict=**testable**（两次都没有 finish=length）。旧结论“v4-pro 不可测”在当前
+endpoint/模型下没有复现；这只说明当前 16k 链路可观测，不推出载体效应方向。
+
+### R6 · 温度（2026-12-22）
+
+`experiments/results/temperature_recheck.json`：18 calls（2 温度 ×3 任务 ×3 次）。
+同输入同温度 3 次，**9/9 组全部得到 3 个不同的输出 sha**（温度 0 也一样）：
+
+| 温度 | T1 PASS | T2 PASS | T3 PASS | T1 out 中位 | T2 out 中位 | T3 out 中位 |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.0 | 3/3 | 0/3 | 0/3 | 1199 | 945 | 436 |
+| 1.0 | 3/3 | 0/3 | 0/3 | 1165 | 563 | 497 |
+
+结论：当前 endpoint 下 temperature=0 仍不是确定性的；旧“t=0 仍翻转、需要
+重复采样”的现象仍成立。仅凭这批结果不能区分“端点忽略温度”与“模型自身
+非确定性”，不要把它写成端点机制的永久断言。T2/T3 的 PASS 为 0 是因为这
+两条任务文本没有附当前文件（与旧 output 实验同一写法），不是温度结论。
+
+### R7 · 缓存命中率（2026-12-22）
+
+`experiments/results/cache_recheck.json` + `cache_system_probe.json`
+（辅助脚本 `experiments/r7_cache_system_probe.py`）：18 跳 + 3 次极短 user 探针。
+
+| 槽 | system 字节 | 首跳 hit | 后续 hit（每跳） | 总 prompt tokens | 总命中率 | system 段命中率（约） |
+|---|---:|---:|---:|---:|---:|---:|
+| v_lean | 686 | 0 | 0 | 357 | 0.000 | 0.000 |
+| v_project | 1943 | 0 | 384 | 736 | 0.522 | 0.674 |
+| v_rich | 3761 | 0 | 896 | 1240 | 0.723 | 0.834 |
+
+说明：极短 user 探针的 prompt_tokens 为 198/577/1081；扣除约 7–8 token 的
+user 后，system 段命中率与历史 0.674/0.834 一致。旧 0.93 仍未复现；
+v_lean 在 6 跳内 hit 恒为 0，当前 endpoint 下“686B 结构性零命中”仍成立。
+这三个槽的字节数未因本轮 v_lean 槽正文等字节改写而变化。

@@ -4,16 +4,16 @@
 > 既有结论，以及当前默认 system 段 `v_lean`。方法：只读核对 git 历史、
 > `experiments/*.py`、`experiments/results/*.json`、`pap/*.py` 与文档；
 > 能补的可复现路径/守卫直接修，**不改默认 system 字节、不改 accepted 夹具**。
-> 真实模型只跑了 T29 的当前 runner 对照（见 §1.3），R1/R3/R4/R6/R7 尚未重跑。
+> 真实模型跑了 T29 的当前 runner 对照（§1.3）以及 R1/R3/R4/R6/R7 复跑（`R_SERIES_RECHECK.md`）。
 
 ## 0. 一句话结论
 
 | 模块 | 现有证据能支持的 | 不能支持的（旧口径要收回或降级） |
 |---|---|---|
-| Prompt / `v_lean` | 早期单轮实验里，去掉 ENVELOPE/TOOLS 对出码有利（n=3/变体，很小） | “686B 槽 = 3/3”、`fix_probe` 的 V2→V3 提升；当前 686B 槽体文本里的 705B/3/3 也是错记 |
+| Prompt / `v_lean` | 早期单轮实验里，去掉 ENVELOPE/TOOLS 对出码有利（n=3/变体，很小） | “686B 槽 = 3/3”、`fix_probe` 的 V2→V3 提升；槽体文本曾把 705B/3/3 当实测（已等字节修正） |
 | 输出优化 | 信封使输出中位 tokens 涨 33.5%（n=30/组），PASS 11/30→10/30 | “结构合规 3/3”“多轮 drift 0”无脚本/原始数据；真实 runner 上 NOTE 上限并未被协议校验 |
 | 工具剪枝 | 保留 `observe/act/verify` 后删 9 个无关工具，coupon 6×5 三条件均 30/30 | “工具越少越差是单调的”“核心外智能选择有效/无效”；90-call 的 selected 恒等于 core |
-| R 系列 | R1-R7 的旧数字/结论已逐条标注证据等级 | 除 R2 外没有当前体系下的新真实复跑；R6/R7 连归档原始 JSON 都缺 |
+| R 系列 | R1–R7 已逐条复核并有新结果：R1 旧 +33.5% 未复现；R3 ACCEPT 旧 9/30 未复现；R4 当前 testable；R6 temp=0 仍不确定；R7 缓存命中序列复现 | R2 的核心外选择仍未测；R1 多轮 drift 未测；复跑 n 小 |
 
 ---
 
@@ -146,13 +146,13 @@ full 30/30、core 30/30、selected 30/30；但 selected 在 6 个任务上全部
 
 | # | 现有证据 | 审查结论 | 本轮动作 |
 |---|---|---|---|
-| R1 | `output_ab.json` A/B 各 n=30；单轮、模板在 user | 只支持 token 成本与 PASS；结构合规/多轮 drift 无证据；README 已改 | 记录；待按当前 runner 预注册复跑 |
+| R1 | `output_ab.json` n=30；新 `r1_output_recheck.json` n=30 | 旧 +33.5% 未复现（新 +8.6%）；B parse/check 28/30、NOTE max 60；多轮 drift 仍未测 | 已复跑并改 README/清单 |
 | R2 | `tool_prune.json` 60 行；`tool_prune_recheck.json` 90 行 | 旧负结果混杂能力边界；selected≡core，核心外选择未测 | 文档/注释修正；见 §3 |
-| R3 | `accept_probe.json` rows=45：coupon 9/30、不出码 19；numeric 15/15 | 数据完整；与 `granularity.json` 的 B 基线 25/30 是不同文件 | 脚本输出路径改到 `experiments/results/` |
-| R4 | `probe_ceiling.json`：B stop/PASS，ACCEPT length/FAIL；n=1/条件 | 只能当旧 endpoint 可测性探针；不能推方向无效 | 脚本输出路径改到 results；未复跑 |
+| R3 | `accept_probe.json` rows=45；新 `accept_recheck.json` rows=90 | 当前 B 与 ACCEPT 均 coupon 28/30、numeric 15/15；旧 9/30 vs 25/30 未复现 | 脚本路径修正；已复跑 |
+| R4 | 新 `probe_ceiling_recheck.json`：B/ACCEPT 均 stop/PASS；n=1/条件 | 当前 endpoint 下 verdict=testable，旧 untestable 未复现 | 脚本路径修正；已复跑 |
 | R5 | `ablation` n=6/格、`fix_probe` n=3/变体、`crossdomain` n=6/槽 | 见 §1：V2=V3、686B 未测、槽体文本旧数字 | 文档/注释修正；已预注册 runner 对照 |
-| R6 | 无独立 JSON；`docs/archive/PLAN.md` 3d | 旧 endpoint 结论未在新 endpoint 复验；`llm.py` 注释与默认 temp=0 冲突 | 修正注释；未复跑 |
-| R7 | `cache_probe.py` 原先只打印；无 0.658/0.674/0.834 原始档 | “所有槽贴天花板”只覆盖 v_project/v_rich；v_lean 结构性零命中 | 加结果落盘 `experiments/results/cache_probe.json`；未复跑 |
+| R6 | 新 `temperature_recheck.json` 18 calls | temp 0/1 下同输入 3 次都 3/3 不同输出；temp=0 仍不确定 | 注释修正；已复跑 |
+| R7 | 新 `cache_recheck.json` 18 跳 + system 探针 | v_lean hit 0；v_project/v_rich 后续 hit 384/896；旧 0.674/0.834 与旧 0.93 结论见 8 轮 | 脚本落盘；已复跑 |
 
 其他证据路径问题：`granularity.py`、`grain_e.py`、`grain_pro.py`、
 `attribution.py`、`probe_death.py` 原来也写仓库根（与 `experiments/results/`
@@ -178,16 +178,17 @@ full 30/30、core 30/30、selected 30/30；但 selected 在 6 个任务上全部
   `experiments/results/`；`cache_probe.py` 增加原始读数落盘。
 - 新增 `experiments/v_lean_runner_review.py`、`experiments/results/v_lean_runner_review.json`（§1.3，60 runs）。
 - error-dataset 登记 ERR-050（fix_probe 同条件/686B 未测）、ERR-051（输出结论无原始数据）、ERR-052（envelope 报告缺口）、ERR-053（README 测试数误改）。
-- 测试数：T30 初版的 492 是误记（当时实际 490，`test_lint_counts` 会红）；本轮补 3 条 envelope 测试后实际 493，README/TWO_LINES/TODO 已对齐，`lint_counts` 通过。
+- 测试数：T30 初版的 492 是误记（当时实际 490，`test_lint_counts` 会红）；本轮先后补 3 条 envelope 报告测试 +2 条 NOTE/代码块测试后实际 495，README/TWO_LINES/TODO 已对齐，`lint_counts`/`run.sh` 通过。
+- 第二轮新增 R1/R3/R4/R6/R7 预注册脚本与 `experiments/results/*_recheck.json`（结果见 `docs/R_SERIES_RECHECK.md`）。
 
 ## 6. 未解决 / 需要决定
 
-1. **R1/R3/R4/R6/R7 的真实模型复跑**：预注册脚本和 [R_SERIES_RECHECK.md](./R_SERIES_RECHECK.md)
-   已建立，结果以该文档和 `experiments/results/*_recheck.json` 为准。
-   特别地，R5 对照表明“user HINT”是一个强混杂因素，之后比较 system
-   槽位时必须固定/报告 HINT 条件。
+1. **复跑样本仍小**：R1 只测单轮，多轮 drift 仍未测；R3 是一轮重跑；R4 n=1/
+   条件；R6 每格 n=3；R7 每槽 6 跳。结论只能按各自 n 使用，不能当永久机制。
 2. **核心外工具选择**：仍缺会触发非核心工具的任务/工具集，不能把 selected=core
    的 30/30 外推为智能剪枝。
+3. **HINT 是强混杂因素**：R5 的 runner 对照显示比较 system 槽位必须固定/报告
+   HINT 条件。
 
 ## 7. 复跑命令
 

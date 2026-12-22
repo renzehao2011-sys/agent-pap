@@ -66,6 +66,9 @@ The same information works or doesn't depending on where it sits:
 
 **Written into structure, it works. Written at the end as a prohibition, it doesn't.**
 
+> 2026-12-22 R3 rerun (coupon n=30 / numeric n=15): B and ACCEPT are both 28/30 and 15/15;
+> the old "ACCEPT 9/30 vs B 25/30" did not reproduce. See `docs/R_SERIES_RECHECK.md`.
+
 ---
 
 ## 2. Output optimisation
@@ -90,7 +93,9 @@ Forced a three-zone envelope instead of free prose:
 
 **The cost is explicit**: the envelope makes output a third longer.
 The parser is guarded by unit tests, but the multi-turn benefit has not been measured on the
-current runner. R1 remains in [`docs/EARLY_NEGATIVE_RECHECK.md`](./docs/EARLY_NEGATIVE_RECHECK.md).
+current runner. 2026-12-22 R1 rerun (n=30/arm): tokens_out median A 1544 -> B 1676
+(+8.6%, old +33.5% did not reproduce), PASS 13/30 -> 14/30, B parse/check 28/30,
+NOTE max 60. See [`docs/R_SERIES_RECHECK.md`](./docs/R_SERIES_RECHECK.md).
 
 ---
 

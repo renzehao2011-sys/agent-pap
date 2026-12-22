@@ -97,6 +97,9 @@ Light 线照常工作。
 
 **同样是提示，写进结构里有效，写在末尾当禁令没用。**
 
+> 2026-12-22 R3 复跑（coupon n=30 / numeric n=15）：B 与 ACCEPT 都是 28/30、15/15，
+> 旧“ACCEPT 9/30 vs B 25/30”没有复现；见 `docs/R_SERIES_RECHECK.md`。
+
 ---
 
 ## 二、输出优化
@@ -123,6 +126,8 @@ Light 线照常工作。
 “下一跳能直接解析”有单元测试守着解析机制，但真实多轮收益还没有在当前 runner 上做对照。
 R1 复查见 [`docs/EARLY_NEGATIVE_RECHECK.md`](./docs/EARLY_NEGATIVE_RECHECK.md)：
 `output_ab.py` 的 B 条件只是把模板拼在 user 末尾，没经过 `envelope.check()`，也不是多轮。
+2026-12-22 R1 复跑（n=30/组）：tokens_out 中位 A 1544 → B 1676（+8.6%，旧 +33.5% 未复现），
+PASS 13/30 → 14/30，B parse/check 28/30，NOTE 最大 60。
 
 ---
 

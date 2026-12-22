@@ -259,6 +259,16 @@ pitfall: R1/R3/R4/R6/R7 未重跑；不要用 n=3 简单任务宣称 v_lean 或 
 constraint: 不改 accepted 夹具；不改 v_lean/system 字节；不改 T15 R2 已完成修复；真实模型实验先预注册并报告 n/预算/HINT 条件。
 -->
 
+<!-- handoff
+step: r-series-rerun-2026-12-22
+progress: 第二轮：v_lean 槽正文等字节去旧数字（仍 686B，快照重建）；NOTE 后代码围栏解析为信封外、HINT 写 NOTE≤120、runner 接 E.check（+2 测试）；R1/R3/R4/R6/R7 预注册真跑，结果在 experiments/results/*_recheck.json 与 docs/R_SERIES_RECHECK.md；测试 495 passed、lint_counts/lint_numbers 通过；error-dataset 54 条。
+decision: 保持 v_lean 686B 与默认槽不变；删旧测量文字只做等字节替换。
+decision: 旧 R1/R3/R4 结论在当前 endpoint 未复现，未据此改默认；结论按 n 使用。
+why: 旧数字受单轮/小样本/旧 endpoint 影响，且 user HINT 是强混杂。
+pitfall: R1 多轮 drift 未测；R2 核心外选择未测；R4/R6/R7 样本小。
+constraint: 不改 accepted 夹具；不改 v_lean 字节数；真实实验先预注册并报告 n/预算/HINT。
+-->
+
 ---
 
 ### H 类 · 需要重算力或架构大改（按 ROADMAP_FULL 走）
