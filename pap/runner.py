@@ -169,6 +169,13 @@ def invalid_envelope(text: str) -> str:
         return "E_UNPARSABLE"
     if env.s == "ok" and not env.delta and not env.artifacts:
         return "E_EMPTY_OK"
+    # parse 只保证“读得出”；协议里的 NOTE ≤120、分区顺序、报告四段齐全
+    # 必须走 check，否则模型把代码块跟在 NOTE 后就能绕过上限（审计发现）。
+    # split_zones 已把 NOTE 之后的代码围栏当作信封外附录。
+    try:
+        E.check(text)
+    except ValueError:
+        return "E_UNPARSABLE"
     return ""
 
 

@@ -156,7 +156,8 @@ def run_once(quiet: bool = False, model: str | None = None) -> int:
         # 实测：同一 L2 任务，ladder 的 system 首行有硬指令 + user 末尾有模板 → 5/5；
         # pipeline 只有 system 中段的 ENVELOPE 描述 → 0/5。差的就是这两处，先补 user 侧。
         fmt_hint = ("\n\n# 输出格式（必须遵守）\n每一轮回复必须以 `=== META ===` 开头，"
-                    "按三区给：META / DELTA / NOTE；代码块放在 NOTE 之后。\n")
+                    "按三区给：META / DELTA / NOTE；代码块放在 NOTE 之后"
+                    "（代码块不算 NOTE 内容）；NOTE 不超过 120 字。\n")
         res = runner.drive(root=WS, task=TASK, ir=ir, mandate=mandate, slot="v_project",
                            call=lambda s_, u_, m_: {"text": llm.call(model, s_.encode(),
                                                                       u_ + fmt_hint, m_)["text"]},

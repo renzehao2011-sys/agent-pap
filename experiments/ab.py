@@ -115,13 +115,13 @@ QUIRK = "deepseek-flash"
 
 
 def _call(system: str, user: str, max_tokens: int = 400, model: str = "",
-          timeout: int = 120, soft: bool = False) -> dict:
+          timeout: int = 120, soft: bool = False, temperature: float = 0) -> dict:
     base = os.environ.get("PAP_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
     key = os.environ["PAP_API_KEY"]
     body = json.dumps({"model": model or os.environ.get("PAP_MODEL_ID", QUIRK),
                        "messages": [{"role": "system", "content": system},
                                     {"role": "user", "content": user}],
-                       "max_tokens": max_tokens, "temperature": 0},
+                       "max_tokens": max_tokens, "temperature": temperature},
                       ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(base + "/chat/completions", data=body, method="POST",
                                  headers={"Content-Type": "application/json",

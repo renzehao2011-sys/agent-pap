@@ -172,6 +172,12 @@ def split_zones(text: str) -> dict[str, str]:
             if cur:
                 zones[cur] = "\n".join(buf)
             cur, buf = m.group(1), []
+        elif cur == "NOTE" and re.match(r"^\s*```", ln):
+            # 执行体的输出格式要求把源码代码块放在 NOTE 之后。代码块是
+            # 信封外附录，不属于 NOTE；此前它会被并进 NOTE，既污染 note，
+            # 又让 NOTE ≤120 的校验在真实输出上失效。
+            zones[cur] = "\n".join(buf)
+            cur, buf = None, []
         elif cur is not None:
             buf.append(ln)
     if cur:

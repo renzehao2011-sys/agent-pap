@@ -13,7 +13,7 @@ python3 tools/lint_todo.py --list    # 真正未完成的是哪几项
 python3 -m pytest tests -q           # 测试数
 ```
 
-**当前真实状态**（2026-12-22 核对）：493 测试、19 道门禁全绿、v1.6.1，
+**当前真实状态**（2026-12-22 核对）：495 测试、19 道门禁全绿、v1.6.1，
 未完成 **8 项** —— D13 D14 **D16** **D17** H1 H2 H3 T9。
 已迁出 **3 项**：T10 / T15 / T19 → [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
@@ -249,7 +249,7 @@ constraint: 复查前不改 v_lean、预算等已冻结默认值；如结果推�
 
 <!-- handoff
 step: early-optimization-audit-2026-12-22
-progress: 早期输出/prompt-v_lean/工具剪枝与 R1–R7 复核落盘 docs/EARLY_OPTIMIZATION_AUDIT.md；修 envelope 的三处缺口（报告四键 parse 回填、emit/check 四段齐全、分区顺序）并加 3 条测试；README/README.en/多份旧文档去掉 686B 3/3、结构合规 3/3、多轮 drift 0、工具剪枝单调变差等无证据口径；R3/R4 等 7 个实验输出路径统一到 experiments/results，cache_probe 补落盘；v_lean runner 预注册对照已跑（60 runs，结果在 experiments/results/v_lean_runner_review.json）；测试 493 passed。
+progress: 早期输出/prompt-v_lean/工具剪枝与 R1–R7 复核落盘 docs/EARLY_OPTIMIZATION_AUDIT.md；修 envelope 的三处缺口（报告四键 parse 回填、emit/check 四段齐全、分区顺序）并加 3 条测试；README/README.en/多份旧文档去掉 686B 3/3、结构合规 3/3、多轮 drift 0、工具剪枝单调变差等无证据口径；R3/R4 等 7 个实验输出路径统一到 experiments/results，cache_probe 补落盘；v_lean runner 预注册对照已跑（60 runs，结果在 experiments/results/v_lean_runner_review.json）；测试 495 passed。
 decision: v_lean 暂不改默认、槽正文不改字节；其“705B，3/3”旧数字留待单独评审。
 decision: 以原始 JSON 为准，没有归档脚本/数据的早期结论一律降级为“自述/无证据”。
 why: R5 的 fix_probe V2/V3 逐字节相同，686B 槽不在该批条件；当前 runner 对照显示 HINT 是强混杂因素。

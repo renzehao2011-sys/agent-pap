@@ -115,3 +115,20 @@ def test_empty_ok_is_invalid():
     E.emit(E.Envelope(s="ok", intent="mutate", delta=["- mut: a b set c"], note="x"))
     E.emit(E.Envelope(s="ok", intent="mutate", delta=[], artifacts=["hash:1"], note="x"))
     E.emit(E.Envelope(s="partial", intent="mutate", delta=[], note="差一步"))
+
+def test_trailing_code_block_is_outside_note():
+    """HINT 要求代码块放在 NOTE 之后：它不该污染 NOTE，且信封校验应通过。"""
+    from pap import runner
+    text = E.emit(_env(note="改了。")) + "```python\ndef f():\n    return 1\n```\n"
+    assert E.parse(text).note == "改了。"
+    E.check(text)
+    assert runner.invalid_envelope(text) == ""
+
+
+def test_check_rejects_overlong_model_note():
+    """模型直接输出超过 120 字的 NOTE 必须被校验拒绝（emit 的裁剪不算）。"""
+    import pytest as _pytest
+    text = E.emit(_env(note="x"))
+    text = text.replace("=== NOTE ===\nx", "=== NOTE ===\n" + "长" * 130)
+    with _pytest.raises(ValueError, match="NOTE 超 120 字"):
+        E.check(text)

@@ -37,10 +37,10 @@
 2. **当前 686B `v_lean` 不在 R5 条件里**：`fix_probe` 的 705B 是 `v_simple`
    的控制律+槽。686B 的 `v_lean` 槽体文本不同；`crossdomain` 是唯一直接
    用了当前 686B 的归档（2/6，单次）。所以旧文里的“686B 3/3”没有对应测量。
-3. **槽体自身还带着旧数字**：`protocol/v1.yaml` 中 `v_lean` 槽正文写
-   “实测产出率最高的一档（705B，3/3）”。这是 system 段实际包含的内容，
-   与当前 686B 不符。改它会让字节数变化并触发快照/缓存冻结变更，本轮
-   **只记录不改**，需要单独变更评审（见 §4）。
+3. **槽体自身还带着旧数字**：`protocol/v1.yaml` 中 `v_lean` 槽正文原写
+   “实测产出率最高的一档（705B，3/3）”。2026-12-22 第二轮已用**等字节**的
+   中文表述替换为“单轮对照支持精简； 信封由调用方补，代价是每轮少一份结构化
+   收尾。”，v_lean 仍为 686B；快照已重建、已有测试仍通过。
 4. **文档口径多处漂移**：`PARAM_DECISION_FUNCTIONS.md` 还把 `v_lean` 写成
    294B；`HANDOFF.md` 写“2100B→686B，2/3→3/3”和“v_lean 已到 0.674/0.667”
    （0.674 是 `v_project` 的历史读数）。已改。
@@ -97,7 +97,6 @@
 只是把模板拼在 user 后，没有走 `E.parse/check`，也不是多轮。已改 README。
 
 ### 2.2 实现缺口（已修/记录）
-
 本轮在 `pap/envelope.py` 找到并修了三处，均有回归测试：
 
 - `E.parse()` 原先丢弃 `scope/function/boundary/cost` 四键（`Envelope` 有字段
@@ -108,12 +107,13 @@
 
 仍记录、未修的设计缺口：
 
-- `run_task.HINT` 要求“代码块放在 NOTE 之后”，而 `split_zones()` 会把 NOTE
-  之后的所有行归进 NOTE；`runner` 只用 `E.parse()` 判格式，不走 `E.check()`，
-  所以模型实际输出的 NOTE 可以超 120 字。协议、HINT、runner 三者的“NOTE 封顶”
-  口径不一致，属于需要单独决策的协议问题（不能只在一个模块里改）。
-- `output_ab.py` 的 B 条件没测结构合规；R1 若要重跑，应改为对输出跑
-  `E.parse/check` 并统计 E_UNPARSABLE、NOTE 长度与多轮 drift。
+- 已修（2026-12-22 第二轮）：`split_zones()` 现在把 NOTE 之后的 Markdown 代码
+  围栏当作信封外附录，不再并进 NOTE；`run_task.HINT` / `pipeline` 的格式提示
+  明确“代码块不算 NOTE 内容；NOTE 不超过 120 字”；`runner.invalid_envelope`
+  在 `E.parse` 后调用 `E.check`（保留 E_EMPTY_OK 优先级），所以真实模型输出的
+  NOTE 上限、分区顺序、报告四段齐全都会被校验。补 2 条回归测试。
+- `output_ab.py` 的 B 条件没测结构合规；R1 已另写 `r1_output_recheck.py`
+  对输出跑 `E.parse/check` 并统计 NOTE 长度。
 
 ---
 
@@ -163,14 +163,17 @@ full 30/30、core 30/30、selected 30/30；但 selected 在 6 个任务上全部
 
 ## 5. 本轮改动清单
 
-- `pap/envelope.py`：报告四键回填、四段齐全校验、分区顺序校验；`tests/test_envelope_report.py` +3。
+- `pap/envelope.py`：报告四键回填、四段齐全校验、分区顺序校验、NOTE 后代码块
+  归为信封外附录；`pap/runner.py` 接入 `E.check`；`tests/test_envelope_report.py` +3、
+  `tests/test_envelope.py` +2。
 - `README.md` / `README.en.md`：Prompt、输出、工具剪枝三节去掉无证据/错误口径；
   设计取舍表同步。
 - `docs/PARAM_DECISION_FUNCTIONS.md` / `docs/HANDOFF.md` / `docs/OPTIMIZATION_ROADMAP.md`
   / `docs/TODO.md` / `docs/TWO_LINES.md`：旧数字与旧结论标注/修正。
 - `docs/EARLY_NEGATIVE_RECHECK.md`：R1–R7 逐条“审查”注记。
-- `pap/build_system.py` / `pap/select_tools.py` / `pap/llm.py` / `tests/test_lean_slot.py`
-  / `protocol/v1.yaml` 注释：对齐真实证据（**system 输出字节未变**）。
+- `protocol/v1.yaml` 的 `v_lean` 槽正文：等字节去掉旧“705B，3/3”；
+  `snapshots/system_sha256.json` 已重建；`pap/build_system.py` / `pap/select_tools.py`
+  / `pap/llm.py` / `tests/test_lean_slot.py` 对齐真实证据。
 - `experiments/*`：R3/R4/granularity/grain/attribution/probe_death 结果路径统一到
   `experiments/results/`；`cache_probe.py` 增加原始读数落盘。
 - 新增 `experiments/v_lean_runner_review.py`、`experiments/results/v_lean_runner_review.json`（§1.3，60 runs）。
@@ -179,17 +182,11 @@ full 30/30、core 30/30、selected 30/30；但 selected 在 6 个任务上全部
 
 ## 6. 未解决 / 需要决定
 
-1. **`v_lean` 槽体文本**仍写“705B，3/3”。改它要改 system 字节、
-   `tests/test_system_sections.py` 的 686、快照文件与缓存前缀；本轮按
-   “不改默认 system”保留，建议在单独变更评审中删除这句旧测量、改写为
-   “证据覆盖范围”的中性陈述。
-2. **HINT / NOTE 口径**：runner 的 `HINT` 与 `E.check()` 对“NOTE 后代码块”的
-   处理不一致，真实模型输出可绕过 NOTE 120 字限制；需要协议层决定。
-3. **R1/R3/R4/R6/R7 的真实模型复跑**：本机有 `deepseek-flash` 配置，但本轮
-   只完成 T29 的 v_lean runner 对照；其余 R 项仍缺预注册实验和当前门禁下的数据。
-   特别地，R5 本轮对照表明“user HINT”是一个强混杂因素，之后比较 system
+1. **R1/R3/R4/R6/R7 的真实模型复跑**：预注册脚本和 [R_SERIES_RECHECK.md](./R_SERIES_RECHECK.md)
+   已建立，结果以该文档和 `experiments/results/*_recheck.json` 为准。
+   特别地，R5 对照表明“user HINT”是一个强混杂因素，之后比较 system
    槽位时必须固定/报告 HINT 条件。
-4. **核心外工具选择**：仍缺会触发非核心工具的任务/工具集，不能把 selected=core
+2. **核心外工具选择**：仍缺会触发非核心工具的任务/工具集，不能把 selected=core
    的 30/30 外推为智能剪枝。
 
 ## 7. 复跑命令
