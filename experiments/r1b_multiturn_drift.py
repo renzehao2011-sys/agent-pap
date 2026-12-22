@@ -86,8 +86,8 @@ def once(name: str, task: str, base: str, test: str, run: int) -> dict:
         try:
             E.check(text)
             rec["check_ok"] = True
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001
+            rec["check_error"] = type(exc).__name__ + ":" + str(exc)[:120]
         calls.append(rec)
         return {"text": text, "tokens_in": r["in"], "tokens_out": r["out"]}
 

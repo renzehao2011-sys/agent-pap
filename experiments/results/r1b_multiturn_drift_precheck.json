@@ -1,0 +1,408 @@
+{
+  "model": "deepseek-flash",
+  "budget": 5000,
+  "repeats": 5,
+  "max_turns": 6,
+  "rows": [
+    {
+      "task": "l2_threshold",
+      "run": 1,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 554,
+          "tokens_out": 1621,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 107,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 578,
+          "tokens_out": 4161,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 63,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l2_threshold",
+      "run": 2,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 554,
+          "tokens_out": 247,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 78,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 578,
+          "tokens_out": 1494,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 92,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l2_threshold",
+      "run": 3,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 1,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 553,
+          "tokens_out": 4154,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 41,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 577,
+          "tokens_out": 1169,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "query",
+          "drift": true,
+          "note_len": 106,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l2_threshold",
+      "run": 4,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 553,
+          "tokens_out": 4598,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 65,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 577,
+          "tokens_out": 1581,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 111,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l2_threshold",
+      "run": 5,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 553,
+          "tokens_out": 1228,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 90,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 577,
+          "tokens_out": 2821,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 62,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 1,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 550,
+          "tokens_out": 1688,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 110,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 574,
+          "tokens_out": 783,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 113,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 2,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 550,
+          "tokens_out": 925,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 83,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 574,
+          "tokens_out": 1352,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 119,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 3,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 550,
+          "tokens_out": 204,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 51,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 574,
+          "tokens_out": 2050,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 67,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 4,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 550,
+          "tokens_out": 1171,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 120,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 574,
+          "tokens_out": 1060,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 113,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 5,
+      "expected_intent": "mutate",
+      "verify": "FAIL(E_UNPARSABLE)",
+      "pass": false,
+      "turns": [
+        "fmt_error",
+        "fmt_error"
+      ],
+      "fmt_errors": 1,
+      "aborted": "E_UNPARSABLE",
+      "model_calls": 2,
+      "parse_ok": 2,
+      "check_ok": 0,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 551,
+          "tokens_out": 1054,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 38,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 575,
+          "tokens_out": 948,
+          "parse_ok": true,
+          "check_ok": false,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 75,
+          "action_channel": false
+        }
+      ]
+    }
+  ]
+}

@@ -13,7 +13,7 @@
 | Prompt / `v_lean` | 早期单轮实验里，去掉 ENVELOPE/TOOLS 对出码有利（n=3/变体，很小） | “686B 槽 = 3/3”、`fix_probe` 的 V2→V3 提升；槽体文本曾把 705B/3/3 当实测（已等字节修正） |
 | 输出优化 | 信封使输出中位 tokens 涨 33.5%（n=30/组），PASS 11/30→10/30 | “结构合规 3/3”“多轮 drift 0”无脚本/原始数据；真实 runner 上 NOTE 上限并未被协议校验 |
 | 工具剪枝 | 保留 `observe/act/verify` 后删 9 个无关工具，coupon 6×5 三条件均 30/30 | “工具越少越差是单调的”“核心外智能选择有效/无效”；90-call 的 selected 恒等于 core |
-| R 系列 | R1–R7 已逐条复核并有新结果：R1 旧 +33.5% 未复现；R3 ACCEPT 旧 9/30 未复现；R4 当前 testable；R6 temp=0 仍不确定；R7 缓存命中序列复现 | R2 的核心外选择仍未测；R1 多轮 drift 未测；复跑 n 小 |
+| R 系列 | R1–R7 已逐条复核并有新结果：R1 旧 +33.5% 未复现、R1b 多轮 drift 0/31；R2-ext 触发核心外工具后无收益证据；R3 ACCEPT 旧 9/30 未复现；R4 当前 testable；R6 temp=0 仍不确定；R7 缓存命中序列复现 | 复跑 n 小；R2-ext 仍非真实 tool-call harness；旧 endpoint/旧模型结论不能永久化 |
 
 ---
 
@@ -53,31 +53,35 @@
 预注册见 `experiments/v_lean_runner_review.py` 文件头：3 个数值工具任务 ×
 每条件 5 次；模型 `deepseek-flash`，预算 5000，最多 6 轮，`ab._call` 温度 0；
 四条件 `lean_hint` / `simple_hint` / `simple_plain` / `lean_plain`。
-结果写入 `experiments/results/v_lean_runner_review.json`：
+结果写入 `experiments/results/v_lean_runner_review.json`（HINT 补 META 模板后重跑；
+修复前结果保留为 `v_lean_runner_review_precheck.json`）：
 
 | 条件 | system | user HINT | PASS | 调用轮次 | tokens_out 合计 | tokens_out 中位 | 备注 |
 |---|---|---|---:|---:|---:|---:|---|
-| `lean_hint` | v_lean 686B | 有 | **15/15** | 17 | 23038 | 1275 | 当前 T15/run_task 路径 |
-| `simple_hint` | v_simple 2100B | 有 | **15/15** | 15 | 15160 | 950 | 同 HINT 下 system 差异 |
-| `simple_plain` | v_simple 2100B | 无 | 6/15 | 92 | 82534 | 5548 | 9 次 E_MAX_TURNS |
-| `lean_plain` | v_lean 686B | 无 | 0/15 | 30 | 27097 | 1763 | 15/15 E_UNPARSABLE |
+| `lean_hint` | v_lean 686B | 有 | **15/15** | 19 | 18761 | 1092 | 当前 T15/run_task 路径 |
+| `simple_hint` | v_simple 2100B | 有 | **15/15** | 15 | 12348 | 884 | 同 HINT 下 system 差异 |
+| `simple_plain` | v_simple 2100B | 无 | 5/15 | 98 | 82312 | 5888 | 10 次 E_MAX_TURNS |
+| `lean_plain` | v_lean 686B | 无 | 0/15 | 30 | 25482 | 1592 | 15/15 E_UNPARSABLE |
 
 解读（n=3 任务，简单任务天花板明显，不能外推）：
 
 - 当前生产路径 `v_lean+HINT` 在这批任务上 15/15，**没有复现“v_lean 会导致
   E_UNPARSABLE”的担忧**；但 `v_lean` 不带 HINT 时 15/15 都是 E_UNPARSABLE，
   说明格式可用的关键在调用方的 HINT，不在 v_lean 精简本身。
-- 同样带 HINT 时，`v_simple` 也 15/15，token 还更低（中位 950 vs 1275）。
+- 同样带 HINT 时，`v_simple` 也 15/15，token 还更低（中位 884 vs 1092）。
   因此这批数据既不支持“v_lean 明显更好”，也不支持“v_simple 全面更差”；
   旧“完整协议 system 一定压产出”的结论，在 runner+HINT 路径上没有复现，
   不能拿单轮 `fix_probe` 的结果外推到当前执行器。
-- `simple_plain` 6/15、平均 6.1 轮、9 次 E_MAX_TURNS：同样是 v_simple 槽，
+- `simple_plain` 5/15、98 次调用、10 次 E_MAX_TURNS：同样是 v_simple 槽，
   差别只在有没有 user 末尾 HINT。这不是“v_simple 能力差”，而是当前 runner
   的提示位置/协议要求让模型在没有 HINT 时偏离格式与任务；与既有
   `fmt_placement` 的结论方向一致。
 - 默认槽保持 `v_lean` 的合理理由是“当前生产路径已验证可用”，不是
   “705B/686B 3/3 优于 v_simple”。在获得更大/更难任务上的对照前，不把
   `simple_hint` 的 token 优势当作换槽依据（样本小、无难度区分）。
+- 首次预检（`v_lean_runner_review_precheck.json`）用的是没有 META 模板的旧 HINT，
+  lean_hint/simple_hint 虽报 15/15 但只是 parse 放行、check 未过；按 ERR-055 修好
+  HINT 后重跑，同样的 15/15 才是 parse+check 都通过的结果。
 
 ---
 
@@ -146,8 +150,8 @@ full 30/30、core 30/30、selected 30/30；但 selected 在 6 个任务上全部
 
 | # | 现有证据 | 审查结论 | 本轮动作 |
 |---|---|---|---|
-| R1 | `output_ab.json` n=30；新 `r1_output_recheck.json` n=30 | 旧 +33.5% 未复现（新 +8.6%）；B parse/check 28/30、NOTE max 60；多轮 drift 仍未测 | 已复跑并改 README/清单 |
-| R2 | `tool_prune.json` 60 行；`tool_prune_recheck.json` 90 行 | 旧负结果混杂能力边界；selected≡core，核心外选择未测 | 文档/注释修正；见 §3 |
+| R1 | `output_ab.json` n=30；新 `r1_output_recheck.json` n=30；`r1b_multiturn_drift.json` 31 calls | 旧 +33.5% 未复现（新 +8.6%）；B parse/check 28/30、NOTE max 60；多轮 intent drift 0/31、check 31/31 | 已复跑并改 README/清单 |
+| R2 | `tool_prune.json` 60 行；`tool_prune_recheck.json` 90 行；新 `tool_prune_core_external_recheck.json` 45 calls | 旧负结果混杂能力边界；selected≡core；R2-ext 让 selected 真的含非核心工具，full/core/selected=14/15、15/15、13/15（文本工具表） | 文档/注释修正；补测触发任务 |
 | R3 | `accept_probe.json` rows=45；新 `accept_recheck.json` rows=90 | 当前 B 与 ACCEPT 均 coupon 28/30、numeric 15/15；旧 9/30 vs 25/30 未复现 | 脚本路径修正；已复跑 |
 | R4 | 新 `probe_ceiling_recheck.json`：B/ACCEPT 均 stop/PASS；n=1/条件 | 当前 endpoint 下 verdict=testable，旧 untestable 未复现 | 脚本路径修正；已复跑 |
 | R5 | `ablation` n=6/格、`fix_probe` n=3/变体、`crossdomain` n=6/槽 | 见 §1：V2=V3、686B 未测、槽体文本旧数字 | 文档/注释修正；已预注册 runner 对照 |
@@ -177,18 +181,20 @@ full 30/30、core 30/30、selected 30/30；但 selected 在 6 个任务上全部
 - `experiments/*`：R3/R4/granularity/grain/attribution/probe_death 结果路径统一到
   `experiments/results/`；`cache_probe.py` 增加原始读数落盘。
 - 新增 `experiments/v_lean_runner_review.py`、`experiments/results/v_lean_runner_review.json`（§1.3，60 runs）。
-- error-dataset 登记 ERR-050（fix_probe 同条件/686B 未测）、ERR-051（输出结论无原始数据）、ERR-052（envelope 报告缺口）、ERR-053（README 测试数误改）。
-- 测试数：T30 初版的 492 是误记（当时实际 490，`test_lint_counts` 会红）；本轮先后补 3 条 envelope 报告测试 +2 条 NOTE/代码块测试后实际 495，README/TWO_LINES/TODO 已对齐，`lint_counts`/`run.sh` 通过。
+- error-dataset 登记 ERR-050（fix_probe 同条件/686B 未测）、ERR-051（输出结论无原始数据）、ERR-052（envelope 报告缺口）、ERR-053（README 测试数误改）、ERR-054（NOTE/HINT 协议）、ERR-055（v_lean+HINT 缺 META 模板）。
+- 测试数：T30 初版的 492 是误记（当时实际 490，`test_lint_counts` 会红）；本轮先后补 3 条 envelope 报告测试 +2 条 NOTE/代码块测试后实际 496，README/TWO_LINES/TODO 已对齐，`lint_counts`/`run.sh` 通过。
 - 第二轮新增 R1/R3/R4/R6/R7 预注册脚本与 `experiments/results/*_recheck.json`（结果见 `docs/R_SERIES_RECHECK.md`）。
+- 第三轮新增 R1b 多轮 drift、R2-ext 核心外工具选择的预注册与结果；另发现并修 v_lean+HINT 缺 META 模板（ERR-055），`run_task.HINT` 现在嵌入完整 literal_template。
 
 ## 6. 未解决 / 需要决定
 
 1. **复跑样本仍小**：R1 只测单轮，多轮 drift 仍未测；R3 是一轮重跑；R4 n=1/
    条件；R6 每格 n=3；R7 每槽 6 跳。结论只能按各自 n 使用，不能当永久机制。
-2. **核心外工具选择**：仍缺会触发非核心工具的任务/工具集，不能把 selected=core
-   的 30/30 外推为智能剪枝。
+2. **核心外工具选择**：R2-ext 已让 selected 真的包含非核心工具（sql_query/
+   notify/git_commit），但文本工具表范式下没有收益证据，仍不是真实 tool-call
+   harness；不能把 full/core/selected 14/15、15/15、13/15 外推成工具选择结论。
 3. **HINT 是强混杂因素**：R5 的 runner 对照显示比较 system 槽位必须固定/报告
-   HINT 条件。
+   HINT 条件；且 v_lean+HINT 的 HINT 必须自带 META 七行模板（ERR-055）。
 
 ## 7. 复跑命令
 

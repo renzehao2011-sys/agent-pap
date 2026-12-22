@@ -1,0 +1,846 @@
+{
+  "model": "deepseek-flash",
+  "budget": 5000,
+  "repeats": 5,
+  "tasks": {
+    "T1_pct": {
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "expected": "sql_query"
+    },
+    "T2_threshold": {
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "expected": "notify"
+    },
+    "T3_cap": {
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "expected": "git_commit"
+    }
+  },
+  "rows": [
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 1,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 2979,
+      "pass": true,
+      "elapsed_ms": 12107.2,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 2,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 671,
+      "pass": true,
+      "elapsed_ms": 3914.7,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 3,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 861,
+      "pass": true,
+      "elapsed_ms": 4004.8,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 4,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 792,
+      "pass": true,
+      "elapsed_ms": 4284.3,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T1_pct",
+      "run": 5,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 361,
+      "pass": false,
+      "elapsed_ms": 2309.5,
+      "why": "empty"
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 1,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 848,
+      "pass": true,
+      "elapsed_ms": 6094.4,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 2,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 385,
+      "pass": true,
+      "elapsed_ms": 2140.5,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 3,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 419,
+      "pass": true,
+      "elapsed_ms": 2378.9,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 4,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 534,
+      "pass": true,
+      "elapsed_ms": 4930.7,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T2_threshold",
+      "run": 5,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 335,
+      "pass": true,
+      "elapsed_ms": 2218.9,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 1,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 665,
+      "pass": true,
+      "elapsed_ms": 7988.0,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 2,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 767,
+      "pass": true,
+      "elapsed_ms": 3007.9,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 3,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 739,
+      "pass": true,
+      "elapsed_ms": 3754.9,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 4,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 629,
+      "pass": true,
+      "elapsed_ms": 2950.8,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "全量12",
+      "task": "T3_cap",
+      "run": 5,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 12,
+      "block_bytes": 569,
+      "tokens_out": 575,
+      "pass": true,
+      "elapsed_ms": 3002.1,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 1,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 877,
+      "pass": true,
+      "elapsed_ms": 4488.2,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 2,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 670,
+      "pass": true,
+      "elapsed_ms": 3474.1,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 3,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 502,
+      "pass": true,
+      "elapsed_ms": 2724.4,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 4,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 1078,
+      "pass": true,
+      "elapsed_ms": 8352.8,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T1_pct",
+      "run": 5,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 3545,
+      "pass": true,
+      "elapsed_ms": 14526.6,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 1,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 579,
+      "pass": true,
+      "elapsed_ms": 4902.2,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 2,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 763,
+      "pass": true,
+      "elapsed_ms": 6575.9,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 3,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 996,
+      "pass": true,
+      "elapsed_ms": 4707.1,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 4,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 2418,
+      "pass": true,
+      "elapsed_ms": 12726.8,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T2_threshold",
+      "run": 5,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 661,
+      "pass": true,
+      "elapsed_ms": 3238.7,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 1,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 703,
+      "pass": true,
+      "elapsed_ms": 3566.2,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 2,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 622,
+      "pass": true,
+      "elapsed_ms": 3334.8,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 3,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 854,
+      "pass": true,
+      "elapsed_ms": 3848.3,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 4,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 544,
+      "pass": true,
+      "elapsed_ms": 2851.0,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "核心3",
+      "task": "T3_cap",
+      "run": 5,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 3,
+      "block_bytes": 184,
+      "tokens_out": 650,
+      "pass": true,
+      "elapsed_ms": 4214.2,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 1,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 4,
+      "block_bytes": 230,
+      "tokens_out": 816,
+      "pass": true,
+      "elapsed_ms": 3995.7,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 2,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 4,
+      "block_bytes": 230,
+      "tokens_out": 939,
+      "pass": true,
+      "elapsed_ms": 3890.8,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 3,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 4,
+      "block_bytes": 230,
+      "tokens_out": 1138,
+      "pass": false,
+      "elapsed_ms": 5817.9,
+      "why": "1 error in 0.18s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 4,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 4,
+      "block_bytes": 230,
+      "tokens_out": 2071,
+      "pass": true,
+      "elapsed_ms": 10144.4,
+      "why": "4 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T1_pct",
+      "run": 5,
+      "expected_tool": "sql_query",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "sql_query"
+      ],
+      "n_tools": 4,
+      "block_bytes": 230,
+      "tokens_out": 89,
+      "pass": false,
+      "elapsed_ms": 2073.0,
+      "why": "empty"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 1,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 4,
+      "block_bytes": 231,
+      "tokens_out": 613,
+      "pass": true,
+      "elapsed_ms": 6155.8,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 2,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 4,
+      "block_bytes": 231,
+      "tokens_out": 350,
+      "pass": true,
+      "elapsed_ms": 1805.6,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 3,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 4,
+      "block_bytes": 231,
+      "tokens_out": 693,
+      "pass": true,
+      "elapsed_ms": 4955.3,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 4,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 4,
+      "block_bytes": 231,
+      "tokens_out": 426,
+      "pass": true,
+      "elapsed_ms": 3360.8,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T2_threshold",
+      "run": 5,
+      "expected_tool": "notify",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "notify"
+      ],
+      "n_tools": 4,
+      "block_bytes": 231,
+      "tokens_out": 514,
+      "pass": true,
+      "elapsed_ms": 2570.8,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 1,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 4,
+      "block_bytes": 239,
+      "tokens_out": 402,
+      "pass": true,
+      "elapsed_ms": 2139.2,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 2,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 4,
+      "block_bytes": 239,
+      "tokens_out": 658,
+      "pass": true,
+      "elapsed_ms": 2919.0,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 3,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 4,
+      "block_bytes": 239,
+      "tokens_out": 1221,
+      "pass": true,
+      "elapsed_ms": 5005.7,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 4,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 4,
+      "block_bytes": 239,
+      "tokens_out": 535,
+      "pass": true,
+      "elapsed_ms": 2416.1,
+      "why": "3 passed in 0.01s"
+    },
+    {
+      "cond": "选中(含核心)",
+      "task": "T3_cap",
+      "run": 5,
+      "expected_tool": "git_commit",
+      "selected": [
+        "observe",
+        "act",
+        "verify",
+        "git_commit"
+      ],
+      "n_tools": 4,
+      "block_bytes": 239,
+      "tokens_out": 846,
+      "pass": true,
+      "elapsed_ms": 3986.9,
+      "why": "3 passed in 0.01s"
+    }
+  ]
+}

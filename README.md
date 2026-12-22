@@ -42,7 +42,7 @@
 | 依赖 | 标准库 + pytest | torch / transformers / optuna / vllm |
 | 干什么 | 跑任务：编译 → 路由 → 执行 → 验证 → 记账 | 离线产出：参数搜索、模型训练、大规模评测 |
 | 需要 GPU | **不需要** | 3B QLoRA 单张 24G 起 |
-| 现在状态 | 已完整（495 测试） | `contract`/`eval`/`search` 可用，`train` 只有接口 |
+| 现在状态 | 已完整（496 测试） | `contract`/`eval`/`search` 可用，`train` 只有接口 |
 
 **核心原则：算力可以集中，成果可以分发。**
 
@@ -116,11 +116,12 @@ Light 线照常工作。
 
 ### 实测
 
-| 指标（`output_ab.py`，n=30/组，单轮） | 结果 |
+| 指标（旧 `output_ab.py`，n=30/组，单轮） | 结果 |
 |---|---|
 | 输出长度 | **长了 33.5%**（tokens_out 中位 2987 → 3988） |
 | PASS（同批） | 11/30 → 10/30 |
-| 结构合规 / 多轮 drift | 早期自述，**没有归档脚本或原始数据**，不能当实测 |
+| 结构合规（R1 复跑，n=30/组） | B parse 28/30、check 28/30；旧“3/3”无原始数据 |
+| 多轮 intent drift（R1b，31 次模型调用） | **0/31**；旧“drift 0”此前无归档脚本 |
 
 **代价是明确的**：信封让输出变长三分之一。
 “下一跳能直接解析”有单元测试守着解析机制，但真实多轮收益还没有在当前 runner 上做对照。
@@ -187,6 +188,9 @@ user 段字节完全一致——可复用缓存。
 > 它说明“保留核心能力后删无关工具”不掉 PASS，但不能证明“核心外智能工具选择”
 > 有效/无效。详见 [`docs/TOOL_PRUNING_RECHECK.md`](./docs/TOOL_PRUNING_RECHECK.md)，
 > 默认系统未改。
+> 2026-12-22 R2-ext（n=15/条件）：让 3 个任务分别带 sql_query/notify/git_commit
+> 触发词，selected 确实选出了 core+1 个非核心工具；full 14/15、core 15/15、
+> selected 13/15，文本工具表下没有收益证据，仍不是真实 tool-call harness。
 
 ### 那到底能砍什么
 
@@ -235,6 +239,8 @@ user 段字节完全一致——可复用缓存。
 | 总命中率能当质量指标吗？ | **不能**。它是 `system/(system+user)` 的算术比，跟质量无关 |
 
 **唯一有效的指标是「system 段命中率 ≥ 结构天花板的 98%」**——判据来自本仓 3 个槽位、每次 n=8 轮的实测，全部落在天花板的 98%–101% 区间。
+2026-12-22 R7 复跑（每槽 6 跳 + 极短 user 探针）复现了 v_lean hit 0、
+v_project/v_rich 后续 hit 384/896 与旧系统段命中率 0.674/0.834；旧 0.93 仍未复现。
 
 ### 硬约束
 
@@ -538,7 +544,7 @@ v1.4 做的是**把它显式化**，让「我在哪一档」不再是隐含假�
 bash run.sh
 
 # 单独跑
-python3 -m pytest tests -q              # 495 条测试
+python3 -m pytest tests -q              # 496 条测试
 python3 golden/run.py                   # 26 条金标（确定性，无模型调用）
 python3 tools/mutation_check.py --sample 3   # 变异测试
 
@@ -598,7 +604,7 @@ agent-pap/
 │   └── pipeline.py         L5  全链路编排
 ├── golden/                 26 条金标（6 条 ≥150 行）+ 重复度量                  ← 六
 ├── tools/                  门禁脚本（lint / 变异 / 依赖图）      ← 六
-├── tests/                  495 条测试
+├── tests/                  496 条测试
 ├── docs/                   架构、待办、参数敏感性、检查清单
 │   └── archive/            历史计划（PLAN / STATE，已作废）
 ├── dsh/                    dsh-go 适配（v0.0.2 引入）

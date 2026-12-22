@@ -93,6 +93,8 @@
 - [x] R4
 - [x] R6
 - [x] R7
+- [x] R1b（多轮 drift）
+- [x] R2-ext（核心外工具选择）
 
 ## 结果
 
@@ -168,3 +170,36 @@ endpoint/模型下没有复现；这只说明当前 16k 链路可观测，不推
 user 后，system 段命中率与历史 0.674/0.834 一致。旧 0.93 仍未复现；
 v_lean 在 6 跳内 hit 恒为 0，当前 endpoint 下“686B 结构性零命中”仍成立。
 这三个槽的字节数未因本轮 v_lean 槽正文等字节改写而变化。
+
+### R1b · 多轮 drift（2026-12-22）
+
+`experiments/results/r1b_multiturn_drift.json`：`ladder_l2` / `ladder_l3` 各 5 次，
+system=v_lean + `run_task.HINT`。
+
+| 任务 | PASS | 模型调用 | parse | check | intent drift | action_channel |
+|---|---:|---:|---:|---:|---:|---:|
+| l2_threshold | 5/5 | 15 | 15/15 | 15/15 | 0/15 | 0/15 |
+| l3_rounding | 5/5 | 16 | 16/16 | 16/16 | 0/16 | 0/16 |
+
+结论：在这 31 次多轮模型调用里 META.intent 没有漂移，parse/check 全过，
+任务全过；这给了“多轮 drift 0”一个当前样本下的实测依据（不是全称保证）。
+注意：首次预检曾得到 0/10 check 通过（`r1b_multiturn_drift_precheck.json`），
+根因是 v_lean+HINT 的 HINT 没有列出 META 七行字段、旧 parse 放行；已补模板
+并登记 ERR-055。该预检结果不作当前结论。
+
+### R2-ext · 核心外工具选择（2026-12-22）
+
+`experiments/results/tool_prune_core_external_recheck.json`：
+T1/T2/T3 各附加 sql_query/notify/git_commit 触发词；跑前断言 selected≠core
+且包含预期工具（通过）。3 任务 ×5 次 ×3 条件：
+
+| 条件 | 工具数 | PASS |
+|---|---:|---:|
+| 全量 12 | 12 | 14/15 |
+| 核心 3 | 3 | 15/15 |
+| 选中（core+命中的非核心 1 个） | 4 | 13/15 |
+
+结论：任务集现在真的会触发核心外工具选择，但在这批文本工具表任务上，
+selected 没有显示出高于 core/full 的 PASS（n=15/条件，差异不足以判定方向）。
+这仍不是真实 tool-call harness：只能说明“删无关描述 + 补触发工具”在这批
+任务上没有收益证据，不能据此说核心外智能选择无效。

@@ -33,7 +33,11 @@
   `envelope.check()`，也没有多轮。
 - **2026-12-22 复跑**（[r1_output_recheck.json](../experiments/results/r1_output_recheck.json)）：
   A/B tokens_out 中位 1544/1676（+8.6%）、PASS 13/30 vs 14/30；B 的 parse/check
-  28/30、NOTE 最大 60；旧“+33.5%”未复现，多轮 drift 仍未测。
+  28/30、NOTE 最大 60；旧“+33.5%”未复现。
+- **2026-12-22 R1b 多轮 drift**（[r1b_multiturn_drift.json](../experiments/results/r1b_multiturn_drift.json)）：
+  ladder_l2/l3 各 5 次、31 次模型调用，check 31/31、intent drift 0/31、任务 10/10；
+  这给了“drift 0”当前样本下的实测依据。预检曾因 v_lean+HINT 缺 META 模板全部
+  check 失败（ERR-055，见 `r1b_multiturn_drift_precheck.json`），已修并重跑。
 
 ### R2 · 工具列表剪枝 / select_tools（2026-11-25）
 
@@ -49,6 +53,10 @@
 - **审查（2026-12-22）**：旧归档只有 full / selected 两条件，`selected` 实际是
   `["act"]`（把 observe/verify 也砍了）；README 中间两行无原始 JSON/脚本。
   90-call 复核的 `selected` 恒等于 core，不能用来证明核心外智能选择。
+- **2026-12-22 R2-ext**（[tool_prune_core_external_recheck.json](../experiments/results/tool_prune_core_external_recheck.json)）：
+  3 个任务附加非核心触发词后 selected 真的 != core（sql_query/notify/git_commit）；
+  full 14/15、core 15/15、selected 13/15（n=15/条件）。文本工具表下仍无收益证据，
+  不是真实 tool-call harness。
 
 ### R3 · ACCEPT 末尾禁令（2026-11-22/23）
 
@@ -97,8 +105,9 @@
   686B `v_lean` 不在该批条件里（那批用的是 v_simple 的槽体）。槽文本的
   “705B，3/3”已于 2026-12-22 第二轮等字节替换（仍 686B），快照已重建。
 - **2026-12-22 当前 runner 对照**（[v_lean_runner_review.json](../experiments/results/v_lean_runner_review.json)）：
-  v_lean+HINT 15/15、v_simple+HINT 15/15、v_simple 无 HINT 6/15、v_lean 无 HINT
-  0/15；HINT 是强混杂因素，不能把单轮结论外推到 runner。
+  v_lean+HINT 15/15、v_simple+HINT 15/15、v_simple 无 HINT 5/15、v_lean 无 HINT
+  0/15；HINT 是强混杂因素，不能把单轮结论外推到 runner。（HINT 补 META 模板后
+  的重跑结果；修复前 precheck 见 ERR-055。）
 
 ### R6 · 温度控制假设被推翻（2026-11-26）
 

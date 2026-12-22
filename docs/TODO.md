@@ -13,7 +13,7 @@ python3 tools/lint_todo.py --list    # 真正未完成的是哪几项
 python3 -m pytest tests -q           # 测试数
 ```
 
-**当前真实状态**（2026-12-22 核对）：495 测试、19 道门禁全绿、v1.6.1，
+**当前真实状态**（2026-12-22 核对）：496 测试、19 道门禁全绿、v1.6.1，
 未完成 **8 项** —— D13 D14 **D16** **D17** H1 H2 H3 T9。
 已迁出 **3 项**：T10 / T15 / T19 → [`pap-longrun`](https://github.com/renzehao2011-sys/pap-longrun/blob/main/docs/TODO.md)。
 
@@ -249,7 +249,7 @@ constraint: 复查前不改 v_lean、预算等已冻结默认值；如结果推�
 
 <!-- handoff
 step: early-optimization-audit-2026-12-22
-progress: 早期输出/prompt-v_lean/工具剪枝与 R1–R7 复核落盘 docs/EARLY_OPTIMIZATION_AUDIT.md；修 envelope 的三处缺口（报告四键 parse 回填、emit/check 四段齐全、分区顺序）并加 3 条测试；README/README.en/多份旧文档去掉 686B 3/3、结构合规 3/3、多轮 drift 0、工具剪枝单调变差等无证据口径；R3/R4 等 7 个实验输出路径统一到 experiments/results，cache_probe 补落盘；v_lean runner 预注册对照已跑（60 runs，结果在 experiments/results/v_lean_runner_review.json）；测试 495 passed。
+progress: 早期输出/prompt-v_lean/工具剪枝与 R1–R7 复核落盘 docs/EARLY_OPTIMIZATION_AUDIT.md；修 envelope 的三处缺口（报告四键 parse 回填、emit/check 四段齐全、分区顺序）并加 3 条测试；README/README.en/多份旧文档去掉 686B 3/3、结构合规 3/3、多轮 drift 0、工具剪枝单调变差等无证据口径；R3/R4 等 7 个实验输出路径统一到 experiments/results，cache_probe 补落盘；v_lean runner 预注册对照已跑，HINT 补 META 模板后重跑（结果在 experiments/results/v_lean_runner_review.json）；R1b/R2-ext 补测；测试 496 passed。
 decision: v_lean 暂不改默认、槽正文不改字节；其“705B，3/3”旧数字留待单独评审。
 decision: 以原始 JSON 为准，没有归档脚本/数据的早期结论一律降级为“自述/无证据”。
 why: R5 的 fix_probe V2/V3 逐字节相同，686B 槽不在该批条件；当前 runner 对照显示 HINT 是强混杂因素。
@@ -261,12 +261,22 @@ constraint: 不改 accepted 夹具；不改 v_lean/system 字节；不改 T15 R2
 
 <!-- handoff
 step: r-series-rerun-2026-12-22
-progress: 第二轮：v_lean 槽正文等字节去旧数字（仍 686B，快照重建）；NOTE 后代码围栏解析为信封外、HINT 写 NOTE≤120、runner 接 E.check（+2 测试）；R1/R3/R4/R6/R7 预注册真跑，结果在 experiments/results/*_recheck.json 与 docs/R_SERIES_RECHECK.md；测试 495 passed、lint_counts/lint_numbers 通过；error-dataset 54 条。
+progress: 第二轮：v_lean 槽正文等字节去旧数字（仍 686B，快照重建）；NOTE 后代码围栏解析为信封外、HINT 写 NOTE≤120、runner 接 E.check（+2 测试）；R1/R3/R4/R6/R7 预注册真跑，结果在 experiments/results/*_recheck.json 与 docs/R_SERIES_RECHECK.md；测试 496 passed、lint_counts/lint_numbers 通过；error-dataset 54 条。
 decision: 保持 v_lean 686B 与默认槽不变；删旧测量文字只做等字节替换。
 decision: 旧 R1/R3/R4 结论在当前 endpoint 未复现，未据此改默认；结论按 n 使用。
 why: 旧数字受单轮/小样本/旧 endpoint 影响，且 user HINT 是强混杂。
 pitfall: R1 多轮 drift 未测；R2 核心外选择未测；R4/R6/R7 样本小。
 constraint: 不改 accepted 夹具；不改 v_lean 字节数；真实实验先预注册并报告 n/预算/HINT。
+-->
+
+<!-- handoff
+step: r-series-round3-2026-12-22
+progress: R1b 多轮 drift（ladder_l2/l3 各 5 次，31 calls，parse/check 31/31、intent drift 0/31、PASS 10/10）；R2-ext（带 sql_query/notify/git_commit 触发词的 3 任务，selected≠core，full/core/selected=14/15、15/15、13/15）；发现并修 v_lean+HINT 缺 META 七行模板（ERR-055），HINT 嵌入 literal_template 后重跑 v_lean 对照（15/15、15/15、5/15、0/15）；测试 496 passed。
+decision: HINT 模板放 user，不改 system 字节；v_lean 仍默认。
+decision: R2-ext 仍是文本工具表范式；R1b drift 0 只覆盖这 31 次调用。
+why: 旧 parse-only 放行错误 META 字段，接入 E.check 后暴露 HINT 缺模板；必须用 E.ENV_SPEC.literal_template 并把测试锁住。
+pitfall: precheck 结果异常，不作结论；T15 R2 尚未恢复；R 系列 n 小。
+constraint: 不改 accepted 夹具；不改 v_lean 字节数；真实实验先预注册并报告 n/HINT。
 -->
 
 ---

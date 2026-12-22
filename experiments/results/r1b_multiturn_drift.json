@@ -1,0 +1,529 @@
+{
+  "model": "deepseek-flash",
+  "budget": 5000,
+  "repeats": 5,
+  "max_turns": 6,
+  "rows": [
+    {
+      "task": "l2_threshold",
+      "run": 1,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 3,
+      "parse_ok": 3,
+      "check_ok": 3,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 665,
+          "tokens_out": 450,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 51,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 926,
+          "tokens_out": 286,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 27,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1227,
+          "tokens_out": 845,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 49,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l2_threshold",
+      "run": 2,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 3,
+      "parse_ok": 3,
+      "check_ok": 3,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 665,
+          "tokens_out": 629,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 42,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 926,
+          "tokens_out": 436,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 38,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1227,
+          "tokens_out": 1191,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 73,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l2_threshold",
+      "run": 3,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 3,
+      "parse_ok": 3,
+      "check_ok": 3,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 665,
+          "tokens_out": 291,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 47,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 926,
+          "tokens_out": 1911,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 46,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1315,
+          "tokens_out": 700,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 66,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l2_threshold",
+      "run": 4,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 3,
+      "parse_ok": 3,
+      "check_ok": 3,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 665,
+          "tokens_out": 948,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 65,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 926,
+          "tokens_out": 1831,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 39,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1315,
+          "tokens_out": 824,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 99,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l2_threshold",
+      "run": 5,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 3,
+      "parse_ok": 3,
+      "check_ok": 3,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 666,
+          "tokens_out": 749,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 41,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 927,
+          "tokens_out": 2273,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 48,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1316,
+          "tokens_out": 992,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 57,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 1,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 3,
+      "parse_ok": 3,
+      "check_ok": 3,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 663,
+          "tokens_out": 569,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 51,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1020,
+          "tokens_out": 681,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 56,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1672,
+          "tokens_out": 2980,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 68,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 2,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "mutate",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 4,
+      "parse_ok": 4,
+      "check_ok": 4,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 663,
+          "tokens_out": 175,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 29,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1020,
+          "tokens_out": 2933,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 39,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1139,
+          "tokens_out": 2964,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 113,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1620,
+          "tokens_out": 2792,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 33,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 3,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 3,
+      "parse_ok": 3,
+      "check_ok": 3,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 661,
+          "tokens_out": 438,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 56,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1018,
+          "tokens_out": 1951,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 40,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1670,
+          "tokens_out": 3605,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 52,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 4,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 3,
+      "parse_ok": 3,
+      "check_ok": 3,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 665,
+          "tokens_out": 522,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 73,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1022,
+          "tokens_out": 483,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 47,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1674,
+          "tokens_out": 3858,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 44,
+          "action_channel": false
+        }
+      ]
+    },
+    {
+      "task": "l3_rounding",
+      "run": 5,
+      "expected_intent": "mutate",
+      "verify": "PASS(1.000)",
+      "pass": true,
+      "turns": [
+        "observe",
+        "observe",
+        "mutate"
+      ],
+      "fmt_errors": 0,
+      "aborted": "",
+      "model_calls": 3,
+      "parse_ok": 3,
+      "check_ok": 3,
+      "drift": 0,
+      "action_channel": 0,
+      "calls": [
+        {
+          "tokens_in": 665,
+          "tokens_out": 537,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 59,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1022,
+          "tokens_out": 632,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 49,
+          "action_channel": false
+        },
+        {
+          "tokens_in": 1674,
+          "tokens_out": 3454,
+          "parse_ok": true,
+          "check_ok": true,
+          "intent": "mutate",
+          "drift": false,
+          "note_len": 69,
+          "action_channel": false
+        }
+      ]
+    }
+  ]
+}

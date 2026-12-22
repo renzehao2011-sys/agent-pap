@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from pap import compiler  # noqa: E402
-from pap.run_task import find_sources, find_test, resolve_paths  # noqa: E402
+from pap.run_task import HINT, find_sources, find_test, resolve_paths  # noqa: E402
 
 
 def _mk(tmp: pathlib.Path, files: dict[str, str]) -> pathlib.Path:
@@ -84,3 +84,15 @@ def test_no_task_path_falls_back_to_all(tmp_path):
     """任务没点名文件时用全部源码。"""
     _mk(tmp_path, {"src/a.py": "x=1", "src/b.py": "y=2"})
     assert resolve_paths(tmp_path, "把所有函数加类型注解") == ["src/a.py", "src/b.py"]
+
+
+def test_hint_carries_literal_meta_fields():
+    """v_lean 的 system 不含 ENVELOPE；HINT 必须自己给出七行字段模板。
+
+    否则模型会拿 user 里的 mandate 字段当 META，parse 或许能过但 E.check 必炸。
+    """
+    for field in ("s:", "conf:", "next:", "intent:", "tokens_used:",
+                  "verify:", "artifacts:"):
+        assert field in HINT, field
+    assert "=== META ===" in HINT and "=== DELTA ===" in HINT and "=== NOTE ===" in HINT
+    assert "NOTE 不超过 120 字" in HINT

@@ -85,11 +85,12 @@ Forced a three-zone envelope instead of free prose:
 
 ### Measured
 
-| Metric (`output_ab.py`, n=30/arm, single turn) | Result |
+| Metric (old `output_ab.py`, n=30/arm, single turn) | Result |
 |---|---|
 | Output length | **33.5% longer** (tokens_out median 2987 -> 3988) |
 | PASS (same batch) | 11/30 -> 10/30 |
-| Structural compliance / multi-turn drift | early self-report, **no archived script or raw data** |
+| Structural compliance (R1 rerun, n=30/arm) | B parse 28/30, check 28/30; old "3/3" had no raw data |
+| Multi-turn intent drift (R1b, 31 model calls) | **0/31**; old "drift 0" had no archived script |
 
 **The cost is explicit**: the envelope makes output a third longer.
 The parser is guarded by unit tests, but the multi-turn benefit has not been measured on the
@@ -155,6 +156,9 @@ The 2026-12-21 re-check (6 tasks x 5 runs x 3 conditions, n=30 each) got full/co
 30/30, with selected == core on these coupon tasks; it supports "remove unrelated tools while
 keeping core capabilities", not "intelligent selection outside core". See
 [`docs/TOOL_PRUNING_RECHECK.md`](./docs/TOOL_PRUNING_RECHECK.md).
+2026-12-22 R2-ext (n=15/condition): three tasks carried sql_query/notify/git_commit triggers;
+selected really picked core+1 non-core tool, but full/core/selected = 14/15, 15/15, 13/15.
+No benefit evidence in this text-only tool-table setting; still not a real tool-call harness.
 
 ### What you can prune
 
@@ -205,6 +209,8 @@ Every slot runs **at its ceiling**. There's nothing left to optimise.
 | Can total hit rate stand in for quality? | **No.** It's an arithmetic ratio `system/(system+user)`, unrelated to quality |
 
 **The only valid metric is "system-block hit rate ≥ 98% of the structural ceiling."**
+2026-12-22 R7 rerun (6 hops/slot + tiny-user probes) reproduced v_lean hit 0 and
+v_project/v_rich 384/896 with old system-segment rates 0.674/0.834; old 0.93 still not reproduced.
 
 ### Hard constraint
 

@@ -28,13 +28,15 @@ from pap import claims as C
 from pap import config as _cfg
 from pap import context as ctxmod
 from pap import context_policy as CP
-from pap import compiler, inspect as insp, ledger, llm, runner, store
+from pap import compiler, envelope as E, inspect as insp, ledger, llm, runner, store
 from pap import build_system as bs
 
-HINT = ("\n\n# 输出格式（必须遵守）\n每一轮回复必须以 `=== META ===` 开头，"
-        "逐字照抄 META 七行（字段名+冒号，不许省略、合并或改顺序），"
-        "按三区给：META / DELTA / NOTE；代码块放在 NOTE 之后（代码块不算 NOTE 内容）。\n"
-        "NOTE 不超过 120 字。不要用 Markdown 代码围栏包住整个回复，不要输出 tool_call，"
+HINT = ("\n\n# 输出格式（必须遵守）\n"
+        "每一轮回复必须以 `=== META ===` 开头，按下面的三区模板给；"
+        "META 七行逐字照抄字段名、顺序与宽度（不许省略、合并或改顺序）：\n"
+        + E.ENV_SPEC["literal_template"].rstrip() +
+        "\n代码块放在 NOTE 之后（代码块不算 NOTE 内容）；NOTE 不超过 120 字。\n"
+        "不要用 Markdown 代码围栏包住整个回复，不要输出 tool_call，"
         "不要在 META 前后加解释或尾随文字。\n"
         "# 改源码的写法\nDELTA 写 `- mut: <路径>#/函数名`，代码块只放那一个函数的完整源码。\n"
         "# 只改 docstring 时：写 `- mut: <路径>#/函数名.__doc__`，代码块里只放 docstring 字符串。\n"
