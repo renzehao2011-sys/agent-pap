@@ -86,9 +86,8 @@ def call(model: str, system: bytes, user: str, max_tokens: int | None = None,
         "max_tokens": budget,
         "temperature": temp,
     }
-    # 默认缓存的存活时间很短（约 5–10 分钟），长间隔后等于冷启动。
-    # 这个 provider 接受该字段（实测不报错），但短窗口内无法验证是否真的延长，
-    # 所以默认不发，需要更好的冷启动表现时用环境变量显式打开。
+    # D18 结论 no_such_param：API 文档没有该字段，未知字段被静默忽略；
+    # 0.658 是 384/584 的结构上限，不是缓存存活时间问题。保留开关，默认不发。
     retention = os.environ.get("PAP_CACHE_RETENTION", "").strip()
     if retention:
         payload["prompt_cache_retention"] = retention

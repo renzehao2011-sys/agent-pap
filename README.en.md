@@ -205,7 +205,7 @@ Every slot runs **at its ceiling**. There's nothing left to optimise.
 | Question | Answer |
 |---|---|
 | Use a huge system for a high hit rate? | **No.** v_lean: 6-turn cost 0.001003 CNY, v_rich 0.001232 — but quality 3/3 vs 0/3 |
-| Does `prompt_cache_retention` help? | **Unmeasurable.** Both arms 0.658 at T0+12min; off by default |
+| Does `prompt_cache_retention` help? | **No such field.** D18 closed `no_such_param`: 0.658 is the 384/584 structural ceiling, not a window issue; off by default |
 | Can total hit rate stand in for quality? | **No.** It's an arithmetic ratio `system/(system+user)`, unrelated to quality |
 
 **The only valid metric is "system-block hit rate ≥ 98% of the structural ceiling."**
@@ -308,12 +308,12 @@ Three times the model "couldn't" — three times the pipeline had dropped inform
 ## Quick start
 
 ```bash
-# Nine gates (~90 s)
+# 19 gates (~145 s)
 bash run.sh
 
 # Individually
-python3 -m pytest tests -q                    # 191 tests
-python3 golden/run.py                         # 23 golden cases (deterministic, no model calls)
+python3 -m pytest tests -q                    # 496 tests
+python3 golden/run.py                         # 26 golden cases (deterministic, no model calls)
 python3 tools/mutation_check.py --sample 3    # mutation testing
 
 # Against a real model
@@ -325,18 +325,32 @@ python3 pipeline.py --model=deepseek-flash --demo
 
 ---
 
-## The nine gates
+## The 19 gates
 
 | # | Check | Guards against |
 |---|---|---|
-| 1 | `snapshot_tool.py --check` | system byte drift |
-| 2 | `pipeline.py --demo` | broken full chain |
-| 3 | `gate_selfcheck.py` | the judge judging wrong |
-| 4 | `audit_fp.py` | false positives |
-| 5 | `check_base_state.py` | golden cases passing from the start |
-| 6 | `lint_numbers.py` | conclusions without a denominator |
-| 7 | `mutation_check.py` | assertions that test nothing |
-| 8 | `pytest tests -q` | everything else |
+| 1 | `tests/snapshot_tool.py --check` | system byte drift |
+| 2 | `pap.pipeline --demo` | broken full chain |
+| 3 | `pap.gate_selfcheck` | the judge judging wrong |
+| 4 | `experiments/audit_fp.py` | false positives |
+| 5 | `tools/check_base_state.py` | golden cases passing from the start |
+| 6 | `tools/lint_numbers.py` | conclusions without a denominator / negative conclusions without a sample |
+| 7 | `tools/lint_todo.py` | TODO two views inconsistent (same item checked in one, unchecked in the other) |
+| 8 | `tools/check_ledger_honesty.py` | ledger shape: tokens only come from `Result` |
+| 9 | `tools/check_ledger_tokens.py` | ledger data: modeled kinds must not have all-zero tokens |
+| 10 | `tools/check_db_side_effect.py` | running the gate touches the production DB (ERR-024) |
+| 11 | `tools/profile_check.py` | tier exceeded or red line crossed |
+| 12 | `tools/check_exp_log.py` | experiment logs missing commit/seed, or `commit=unknown` over half |
+| 13 | `tools/check_experiments.py` | experiments with criteria not persisted |
+| 14 | `experiments/concurrency_check.py` | concurrent write loss / DB unusable after kill -9 |
+| 15 | `tools/chain_audit.py` | values lost while the process looks normal |
+| 16 | `tools/mutation_check.py` | assertions that test nothing |
+| 17 | `tools/lint_golden.py` | golden design rules (structure / determinism / fresh reference solution) |
+| 18 | `tools/qfp.py` | review quality: false positives / misses / localization / keeping correct parts |
+| 19 | `pytest tests -q` | everything else |
+
+> The gate count is cross-checked against the commands in `run.sh` by
+> `tools/lint_numbers.py`; a mismatch fails the gate (ERR-019).
 
 ---
 
@@ -355,9 +369,9 @@ agent-pap/
 ├── store.py              L3  atomic counters
 ├── claims.py             L3  evidence ledger (hash change ⇒ STALE)
 ├── pipeline.py           L5  full-chain orchestration
-├── golden/               23 golden cases (3 are ≥150 lines) + repeat measurement     ← 6
+├── golden/               26 golden cases (6 are ≥150 lines) + repeat measurement     ← 6
 ├── tools/                gate scripts (lint / mutation / deps)    ← 6
-├── tests/                191 tests
+├── tests/                496 tests
 ├── docs/                 architecture, recording spec, roadmap
 ├── dsh/                  dsh-go adaptation (since v0.0.2)
 └── errors/               v0.9 error archive (moved to error-dataset)
