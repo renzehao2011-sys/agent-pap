@@ -29,6 +29,7 @@ def test_limit_and_determinism():
     task = "读现状再修改然后测试"
     picked = ST.select_tools(task, TOOLS, limit=2)
     assert len(picked) == 2
+    assert ST.select_tools(task, TOOLS, limit=0) == []
     assert picked == ST.select_tools(task, TOOLS, limit=2)   # 同分也稳定
 
 

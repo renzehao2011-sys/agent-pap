@@ -52,7 +52,7 @@ def select_tools(task: str, tools: dict, limit: int | None = None) -> list[str]:
     """按任务文本选工具，返回按得分降序的名字列表。
 
     limit=None（默认）→ 不裁剪，命中的全给（只是排了序）。
-    limit=N → 只取前 N 个。**没有实测依据，用时自己承担风险。**
+    limit=N → 只取前 N 个（limit=0 返回空列表；limit=None 不截断）。**没有实测依据，用时自己承担风险。**
 
     命中 0 个 → 返回空列表，调用方应回退全量（见 select_or_all）。
     """
@@ -62,7 +62,7 @@ def select_tools(task: str, tools: dict, limit: int | None = None) -> list[str]:
         return []
     hit.sort(key=lambda x: (-x[0], x[1]))       # 同分按名字，保证确定性
     names = [n for _, n in hit]
-    return names[:limit] if limit else names
+    return names[:limit] if limit is not None else names
 
 
 def select_or_all(task: str, tools: dict, limit: int | None = None) -> list[str]:

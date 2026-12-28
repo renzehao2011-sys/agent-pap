@@ -102,8 +102,9 @@ def run(cond_key: str, label: str) -> list[dict]:
 def main() -> int:
     example = task_text(ab.TASKS[0])
     conditions = condition_tools(example, TOOLS)
+    full_label = f"全量{len(TOOLS)}"
     labels = (
-        ("full", "全量12"),
+        ("full", full_label),
         ("core", "核心3"),
         ("selected", "选中(含核心)"),
     )
@@ -145,7 +146,7 @@ def main() -> int:
               f"{p:3d}/{len(sel)} {om:8.0f} {full:3d}/{len(sel)} "
               f"{latency_ms:8.1f}ms")
 
-    a, b, c = stat["全量12"], stat["核心3"], stat["选中(含核心)"]
+    a, b, c = stat[full_label], stat["核心3"], stat["选中(含核心)"]
     drop_full = (a["n_tools"] - c["n_tools"]) / a["n_tools"] * 100
     drop_core = (b["n_tools"] - c["n_tools"]) / b["n_tools"] * 100
     print("\n── 判据 ──")
